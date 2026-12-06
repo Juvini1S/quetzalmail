@@ -14,6 +14,11 @@ export function buildPasswordResetEmail(
 	const safeApp = escapeHtml(appName);
 	const safeLink = escapeHtml(link);
 	const safeSubject = escapeHtml(subject);
+	let logoUrl = "";
+	try { logoUrl = `${new URL(link).origin}/icon-96.png?v=5`; } catch {}
+	const logoCell = logoUrl
+		? `<td style="padding-right:10px;vertical-align:middle;"><img src="${escapeHtml(logoUrl)}" alt="${safeApp}" width="32" height="32" style="display:block;border-radius:8px;" /></td>`
+		: "";
 	const safeIntro = t("auth.resetMail.intro", { email: `<strong>${escapeHtml(email)}</strong>`, appName: safeApp });
 
 	const html = `<!doctype html>
@@ -23,7 +28,12 @@ export function buildPasswordResetEmail(
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;margin:0 auto;background-color:#ffffff;border:1px solid #e5e5e5;border-radius:16px;overflow:hidden;">
     <tr>
       <td style="padding:28px 32px 0 32px;">
-        <div style="font-size:18px;font-weight:700;letter-spacing:-0.02em;color:#171717;">${safeApp}</div>
+        <table role="presentation" cellspacing="0" cellpadding="0">
+          <tr>
+            ${logoCell}
+            <td style="vertical-align:middle;font-size:18px;font-weight:700;letter-spacing:-0.02em;color:#171717;">${safeApp}</td>
+          </tr>
+        </table>
       </td>
     </tr>
     <tr>
