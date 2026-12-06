@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { AuthGuard } from "@/components/auth/auth-guard";
 import { ComposeProvider } from "@/components/compose/compose-context";
 import { LicenseIndicator } from "@/components/license-indicator";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { MailSearchProvider } from "@/components/mail-search/mail-search-context";
 import { MailboxProvider } from "@/components/mailbox-provider";
 import { MailboxSelector } from "@/components/mailbox-selector";
@@ -34,6 +35,7 @@ function DriveFrame({ children }: { children: React.ReactNode }) {
 					<MobileMenuButton className="ml-2" />
 					<div id="drive-header-slot" className="flex min-w-0 flex-1 items-center" />
 					<LicenseIndicator />
+                      <ThemeToggle />
 					<MailboxSelector />
 				</header>
 				<main id="main-content" tabIndex={-1} className="focus:outline-none min-h-0 min-w-0 flex-1 overflow-hidden md:pr-4">{children}</main>

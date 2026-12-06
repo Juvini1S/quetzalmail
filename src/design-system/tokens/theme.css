@@ -4,14 +4,14 @@
  * Only the tokens whose dark value is not a palette remap are redefined under `.dark`.
  */
 :root {
-	--ds-canvas-hover: #f0f0f2;
+	--ds-canvas-hover: #f0f0f0;
 	--ds-accent-surface: #ecfdf5;
 	--ds-primary: var(--color-emerald-600);
 	--ds-primary-hover: var(--color-emerald-700);
 }
 
 .dark {
-	--ds-canvas-hover: #35363a;
+	--ds-canvas-hover: #363636;
 	--ds-accent-surface: #1d352e;
 	--ds-primary: #059669;
 	--ds-primary-hover: #047857;

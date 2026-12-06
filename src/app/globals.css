@@ -12,7 +12,7 @@
 	--background: #fafafa;
 	--foreground: #111111;
 	--card: #ffffff;
-	--muted: #f4f4f5;
+	--muted: #f4f4f4;
 	--border: #e5e5e5;
 	--primary: #059669;
 	--primary-foreground: #ffffff;
@@ -27,6 +27,7 @@
 
 body {
 	background: var(--background);
+	accent-color: var(--primary);
 	color: var(--foreground);
 	font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
@@ -238,69 +239,69 @@ button {
    instead of dimming it. */
 .dark {
 	color-scheme: dark;
-	--background: #202124;
-	--foreground: #e8eaed;
-	--card: #292a2d;
-	--muted: #303134;
-	--border: #3c4043;
+	--background: #202020;
+	--foreground: #eaeaea;
+	--card: #292929;
+	--muted: #303030;
+	--border: #404040;
 	--primary: #10b981;
-	--primary-foreground: #202124;
-	--color-white: #292a2d;
+	--primary-foreground: #202020;
+	--color-white: #292929;
 	--color-black: #000;
-	--color-neutral-50: #303134;
-	--color-neutral-100: #35363a;
-	--color-neutral-200: #3c4043;
-	--color-neutral-300: #5f6368;
-	--color-neutral-400: #9aa0a6;
-	--color-neutral-500: #a8aeb4;
-	--color-neutral-600: #bdc1c6;
-	--color-neutral-700: #dadce0;
-	--color-neutral-800: #e8eaed;
-	--color-neutral-900: #f1f3f4;
+	--color-neutral-50: #303030;
+	--color-neutral-100: #363636;
+	--color-neutral-200: #404040;
+	--color-neutral-300: #606060;
+	--color-neutral-400: #9a9a9a;
+	--color-neutral-500: #a8a8a8;
+	--color-neutral-600: #c0c0c0;
+	--color-neutral-700: #dcdcdc;
+	--color-neutral-800: #eaeaea;
+	--color-neutral-900: #f2f2f2;
 	--color-neutral-950: #ffffff;
-	--color-gray-50: #303134;
-	--color-gray-100: #35363a;
-	--color-gray-200: #3c4043;
-	--color-gray-300: #5f6368;
-	--color-gray-400: #80868b;
-	--color-gray-500: #9aa0a6;
-	--color-gray-600: #bdc1c6;
-	--color-gray-700: #dadce0;
-	--color-gray-800: #e8eaed;
-	--color-gray-900: #f1f3f4;
+	--color-gray-50: #303030;
+	--color-gray-100: #363636;
+	--color-gray-200: #404040;
+	--color-gray-300: #606060;
+	--color-gray-400: #858585;
+	--color-gray-500: #9a9a9a;
+	--color-gray-600: #c0c0c0;
+	--color-gray-700: #dcdcdc;
+	--color-gray-800: #eaeaea;
+	--color-gray-900: #f2f2f2;
 	--color-gray-950: #ffffff;
-	--color-stone-50: #303134;
-	--color-stone-100: #35363a;
-	--color-stone-200: #3c4043;
-	--color-stone-300: #5f6368;
-	--color-stone-400: #80868b;
-	--color-stone-500: #9aa0a6;
-	--color-stone-600: #bdc1c6;
-	--color-stone-700: #dadce0;
-	--color-stone-800: #e8eaed;
-	--color-stone-900: #f1f3f4;
+	--color-stone-50: #303030;
+	--color-stone-100: #363636;
+	--color-stone-200: #404040;
+	--color-stone-300: #606060;
+	--color-stone-400: #858585;
+	--color-stone-500: #9a9a9a;
+	--color-stone-600: #c0c0c0;
+	--color-stone-700: #dcdcdc;
+	--color-stone-800: #eaeaea;
+	--color-stone-900: #f2f2f2;
 	--color-stone-950: #ffffff;
-	--color-zinc-50: #303134;
-	--color-zinc-100: #35363a;
-	--color-zinc-200: #3c4043;
-	--color-zinc-300: #5f6368;
-	--color-zinc-400: #80868b;
-	--color-zinc-500: #9aa0a6;
-	--color-zinc-600: #bdc1c6;
-	--color-zinc-700: #dadce0;
-	--color-zinc-800: #e8eaed;
-	--color-zinc-900: #f1f3f4;
+	--color-zinc-50: #303030;
+	--color-zinc-100: #363636;
+	--color-zinc-200: #404040;
+	--color-zinc-300: #606060;
+	--color-zinc-400: #858585;
+	--color-zinc-500: #9a9a9a;
+	--color-zinc-600: #c0c0c0;
+	--color-zinc-700: #dcdcdc;
+	--color-zinc-800: #eaeaea;
+	--color-zinc-900: #f2f2f2;
 	--color-zinc-950: #ffffff;
-	--color-slate-50: #303134;
-	--color-slate-100: #35363a;
-	--color-slate-200: #3c4043;
-	--color-slate-300: #5f6368;
-	--color-slate-400: #80868b;
-	--color-slate-500: #9aa0a6;
-	--color-slate-600: #bdc1c6;
-	--color-slate-700: #dadce0;
-	--color-slate-800: #e8eaed;
-	--color-slate-900: #f1f3f4;
+	--color-slate-50: #303030;
+	--color-slate-100: #363636;
+	--color-slate-200: #404040;
+	--color-slate-300: #606060;
+	--color-slate-400: #858585;
+	--color-slate-500: #9a9a9a;
+	--color-slate-600: #c0c0c0;
+	--color-slate-700: #dcdcdc;
+	--color-slate-800: #eaeaea;
+	--color-slate-900: #f2f2f2;
 	--color-slate-950: #ffffff;
 	--color-blue-50: #2c3d57;
 	--color-blue-100: #33486a;
@@ -491,9 +492,9 @@ button {
 .dark .bg-rose-600 { background-color: #e11d48; color: #ffffff; }
 .dark .bg-rose-700, .dark .hover\:bg-rose-700:hover { background-color: #be123c; }
 .dark .bg-emerald-700, .dark .hover\:bg-emerald-700:hover { background-color: #047857; }
-.dark .bg-\[\#fafafa\] { background-color: #202124; }
+.dark .bg-\[\#fafafa\] { background-color: #202020; }
 .dark :is(.shadow-sm, .shadow-md) { box-shadow: none; }
-.dark :is(.shadow-lg, .shadow-xl, .shadow-2xl) { box-shadow: 0 0 0 1px #3c4043; }
+.dark :is(.shadow-lg, .shadow-xl, .shadow-2xl) { box-shadow: 0 0 0 1px #404040; }
 
 .dark .bg-blue-600 { background-color: oklch(54.6% 0.245 262.881); }
 .dark .bg-blue-700, .dark .hover\:bg-blue-700:hover { background-color: oklch(48.8% 0.243 264.376); }
@@ -506,19 +507,19 @@ button {
 .dark .bg-pink-600 { background-color: oklch(59.2% 0.249 0.584); }
 .dark .bg-orange-600 { background-color: oklch(64.6% 0.222 41.116); }
 /* Fixed-hex backgrounds (page, panels) and their hover: variants (inbox rows, mailbox selector) */
-.dark .bg-\[\#f6f8fc\], .dark .bg-\[\#f7f9fc\] { background-color: #202124; }
-.dark .bg-\[\#f2f6fc\], .dark .bg-\[\#f1f4fa\], .dark .bg-\[\#f0f3f9\] { background-color: #303134; }
-.dark .bg-\[\#eef3fb\], .dark .bg-\[\#eaf1fb\], .dark .bg-\[\#e6ecf6\] { background-color: #303134; }
+.dark .bg-\[\#f6f8fc\], .dark .bg-\[\#f7f9fc\] { background-color: #202020; }
+.dark .bg-\[\#f2f6fc\], .dark .bg-\[\#f1f4fa\], .dark .bg-\[\#f0f3f9\] { background-color: #303030; }
+.dark .bg-\[\#eef3fb\], .dark .bg-\[\#eaf1fb\], .dark .bg-\[\#e6ecf6\] { background-color: #303030; }
 .dark .hover\:bg-\[\#f2f6fc\]:hover,
-.dark .bg-\[\#f2f6fc\] { background-color: #35363a; }
-.dark .hover\:bg-\[\#e6ecf6\]:hover { background-color: #3c4043; }
+.dark .bg-\[\#f2f6fc\] { background-color: #363636; }
+.dark .hover\:bg-\[\#e6ecf6\]:hover { background-color: #404040; }
 /* Soft shadows turn dark */
 .dark .shadow-neutral-200, .dark .shadow-neutral-300 { --tw-shadow-color: rgb(0 0 0 / 0.6); }
 /* HTML emails assume a white background: keep them on light "paper" inside the dark theme */
 .dark .email-body {
 	color-scheme: light;
 	/* background: #fff; */
-	/* color: #202124; */
+	/* color: #202020; */
 	border-radius: 0.75rem;
 	padding: 1rem;
 }
