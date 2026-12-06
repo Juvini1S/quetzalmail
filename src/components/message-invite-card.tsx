@@ -451,7 +451,7 @@ export function MessageInviteCard({ messageId, hasCalendarAttachment, className 
 					</div>
 					<div className="mt-2 space-y-2">
 						<label className="flex cursor-pointer items-center gap-2 text-xs text-neutral-700">
-							<input type="checkbox" checked={dialogNotify} onChange={(event) => setDialogNotifyAndPersist(event.target.checked)} className="h-3.5 w-3.5 rounded accent-blue-600" />
+							<input type="checkbox" checked={dialogNotify} onChange={(event) => setDialogNotifyAndPersist(event.target.checked)} className="h-3.5 w-3.5 rounded accent-emerald-600" />
 							{t("invite.notifyByEmail")}
 						</label>
 						<p className="text-[11px] text-neutral-500">{t("invite.notifyHint")}</p>
