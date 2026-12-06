@@ -68,7 +68,7 @@ export default function DashboardLayout({
             </SidebarAside>
             <div className="flex min-h-0 min-w-0 flex-col">
                             <MobileTopBar title={mobileTitle} />
-              <header className="fixed top-2 right-4 z-90 flex items-center gap-3 md:relative md:top-auto md:right-auto md:h-16 md:w-full md:shrink-0 md:justify-end md:pr-4">
+              <header className="fixed top-2 right-2 z-90 flex items-center gap-1 md:relative md:top-auto md:right-auto md:h-16 md:w-full md:shrink-0 md:justify-end md:gap-3 md:pr-4">
                 <LicenseIndicator />
                       <ThemeToggle />
                 <MailboxSelector />

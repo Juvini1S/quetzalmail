@@ -31,7 +31,7 @@ function DriveFrame({ children }: { children: React.ReactNode }) {
 				<SidebarResizeBoundary />
 			</SidebarAside>
 			<div className="flex min-h-0 min-w-0 flex-col">
-				<header className="flex h-16 w-full shrink-0 items-center gap-3 pr-4 text-sm">
+				<header className="flex h-16 w-full shrink-0 items-center gap-1 pr-2 text-sm md:gap-3 md:pr-4">
 					<MobileMenuButton className="ml-2" />
 					<div id="drive-header-slot" className="flex min-w-0 flex-1 items-center" />
 					<LicenseIndicator />

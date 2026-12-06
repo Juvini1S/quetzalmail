@@ -18,7 +18,7 @@ export function HeaderSearch({ value, onChange, label, placeholder, onSubmit, tr
 	}, [expanded]);
 
 	return (
-		<div className={clsx("flex min-w-0 flex-1 items-center", mobileEnd && !expanded && "max-md:justify-end")}>
+		<div className={clsx("flex min-w-0 flex-1 items-center", mobileEnd && !expanded && "max-md:min-w-10 max-md:justify-end")}>
 			<button
 				type="button"
 				onClick={() => setExpanded(true)}

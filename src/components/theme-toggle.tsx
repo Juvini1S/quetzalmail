@@ -16,7 +16,7 @@ export function ThemeToggle() {
 			onClick={handleToggle}
 			aria-label="Cambiar tema claro u oscuro"
 			title="Cambiar tema claro u oscuro"
-			className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-neutral-600 transition-colors hover:bg-neutral-200"
+			className="flex h-9 w-9 shrink-0 cursor-pointer md:h-10 md:w-10 items-center justify-center rounded-full text-neutral-600 transition-colors hover:bg-neutral-200"
 		>
 			{/* Sol: visible en modo oscuro */}
 			<svg
