@@ -6,9 +6,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const { getEmailWorkerName } = await import(pathToFileURL(join(root, "src/lib/cloudflare-api-utils.ts")).href);
 
-test("getEmailWorkerName defaults to quetzalmail", () => {
-	assert.equal(getEmailWorkerName({}), "quetzalmail");
-	assert.equal(getEmailWorkerName({ CF_EMAIL_WORKER_NAME: "  " }), "quetzalmail");
+test("getEmailWorkerName defaults to quetzalmail-email-relay", () => {
+	assert.equal(getEmailWorkerName({}), "quetzalmail-email-relay");
+	assert.equal(getEmailWorkerName({ CF_EMAIL_WORKER_NAME: "  " }), "quetzalmail-email-relay");
 });
 
 test("getEmailWorkerName honours CF_EMAIL_WORKER_NAME", () => {
