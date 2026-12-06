@@ -4,7 +4,6 @@
 
 A self-hosted alternative to Google Workspace: **custom domain email**, **calendar, Drive, booking** and **built-in AI agents**. Built for individuals and teams who want full ownership of their email on Cloudflare, Docker, or Vercel.
 
-**Need custom branding, multi-account management, or hands-free installation?** Check out [QuetzalMail Pro & Team licenses and setup services](https://quetzalmail.dennis.gt).
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Juvini1S/quetzalmail)
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FJuvini1S%2Fquetzalmail&env=CRON_SECRET&envDescription=See%20docs%2Fdeploy-vercel.md&envLink=https%3A%2F%2Fgithub.com%2FJuvini1S%2Fquetzalmail%2Fblob%2Fmain%2Fdocs%2Fdeploy-vercel.md)
@@ -91,10 +90,16 @@ Runs as one container on any server, with SQLite and local files.
 ```bash
 git clone https://github.com/Juvini1S/quetzalmail && cd quetzalmail
 cp .env.docker.example .env.docker
-docker compose up -d --build
+docker compose -f docker-compose.image.yml up -d
 ```
 
-Edit `.env.docker` first to set how mail is received and sent. To skip the build, use the prebuilt image: `docker compose -f docker-compose.image.yml up -d`.
+Edit `.env.docker` first to set how mail is received and sent. To update later:
+
+```bash
+docker compose -f docker-compose.image.yml pull && docker compose -f docker-compose.image.yml up -d
+```
+
+Prefer building locally from source? Use `docker compose up -d --build` instead.
 
 Next: [self-hosting guide](docs/deploy-docker.md).
 
