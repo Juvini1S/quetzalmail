@@ -63,7 +63,7 @@ export function ScheduledSendBanner({ messageId, scheduledAt, onRescheduled }: {
 				type="button"
 				onClick={() => void cancelSend(true)}
 				disabled={cancelling || rescheduling}
-				className="shrink-0 font-medium text-blue-600 hover:underline disabled:opacity-50"
+				className="shrink-0 font-medium text-emerald-600 hover:underline disabled:opacity-50"
 			>
 				{t("agent.activity.editDraft")}
 			</button>
@@ -71,7 +71,7 @@ export function ScheduledSendBanner({ messageId, scheduledAt, onRescheduled }: {
 				type="button"
 				onClick={() => void cancelSend(false)}
 				disabled={cancelling || rescheduling}
-				className="shrink-0 font-medium text-blue-600 hover:underline disabled:opacity-50"
+				className="shrink-0 font-medium text-emerald-600 hover:underline disabled:opacity-50"
 			>
 				{t("schedule.cancelSend")}
 			</button>

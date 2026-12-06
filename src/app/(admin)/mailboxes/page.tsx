@@ -170,7 +170,7 @@ export default function MailboxesPage() {
 										value={mailboxType}
 										onChange={(event) => setMailboxType(event.target.value as "personal" | "shared")}
 										containerClassName="flex w-full rounded-none border-0 p-0"
-										className="h-10 rounded-md border border-neutral-200 bg-white px-3 text-sm shadow-sm shadow-neutral-200/50 focus-visible:border-blue-600"
+										className="h-10 rounded-md border border-neutral-200 bg-white px-3 text-sm shadow-sm shadow-neutral-200/50 focus-visible:border-emerald-600"
 									>
 										<option value="personal">{t("mailboxes.personalInbox")}</option>
 										<option value="shared">{t("mailboxes.sharedInbox")}</option>
@@ -189,7 +189,7 @@ export default function MailboxesPage() {
 										if (owner) setDisplayName(owner.name);
 									}}
 									containerClassName="flex w-full rounded-none border-0 p-0"
-										className="h-10 rounded-md border border-neutral-200 bg-white px-3 text-sm shadow-sm shadow-neutral-200/50 focus-visible:border-blue-600"
+										className="h-10 rounded-md border border-neutral-200 bg-white px-3 text-sm shadow-sm shadow-neutral-200/50 focus-visible:border-emerald-600"
 								>
 									{mailboxOwners.map((owner) => (
 										<option key={owner.id} value={owner.id}>
@@ -199,7 +199,7 @@ export default function MailboxesPage() {
 								</Select>
 							</div>
 							) : (
-								<p className="rounded-2xl bg-blue-50 px-4 py-3 text-sm text-blue-800">
+								<p className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
 									{t("mailboxes.sharedHint")}
 								</p>
 							)}
@@ -214,7 +214,7 @@ export default function MailboxesPage() {
 							</div>
 							<div className="space-y-2">
 								<Label htmlFor="mailbox-username">{t("mailboxes.emailAddress")}</Label>
-								<div className="flex h-10 overflow-hidden rounded-md border border-neutral-200 bg-white shadow-sm shadow-neutral-200/50 focus-within:border-blue-600">
+								<div className="flex h-10 overflow-hidden rounded-md border border-neutral-200 bg-white shadow-sm shadow-neutral-200/50 focus-within:border-emerald-600">
 									<Input
 										id="mailbox-username"
 										value={localPart}
@@ -284,9 +284,9 @@ export default function MailboxesPage() {
 							<ListRow key={mailbox.id} asChild className={`${COLUMNS} px-5 py-4`}>
 								<Link
 									href={`${base}/${mailbox.id}`}
-									className="group transition-colors hover:bg-blue-50/40"
+									className="group transition-colors hover:bg-emerald-50/40"
 								>
-									<span className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-100 text-sm font-semibold text-blue-700">
+									<span className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-emerald-100 text-sm font-semibold text-emerald-700">
 										{getMailboxName(mailboxWithHostname).trim().charAt(0).toUpperCase() || "?"}
 										{mailbox.hasAvatar && (
 											<ProgressiveAvatarImage
@@ -307,7 +307,7 @@ export default function MailboxesPage() {
 										</span>
 									</span>
 									<span className="hidden md:block">
-										<span className={`rounded-full px-2 py-0.5 text-xs font-medium ${mailbox.type === "shared" ? "bg-blue-50 text-blue-700" : "bg-neutral-100 text-neutral-600"}`}>
+										<span className={`rounded-full px-2 py-0.5 text-xs font-medium ${mailbox.type === "shared" ? "bg-emerald-50 text-emerald-700" : "bg-neutral-100 text-neutral-600"}`}>
 											{mailbox.type === "shared" ? t("mailboxes.sharedInbox") : t("mailboxes.personalInbox")}
 										</span>
 									</span>

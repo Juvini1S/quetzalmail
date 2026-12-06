@@ -108,7 +108,7 @@ export function AdminUpdateCard() {
 	return (
 		<Card className="rounded-3xl border-0 bg-white p-6">
 			<CardHeader className="flex-row items-center gap-4 space-y-0 py-0">
-				<div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-blue-700">
+				<div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
 					<RefreshCw className="h-5 w-5" />
 				</div>
 				<div>
@@ -176,7 +176,7 @@ export function AdminUpdateCard() {
 					<div className="divide-y divide-neutral-100 overflow-hidden rounded-2xl border border-neutral-100">
 						<div className="flex items-center gap-3 px-4 py-4">
 							{status.available ? (
-								<RefreshCw className={`h-4 w-4 shrink-0 text-blue-600 ${isPending ? "animate-spin" : ""}`} />
+								<RefreshCw className={`h-4 w-4 shrink-0 text-emerald-600 ${isPending ? "animate-spin" : ""}`} />
 							) : (
 								<CheckCircle2 className="h-4 w-4 shrink-0 text-green-600" />
 							)}
@@ -192,7 +192,7 @@ export function AdminUpdateCard() {
 									type="button"
 									onClick={handleUpdate}
 									disabled={isPending}
-									className="ml-auto shrink-0 text-sm font-medium text-blue-700 hover:underline disabled:pointer-events-none disabled:opacity-50"
+									className="ml-auto shrink-0 text-sm font-medium text-emerald-700 hover:underline disabled:pointer-events-none disabled:opacity-50"
 								>
 									{isPending ? t("update.starting") : t("update.updateButton")}
 								</button>
@@ -220,7 +220,7 @@ export function AdminUpdateCard() {
 									type="button"
 									onClick={handleMigrate}
 									disabled={isMigrating}
-									className="ml-auto shrink-0 text-sm font-medium text-blue-700 hover:underline disabled:pointer-events-none disabled:opacity-50"
+									className="ml-auto shrink-0 text-sm font-medium text-emerald-700 hover:underline disabled:pointer-events-none disabled:opacity-50"
 								>
 									{isMigrating ? t("update.updatingDatabase") : t("update.updateDatabase")}
 								</button>

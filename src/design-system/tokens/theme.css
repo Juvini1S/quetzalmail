@@ -4,17 +4,17 @@
  * Only the tokens whose dark value is not a palette remap are redefined under `.dark`.
  */
 :root {
-	--ds-canvas-hover: #f2f6fc;
-	--ds-accent-surface: #eaf1fb;
-	--ds-primary: var(--color-blue-600);
-	--ds-primary-hover: var(--color-blue-700);
+	--ds-canvas-hover: #f0f0f2;
+	--ds-accent-surface: #ecfdf5;
+	--ds-primary: var(--color-emerald-600);
+	--ds-primary-hover: var(--color-emerald-700);
 }
 
 .dark {
-	--ds-canvas-hover: #35363a;
-	--ds-accent-surface: #383a3e;
-	--ds-primary: oklch(54.6% 0.245 262.881);
-	--ds-primary-hover: oklch(48.8% 0.243 264.376);
+	--ds-canvas-hover: #141414;
+	--ds-accent-surface: #052e23;
+	--ds-primary: #059669;
+	--ds-primary-hover: #047857;
 }
 
 @theme inline {
@@ -43,11 +43,11 @@
 	/* Brand: `primary` is for fills (fixed in dark), `accent` for text and tints (inverted in dark). */
 	--color-primary: var(--ds-primary);
 	--color-primary-hover: var(--ds-primary-hover);
-	--color-accent: var(--color-blue-600);
-	--color-accent-strong: var(--color-blue-700);
-	--color-accent-tint: var(--color-blue-50);
-	--color-accent-selected: var(--color-blue-100);
-	--color-focus: var(--color-blue-600);
+	--color-accent: var(--color-emerald-600);
+	--color-accent-strong: var(--color-emerald-700);
+	--color-accent-tint: var(--color-emerald-50);
+	--color-accent-selected: var(--color-emerald-100);
+	--color-focus: var(--color-emerald-600);
 
 	/* Status */
 	--color-danger: var(--color-red-600);

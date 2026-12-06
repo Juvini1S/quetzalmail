@@ -94,7 +94,7 @@ function AccountAvatar({
 
 	return (
 		<div
-			className={`${sizeClass} flex shrink-0 items-center justify-center rounded-full bg-blue-600 font-semibold text-white`}
+			className={`${sizeClass} flex shrink-0 items-center justify-center rounded-full bg-emerald-600 font-semibold text-white`}
 			style={getAvatarColorStyle(colorSeed)}
 			aria-hidden="true"
 		>
@@ -111,7 +111,7 @@ function MailboxAccountRow({ mailbox, unread, avatarUrl, onSelect }: MailboxAcco
 		<button
 			type="button"
 			onClick={onSelect}
-			className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-blue-50 active:bg-blue-50"
+			className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-emerald-50 active:bg-emerald-50"
 		>
 			<AccountAvatar
 				name={name}
@@ -124,7 +124,7 @@ function MailboxAccountRow({ mailbox, unread, avatarUrl, onSelect }: MailboxAcco
 					<p className="truncate text-sm font-semibold text-neutral-900">{name}</p>
 					{mailbox.type === "shared" && (
 						<Tooltip label={t("account.sharedInbox")}>
-							<span title={t("account.sharedInbox")} aria-label={t("account.sharedInbox")} className="shrink-0 text-blue-600">
+							<span title={t("account.sharedInbox")} aria-label={t("account.sharedInbox")} className="shrink-0 text-emerald-600">
 								<UsersRound className="h-3.5 w-3.5" />
 							</span>
 						</Tooltip>
@@ -133,7 +133,7 @@ function MailboxAccountRow({ mailbox, unread, avatarUrl, onSelect }: MailboxAcco
 				<p className="truncate text-xs text-neutral-500">{getMailboxAddress(mailbox)}</p>
 			</div>
 			{unread > 0 && (
-				<span className="rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-semibold text-blue-700">
+				<span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
 					{unread > 99 ? "99+" : unread}
 				</span>
 			)}
@@ -323,7 +323,7 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 						<Link
 							href="/inbox"
 							onClick={() => setOpen(false)}
-							className="flex items-center gap-4 rounded-2xl px-3 py-3 transition-colors hover:bg-blue-50 active:bg-blue-50"
+							className="flex items-center gap-4 rounded-2xl px-3 py-3 transition-colors hover:bg-emerald-50 active:bg-emerald-50"
 						>
 							<AccountAvatar
 								name={selectedName}
@@ -341,7 +341,7 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 									<p className="truncate text-lg font-semibold text-neutral-900">{selectedName}</p>
 									{selectedMailbox?.type === "shared" && (
 										<Tooltip label={t("account.sharedInbox")}>
-											<span title={t("account.sharedInbox")} aria-label={t("account.sharedInbox")} className="shrink-0 text-blue-600">
+											<span title={t("account.sharedInbox")} aria-label={t("account.sharedInbox")} className="shrink-0 text-emerald-600">
 												<UsersRound className="h-4 w-4" />
 											</span>
 										</Tooltip>
@@ -351,7 +351,7 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 									{selectedEmail}
 								</p>
 							</div>
-							<Check className="h-5 w-5 shrink-0 text-blue-600" />
+							<Check className="h-5 w-5 shrink-0 text-emerald-600" />
 						</Link>
 						{otherMailboxes.length > 0 && (
 							<div className="mt-3 border-t border-neutral-100 pt-2">
@@ -394,7 +394,7 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 							{otherAccounts.map((account) => (
 								<div
 									key={account.userId}
-									className="group flex items-center transition-colors hover:bg-blue-50 focus-within:bg-blue-50"
+									className="group flex items-center transition-colors hover:bg-emerald-50 focus-within:bg-emerald-50"
 								>
 									<button
 										type="button"
@@ -427,7 +427,7 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 							<Link
 								href="/login?add=1"
 								onClick={() => setOpen(false)}
-								className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-neutral-800 transition-colors hover:bg-blue-50 active:bg-blue-50"
+								className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-neutral-800 transition-colors hover:bg-emerald-50 active:bg-emerald-50"
 							>
 								<UserPlus size={18} className="text-neutral-600" />
 								{t("account.addAnother")}
@@ -440,11 +440,11 @@ export function MailboxSelector({ initialUser }: MailboxSelectorProps = {}) {
 							<Link
 								href="/admin"
 								onClick={() => setOpen(false)}
-								className={`flex items-center gap-3 px-5 py-4 text-sm font-medium text-neutral-800 hover:bg-[#f2f6fc] ${adminActive ? "bg-blue-50" : ""}`}
+								className={`flex items-center gap-3 px-5 py-4 text-sm font-medium text-neutral-800 hover:bg-[#f2f6fc] ${adminActive ? "bg-emerald-50" : ""}`}
 							>
 								<ShieldCheck size={18} className="text-neutral-600" />
 								{t("account.admin")}
-								{adminActive && <Check className="ml-auto h-4 w-4 text-blue-600" />}
+								{adminActive && <Check className="ml-auto h-4 w-4 text-emerald-600" />}
 							</Link>
 						)}
 						<button

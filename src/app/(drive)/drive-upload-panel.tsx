@@ -29,7 +29,7 @@ export function DriveUploadPanel({ uploads, onClose }: { uploads: DriveUploadEnt
 						{entry.status === "failed" ? <p className="mt-1 text-xs text-red-600">{entry.error ?? t("drive.uploadFailed", { name: entry.name })}</p> : (
 							<div className="mt-1.5 flex items-center gap-3">
 								<div role="progressbar" aria-label={entry.name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={entry.percent} className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-neutral-200">
-									<div className={clsx("h-full rounded-full transition-[width] duration-200", entry.status === "done" ? "bg-green-600" : "bg-blue-600")} style={{ width: `${entry.percent}%` }} />
+									<div className={clsx("h-full rounded-full transition-[width] duration-200", entry.status === "done" ? "bg-green-600" : "bg-emerald-600")} style={{ width: `${entry.percent}%` }} />
 								</div>
 								<span className="w-10 shrink-0 text-right text-xs tabular-nums text-neutral-600">{entry.status === "queued" ? "—" : `${entry.percent}%`}</span>
 							</div>

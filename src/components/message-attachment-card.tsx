@@ -21,7 +21,7 @@ export function MessageAttachmentCard({
 		<button
 			type="button"
 			onClick={() => onPreview(attachment)}
-			className="group flex w-full items-center gap-3 rounded-lg border border-neutral-200 p-2.5 text-left transition-colors hover:border-blue-200 hover:bg-blue-50/40"
+			className="group flex w-full items-center gap-3 rounded-lg border border-neutral-200 p-2.5 text-left transition-colors hover:border-emerald-200 hover:bg-emerald-50/40"
 		>
 			{visual.thumbnail === "image" && (
 				<img
@@ -58,7 +58,7 @@ export function MessageAttachmentCard({
 					{t(visual.labelKey)} · {formatAttachmentSize(attachment.size)}
 				</span>
 			</span>
-			<ArrowDownToLine className="h-4 w-4 shrink-0 text-neutral-400 transition-colors group-hover:text-blue-600" />
+			<ArrowDownToLine className="h-4 w-4 shrink-0 text-neutral-400 transition-colors group-hover:text-emerald-600" />
 		</button>
 	);
 }

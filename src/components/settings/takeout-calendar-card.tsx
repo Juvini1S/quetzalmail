@@ -142,7 +142,7 @@ export function TakeoutCalendarCard({ sources }: TakeoutCalendarCardProps) {
 												aria-checked={row.color === option.value}
 												tabIndex={row.color === option.value ? 0 : -1}
 												onClick={() => update(source.id, { color: option.value })}
-												className={clsx("h-7 w-7 rounded-full border-2 transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:scale-100", row.color === option.value ? "border-neutral-900 ring-2 ring-neutral-300 ring-offset-2" : "border-transparent")}
+												className={clsx("h-7 w-7 rounded-full border-2 transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:scale-100", row.color === option.value ? "border-neutral-900 ring-2 ring-neutral-300 ring-offset-2" : "border-transparent")}
 												style={{ backgroundColor: option.value }}
 											/>
 										))}
@@ -195,7 +195,7 @@ export function TakeoutCalendarCard({ sources }: TakeoutCalendarCardProps) {
 						<span className="shrink-0">{t("importPage.takeoutDataProgress", { done: progress.done, total: progress.total })}</span>
 					</div>
 					<div className="h-1.5 overflow-hidden rounded-full bg-neutral-100" role="progressbar" aria-label={t("importPage.takeoutReading", { source: progress.label, index: progress.index, count: progress.count })} aria-valuetext={t("importPage.takeoutDataProgress", { done: progress.done, total: progress.total })} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
-						<div className="h-full bg-blue-600 transition-[width] motion-reduce:transition-none" style={{ width: `${percent}%` }} />
+						<div className="h-full bg-emerald-600 transition-[width] motion-reduce:transition-none" style={{ width: `${percent}%` }} />
 					</div>
 				</div>
 			)}

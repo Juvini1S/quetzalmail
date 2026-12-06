@@ -137,7 +137,7 @@ export function MessageDetailsPopover({ message, open, onOpenChange }: MessageDe
 				<DropdownMenu.Trigger
 					aria-label={t("message.details")}
 					title={t("message.details")}
-					className="flex h-4 w-4 cursor-pointer items-center justify-center rounded text-neutral-500 hover:bg-neutral-200/70 hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40"
+					className="flex h-4 w-4 cursor-pointer items-center justify-center rounded text-neutral-500 hover:bg-neutral-200/70 hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40"
 				>
 					<ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
 				</DropdownMenu.Trigger>
@@ -151,7 +151,7 @@ export function MessageDetailsPopover({ message, open, onOpenChange }: MessageDe
 						<MessageDetails message={message} />
 						<DropdownMenu.Item
 							onSelect={() => setSourceOpen(true)}
-							className="mt-3 ml-[96px] inline-flex cursor-pointer items-center gap-1.5 rounded text-blue-600 outline-none data-[highlighted]:underline"
+							className="mt-3 ml-[96px] inline-flex cursor-pointer items-center gap-1.5 rounded text-emerald-600 outline-none data-[highlighted]:underline"
 						>
 							<ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
 							{t("message.showOriginal")}

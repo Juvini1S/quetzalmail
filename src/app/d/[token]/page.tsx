@@ -28,13 +28,13 @@ export default function PublicDrivePage({ params }: { params: Promise<{ token: s
 		return () => { active = false; };
 	}, [token, itemId]);
 
-	if (missing) return <main className="safe-area flex min-h-dvh items-center justify-center bg-[#f6f8fc] text-center text-neutral-600"><p className="p-6">{t("drive.publicNotFound")}</p></main>;
-	if (!data) return <main className="safe-area min-h-dvh bg-[#f6f8fc]" aria-busy="true" />;
+	if (missing) return <main className="safe-area flex min-h-dvh items-center justify-center bg-canvas text-center text-neutral-600"><p className="p-6">{t("drive.publicNotFound")}</p></main>;
+	if (!data) return <main className="safe-area min-h-dvh bg-canvas" aria-busy="true" />;
 	const { item, items, path } = data;
 	const isFile = item.kind === "file";
 
 	return (
-		<main className="mx-auto flex min-h-dvh max-w-5xl flex-col bg-[#f6f8fc] p-4 md:p-8 pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] md:pt-[max(2rem,env(safe-area-inset-top))] md:pr-[max(2rem,env(safe-area-inset-right))] md:pb-[max(2rem,env(safe-area-inset-bottom))] md:pl-[max(2rem,env(safe-area-inset-left))]">
+		<main className="mx-auto flex min-h-dvh max-w-5xl flex-col bg-canvas p-4 md:p-8 pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] md:pt-[max(2rem,env(safe-area-inset-top))] md:pr-[max(2rem,env(safe-area-inset-right))] md:pb-[max(2rem,env(safe-area-inset-bottom))] md:pl-[max(2rem,env(safe-area-inset-left))]">
 			<nav className="mb-4 flex flex-wrap items-center gap-1 text-lg text-neutral-800">
 				{path.map((crumb, index) => (
 					<span key={crumb.id} className="flex items-center gap-1">
@@ -42,7 +42,7 @@ export default function PublicDrivePage({ params }: { params: Promise<{ token: s
 						{index === path.length - 1 ? <h1 className="px-2 py-1">{crumb.name}</h1> : <button type="button" onClick={() => setItemId(crumb.id)} className="rounded-full px-2 py-1 hover:bg-neutral-200/60">{crumb.name}</button>}
 					</span>
 				))}
-				{isFile && <a href={publicContentUrl(token, item.id, true)} className="ml-auto inline-flex items-center gap-2 rounded-full bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"><Download size={16} />{t("drive.download")}</a>}
+				{isFile && <a href={publicContentUrl(token, item.id, true)} className="ml-auto inline-flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"><Download size={16} />{t("drive.download")}</a>}
 			</nav>
 			{isFile ? (
 				<div className="min-h-[70vh] flex-1 rounded-2xl bg-[#202124] p-3"><DrivePreviewBody src={publicContentUrl(token, item.id)} downloadHref={publicContentUrl(token, item.id, true)} contentType={item.contentType} name={item.name} /></div>

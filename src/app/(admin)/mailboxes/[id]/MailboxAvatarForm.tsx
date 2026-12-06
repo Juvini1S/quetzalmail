@@ -76,7 +76,7 @@ export default function MailboxAvatarForm({
 				type="button"
 				onClick={() => inputRef.current?.click()}
 				disabled={busy}
-				className="group relative h-24 w-24 overflow-hidden rounded-full border border-neutral-200 bg-blue-600 text-white shadow-sm outline-none ring-blue-500 transition focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-wait"
+				className="group relative h-24 w-24 overflow-hidden rounded-full border border-neutral-200 bg-emerald-600 text-white shadow-sm outline-none ring-emerald-500 transition focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-wait"
 				aria-label={hasAvatar ? t("avatar.change", { name }) : t("avatar.upload", { name })}
 			>
 				{hasAvatar ? (

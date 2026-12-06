@@ -35,7 +35,7 @@ export function RecipientSuggestions({
 					onMouseEnter={() => onHover(index)}
 					className={cn(
 						"flex cursor-pointer items-center gap-2.5 px-3 py-2 text-left",
-						index === activeIndex ? "bg-blue-50" : "hover:bg-neutral-50",
+						index === activeIndex ? "bg-emerald-50" : "hover:bg-neutral-50",
 					)}
 				>
 					<ContactAvatar

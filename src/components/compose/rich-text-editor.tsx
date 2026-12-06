@@ -266,9 +266,9 @@ export function RichTextEditor({
 							}}
 							placeholder="https://example.com"
 							aria-label={t("editor.insertLink")}
-							className="h-8 w-64 rounded-md border border-neutral-200 px-2 text-sm outline-none focus:border-blue-400"
+							className="h-8 w-64 rounded-md border border-neutral-200 px-2 text-sm outline-none focus:border-emerald-400"
 						/>
-						<button type="button" onClick={applyLink} className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700">
+						<button type="button" onClick={applyLink} className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700">
 							{t("editor.apply")}
 						</button>
 					</div>

@@ -152,7 +152,7 @@ export function TakeoutContactsCard({ sources }: TakeoutContactsCardProps) {
 						<span className="shrink-0">{t("importPage.takeoutDataContactsProgress", { done: progress.done, total: progress.total })}</span>
 					</div>
 					<div className="h-1.5 overflow-hidden rounded-full bg-neutral-100" role="progressbar" aria-label={t("importPage.takeoutReading", { source: progress.label, index: progress.index, count: progress.count })} aria-valuetext={t("importPage.takeoutDataContactsProgress", { done: progress.done, total: progress.total })} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
-						<div className="h-full bg-blue-600 transition-[width] motion-reduce:transition-none" style={{ width: `${percent}%` }} />
+						<div className="h-full bg-emerald-600 transition-[width] motion-reduce:transition-none" style={{ width: `${percent}%` }} />
 					</div>
 				</div>
 			)}

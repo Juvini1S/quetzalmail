@@ -32,7 +32,7 @@ export function AuthShell({
           <div className="flex items-center gap-2">
             <span className="flex items-center justify-center overflow-hidden">
               {iconFailed ? (
-                <Icon className="h-8 w-8 text-blue-600" />
+                <Icon className="h-8 w-8 text-emerald-600" />
               ) : (
                 <img
                   src={iconUrl}
@@ -73,7 +73,7 @@ export function AuthShell({
                 <span key={step.label} className="flex items-center gap-2">
                   <span
                     className={
-                      step.active ? "text-blue-700" : "text-neutral-500"
+                      step.active ? "text-emerald-700" : "text-neutral-500"
                     }
                   >
                     {index + 1} {step.label}
@@ -87,7 +87,7 @@ export function AuthShell({
           )}
           <div className="w-full">{children}</div>
           {footer && (
-            <div className="mt-8 text-sm font-medium text-blue-700">
+            <div className="mt-8 text-sm font-medium text-emerald-700">
               {footer}
             </div>
           )}

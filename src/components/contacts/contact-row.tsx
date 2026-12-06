@@ -15,7 +15,7 @@ export function ContactRow({ mailboxId, contact, onEmail, onEdit, onDelete }: Co
 	const label = contact.displayName ?? contact.email;
 
 	return (
-		<ListRow className={`${CONTACT_COLUMNS} group px-5 py-4 transition-colors hover:bg-blue-50/40`}>
+		<ListRow className={`${CONTACT_COLUMNS} group px-5 py-4 transition-colors hover:bg-emerald-50/40`}>
 			<ContactAvatar
 				mailboxId={mailboxId}
 				address={contact.email}

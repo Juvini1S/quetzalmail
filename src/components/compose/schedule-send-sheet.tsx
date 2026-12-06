@@ -128,7 +128,7 @@ export function ScheduleSendSheet({ open, onOpenChange, value, onChange, allowCl
 										aria-label={t("schedule.pick", { timeZone: getUserTimeZone() })}
 										aria-invalid={pastDate}
 										aria-describedby={pastDate ? "schedule-past-time" : undefined}
-										className="h-12 w-full rounded-xl border border-neutral-200 px-3 text-base outline-none focus:border-blue-400"
+										className="h-12 w-full rounded-xl border border-neutral-200 px-3 text-base outline-none focus:border-emerald-400"
 									/>
 									{pastDate && <p id="schedule-past-time" role="alert" className="mt-2 text-sm text-red-600">{t("schedule.pastTime")}</p>}
 								</div>
@@ -157,7 +157,7 @@ export function ScheduleSendSheet({ open, onOpenChange, value, onChange, allowCl
 										))}
 									</div>
 									<div className="shrink-0 pt-2">
-										<button type="button" onClick={() => { onOpenChange(false); onNewTemplate?.(); }} className={cn(rowClass, "text-blue-600")}>
+										<button type="button" onClick={() => { onOpenChange(false); onNewTemplate?.(); }} className={cn(rowClass, "text-emerald-600")}>
 											<Plus className="h-5 w-5" />{t("template.new")}
 										</button>
 									</div>

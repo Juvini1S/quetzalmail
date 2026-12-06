@@ -57,7 +57,7 @@ export function SendReview({ approvalId, snapshot, unfamiliarRecipients: provide
 			{error && <p role="alert" className="mt-3 text-sm text-red-600">{error}</p>}
 			<div className="mt-5 flex justify-end gap-3">
 				{onClose && <button ref={cancelRef} type="button" className="rounded-lg border px-4 py-2" onClick={onClose} disabled={busy}>{t("common.cancel")}</button>}
-				<button type="button" className="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white disabled:opacity-50" onClick={() => void confirm()} disabled={busy}>{busy ? snapshot.scheduledAt ? t("agent.review.scheduling") : t("agent.review.sending") : snapshot.scheduledAt ? t("agent.review.confirmSchedule") : t("agent.review.confirmSend")}</button>
+				<button type="button" className="rounded-lg bg-emerald-600 px-4 py-2 font-medium text-white disabled:opacity-50" onClick={() => void confirm()} disabled={busy}>{busy ? snapshot.scheduledAt ? t("agent.review.scheduling") : t("agent.review.sending") : snapshot.scheduledAt ? t("agent.review.confirmSchedule") : t("agent.review.confirmSend")}</button>
 			</div>
 		</div>
 	</div>;

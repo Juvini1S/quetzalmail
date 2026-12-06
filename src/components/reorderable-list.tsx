@@ -148,7 +148,7 @@ export function ReorderableList({ lists, storageKey, enabled = true }: Reorderab
 				);
 			})}
 			{drag && target && createPortal(
-				<div aria-hidden="true" className="pointer-events-none fixed z-[300] h-0.5 rounded-full bg-blue-600" style={{ left: drag.listLeft, width: drag.listWidth, top: target.lineY - 1 }} />,
+				<div aria-hidden="true" className="pointer-events-none fixed z-[300] h-0.5 rounded-full bg-emerald-600" style={{ left: drag.listLeft, width: drag.listWidth, top: target.lineY - 1 }} />,
 				document.body,
 			)}
 			{drag && createPortal(

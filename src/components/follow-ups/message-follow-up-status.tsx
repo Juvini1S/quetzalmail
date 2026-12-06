@@ -9,7 +9,7 @@ import { FollowUpMenu } from "./follow-up-menu";
 import { clearMessageFollowUp, fetchMessageFollowUp, FOLLOW_UPS_CHANGED_EVENT, setMessageFollowUp } from "./follow-up-client-utils";
 
 const DATE_FORMAT: Intl.DateTimeFormatOptions = { weekday: "short", month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit" };
-const LINK_CLASS = "font-medium text-blue-600 hover:underline disabled:opacity-50";
+const LINK_CLASS = "font-medium text-emerald-600 hover:underline disabled:opacity-50";
 
 /** Reminder state of a sent message, with a way to set, move or remove it. */
 export function MessageFollowUpStatus({ messageId }: { messageId: string }) {

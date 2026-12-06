@@ -130,7 +130,7 @@ function KeyRow({ field, envName, title, hint, signupUrl, source, disabled, onSa
 	return <form className="space-y-2" onSubmit={(event) => { event.preventDefault(); if (value.trim()) void save(value.trim()); }}>
 		<div className="flex flex-wrap items-baseline justify-between gap-2">
 			<Label htmlFor={inputId} className="font-medium">{title}</Label>
-			<a href={signupUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-blue-700 hover:underline">{t("spamFilter.getKey")}<ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /></a>
+			<a href={signupUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-medium text-emerald-700 hover:underline">{t("spamFilter.getKey")}<ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /></a>
 		</div>
 		<p className="text-sm text-neutral-500">{hint}</p>
 		<p className={source ? "text-sm text-green-700" : "text-sm text-neutral-500"}>{sourceText}</p>

@@ -36,7 +36,7 @@ export function AccountSettingsNav() {
 								className={cn(
 									"block rounded-full px-4 py-2.5 text-sm font-medium transition-colors",
 									active
-										? "bg-blue-100 text-blue-900"
+										? "bg-emerald-100 text-emerald-900"
 										: "text-neutral-600 hover:bg-white/70 hover:text-neutral-900",
 								)}
 							>

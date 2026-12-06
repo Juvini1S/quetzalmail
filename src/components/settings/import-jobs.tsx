@@ -11,7 +11,7 @@ import { getImportJobPercent, IMPORT_JOBS_POLL_MS, isImportJobActive } from "./i
 
 const STATUS_STYLE: Record<ImportJobSummary["status"], string> = {
 	queued: "bg-neutral-100 text-neutral-600",
-	running: "bg-blue-50 text-blue-700",
+	running: "bg-emerald-50 text-emerald-700",
 	completed: "bg-green-50 text-green-700",
 	failed: "bg-red-50 text-red-700",
 	cancelled: "bg-amber-50 text-amber-700",
@@ -140,7 +140,7 @@ export function ImportJobs({ refreshKey }: { refreshKey: number }) {
 									</div>
 									<div className="h-1.5 overflow-hidden rounded-full bg-neutral-100">
 										<div
-											className={`h-full bg-blue-600 transition-[width] ${percent === null ? "w-1/3 animate-pulse" : ""}`}
+											className={`h-full bg-emerald-600 transition-[width] ${percent === null ? "w-1/3 animate-pulse" : ""}`}
 											style={percent === null ? undefined : { width: `${percent}%` }}
 										/>
 									</div>

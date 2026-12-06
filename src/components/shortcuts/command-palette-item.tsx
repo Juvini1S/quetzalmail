@@ -31,7 +31,7 @@ export function CommandPaletteItem({
       onMouseEnter={onHover}
       className={`w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between transition-colors ${
         isActive
-          ? "bg-blue-600 text-white"
+          ? "bg-emerald-600 text-white"
           : "text-neutral-800 hover:bg-neutral-100"
       }`}
     >
@@ -64,7 +64,7 @@ export function CommandPaletteItem({
         <kbd
           className={`text-xs px-2 py-0.5 rounded-md font-mono font-medium shrink-0 ${
             isActive
-              ? "bg-blue-700 text-white"
+              ? "bg-emerald-700 text-white"
               : "bg-neutral-100 text-neutral-500 border border-neutral-200"
           }`}
         >

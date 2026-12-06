@@ -121,7 +121,7 @@ export function PromotionsSettings() {
 				/>
 			))}
 			<p className="px-1 text-sm text-neutral-500">
-				<Link href="/subscriptions" className="font-medium text-blue-700 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+				<Link href="/subscriptions" className="font-medium text-emerald-700 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
 					{t("settings.promotions.manageSubscriptions")}
 				</Link>
 			</p>

@@ -8,7 +8,7 @@ const buttonVariants = cva(
 	{
 		variants: {
 			variant: {
-				default: "bg-blue-600 text-white hover:bg-blue-700",
+				default: "bg-emerald-600 text-white hover:bg-emerald-700",
 				outline: "border border-neutral-200 bg-white hover:bg-neutral-100",
 				ghost: "hover:bg-neutral-100",
 				// Icon button whose hover background grows from the centre.

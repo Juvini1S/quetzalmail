@@ -50,7 +50,7 @@ export function InviteResponseDialog({ event, onClose, onAnswered }: { event: Ca
 							<Button disabled={pending !== null} onClick={() => void respond("accepted")}>{t("invite.accept")}</Button>
 							<Button disabled={pending !== null} onClick={() => void respond("tentative")} variant="outline">{t("invite.maybe")}</Button>
 							<Button disabled={pending !== null} onClick={() => void respond("declined")} variant="outline">{t("invite.decline")}</Button>
-							<a href={`/inbox/${event.inviteMessageId}`} className="text-sm font-medium text-blue-700 hover:underline">{t("invite.openMessage")}</a>
+							<a href={`/inbox/${event.inviteMessageId}`} className="text-sm font-medium text-emerald-700 hover:underline">{t("invite.openMessage")}</a>
 						</div>
 					</>
 				)}

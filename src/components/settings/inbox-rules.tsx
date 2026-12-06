@@ -183,9 +183,9 @@ export function InboxRules() {
               <button
                 type="button"
                 onClick={() => openEditDialog(rule)}
-                className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg text-left outline-none after:absolute after:inset-0 after:rounded-xl after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-blue-200"
+                className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg text-left outline-none after:absolute after:inset-0 after:rounded-xl after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-emerald-200"
               >
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
                   {rule.action === "forward" ? (
                     <Forward className="h-4 w-4" />
                   ) : rule.action === "spam" ? (

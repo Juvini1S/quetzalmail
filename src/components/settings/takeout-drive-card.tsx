@@ -187,7 +187,7 @@ export function TakeoutDriveCard({ drive }: TakeoutDriveCardProps) {
 						<span className="shrink-0">{progressText}</span>
 					</div>
 					<div className="h-1.5 overflow-hidden rounded-full bg-neutral-100" role="progressbar" aria-label={t("importPage.takeoutDataDrive")} aria-valuetext={progressText} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
-						<div className="h-full bg-blue-600 transition-[width] motion-reduce:transition-none" style={{ width: `${percent}%` }} />
+						<div className="h-full bg-emerald-600 transition-[width] motion-reduce:transition-none" style={{ width: `${percent}%` }} />
 					</div>
 				</div>
 			)}

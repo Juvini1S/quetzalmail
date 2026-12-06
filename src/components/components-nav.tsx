@@ -47,12 +47,12 @@ export function NavItem({ link, iconClassName, labelClassName, wrap, onEdit, edi
   const classes = cn(
     "flex h-9 items-center gap-3 rounded-r-full text-sm text-neutral-700 transition-colors max-md:min-h-11 max-md:text-base",
     minimal && "relative mx-auto w-10 justify-center rounded-full px-0",
-    active ? cn("bg-blue-100 text-blue-900", boldActive && "font-semibold") : "hover:bg-neutral-200/60",
+    active ? cn("bg-emerald-100 text-emerald-900", boldActive && "font-semibold") : "hover:bg-neutral-200/60",
     onEdit && "group-hover/nav:bg-neutral-200/60",
-    onEdit && active && "group-hover/nav:bg-blue-100",
-    dragOver && "bg-blue-50 text-blue-900 ring-1 ring-blue-200",
+    onEdit && active && "group-hover/nav:bg-emerald-100",
+    dragOver && "bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200",
     link.primary &&
-    "mb-3 h-12 w-fit rounded-2xl bg-blue-100 px-5 text-blue-950 shadow-sm hover:bg-blue-200",
+    "mb-3 h-12 w-fit rounded-2xl bg-emerald-100 px-5 text-emerald-950 shadow-sm hover:bg-emerald-200",
     link.count && "font-semibold",
     link.primary && minimal && "h-11 w-11 rounded-2xl px-0",
     wrap && !minimal && "h-auto min-h-9 items-start py-2",
@@ -97,7 +97,7 @@ export function NavItem({ link, iconClassName, labelClassName, wrap, onEdit, edi
           </span>
         )}
         {minimal && typeof link.count === "number" && link.count > 0 && (
-          <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-blue-600 px-1 text-center text-[10px] font-semibold leading-4 text-white">
+          <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-emerald-600 px-1 text-center text-[10px] font-semibold leading-4 text-white">
             {link.count > 99 ? "99+" : link.count}
           </span>
         )}
@@ -140,7 +140,7 @@ export function NavItem({ link, iconClassName, labelClassName, wrap, onEdit, edi
         </span>
       )}
       {minimal && typeof link.count === "number" && link.count > 0 && (
-        <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-blue-600 px-1 text-center text-[10px] font-semibold leading-4 text-white">
+        <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-emerald-600 px-1 text-center text-[10px] font-semibold leading-4 text-white">
           {link.count > 99 ? "99+" : link.count}
         </span>
       )}

@@ -180,7 +180,7 @@ function TriggerButton({ count, label, expanded, onToggle }: { count: number; la
 			onClick={onToggle}
 			aria-label={label}
 			aria-expanded={expanded}
-			className="inline-flex items-center gap-0.5 rounded px-1 py-0.5 text-xs font-normal text-amber-700 transition-colors hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
+			className="inline-flex items-center gap-0.5 rounded px-1 py-0.5 text-xs font-normal text-amber-700 transition-colors hover:bg-amber-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600"
 		>
 			<Note className="h-3.5 w-3.5" aria-hidden="true" />
 			{count}

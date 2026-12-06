@@ -72,7 +72,7 @@ export function ContactAvatarForm({
 					type="button"
 					onClick={() => inputRef.current?.click()}
 					disabled={busy}
-					className="group relative h-14 w-14 overflow-hidden rounded-full outline-none ring-blue-500 focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-wait"
+					className="group relative h-14 w-14 overflow-hidden rounded-full outline-none ring-emerald-500 focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-wait"
 					aria-label={hasAvatar ? t("avatar.change", { name }) : t("avatar.upload", { name })}
 				>
 					<ContactAvatar
@@ -90,7 +90,7 @@ export function ContactAvatarForm({
 					<p className="text-sm font-medium text-neutral-900">{t("avatar.title")}</p>
 					<p className="text-xs text-neutral-500">{t("avatar.contactHint")}</p>
 					{hasAvatar && (
-						<button type="button" onClick={() => void onRemove()} disabled={busy} className="mt-1 text-xs font-medium text-blue-600 hover:underline disabled:text-neutral-400">
+						<button type="button" onClick={() => void onRemove()} disabled={busy} className="mt-1 text-xs font-medium text-emerald-600 hover:underline disabled:text-neutral-400">
 							{t("avatar.remove")}
 						</button>
 					)}

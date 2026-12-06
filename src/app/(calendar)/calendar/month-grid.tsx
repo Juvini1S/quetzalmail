@@ -54,7 +54,7 @@ export function MonthGrid({ month, today, events, currentTime, onSelectDay, onOp
 						<div key={key} className="relative min-h-28 border-b border-l border-neutral-100 p-1">
 							<button type="button" aria-label={t("calendar.addEventOn", { date: formatUserDate(day, { dateStyle: "short" }) })} onClick={() => onSelectDay(day)} className="absolute inset-0 z-0 cursor-pointer" />
 							<button type="button" onClick={() => onOpenDay(day)} className={clsx("relative z-10 mx-auto mb-1 flex h-7 w-7 items-center justify-center rounded-full text-sm font-medium hover:bg-neutral-100",
-								key === todayKey ? "bg-blue-600 text-white hover:bg-blue-600" : outside ? "text-neutral-400" : "text-neutral-800")}>
+								key === todayKey ? "bg-emerald-600 text-white hover:bg-emerald-600" : outside ? "text-neutral-400" : "text-neutral-800")}>
 								{formatUserDate(day, { day: "numeric" })}
 							</button>
 							<div className="relative z-10 space-y-0.5">

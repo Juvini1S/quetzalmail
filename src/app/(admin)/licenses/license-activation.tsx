@@ -120,7 +120,7 @@ export function LicenseActivation({ children }: { children?: ReactNode }) {
 								disabled={action !== null}
 								className={`rounded-2xl border px-4 py-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${
 									selectedPlan === "pro"
-										? "border-blue-600 bg-neutral-50 ring-1 ring-blue-700"
+										? "border-emerald-600 bg-neutral-50 ring-1 ring-emerald-700"
 										: "border-neutral-200 bg-white hover:border-neutral-400"
 								}`}
 							>
@@ -135,7 +135,7 @@ export function LicenseActivation({ children }: { children?: ReactNode }) {
 								disabled={action !== null}
 								className={`rounded-2xl border px-4 py-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${
 									selectedPlan === "team"
-										? "border-blue-600 bg-neutral-50 ring-1 ring-blue-700"
+										? "border-emerald-600 bg-neutral-50 ring-1 ring-emerald-700"
 										: "border-neutral-200 bg-white hover:border-neutral-400"
 								}`}
 							>

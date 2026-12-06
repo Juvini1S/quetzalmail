@@ -226,7 +226,7 @@ export function MessageInviteCard({ messageId, hasCalendarAttachment, className 
 		const toastId = toast(() => (
 			<span className="flex items-center gap-2">
 				<span>{actionWord} —</span>
-				<button type="button" onClick={undoSend} className="font-semibold text-blue-700 hover:underline">{t("invite.undo")}</button>
+				<button type="button" onClick={undoSend} className="font-semibold text-emerald-700 hover:underline">{t("invite.undo")}</button>
 			</span>
 		), { duration: SEND_DELAY_MS });
 		pendingRef.current = { ...intent, prev, toastId };
@@ -325,7 +325,7 @@ export function MessageInviteCard({ messageId, hasCalendarAttachment, className 
 		return (
 			<section className={clsx("rounded-xl bg-canvas-hover p-4", className)}>
 				<div className="flex items-start gap-3">
-					<CalendarDays className="mt-0.5 h-5 w-5 shrink-0 text-blue-600" />
+					<CalendarDays className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
 					<div className="min-w-0 flex-1">
 						<p className="text-[11px] font-medium uppercase text-neutral-500">{t("invite.reply.heading")}</p>
 						<h2 className="mt-0.5 break-words text-sm font-semibold text-neutral-900">{currentInvite.title}</h2>
@@ -419,7 +419,7 @@ export function MessageInviteCard({ messageId, hasCalendarAttachment, className 
 											const selected = option.value === answered;
 											return (
 												<MessageActionMenuItem key={option.value} icon={option.icon} onSelect={() => { if (!selected) respond(option.value); }}>
-													<span aria-current={selected || undefined} className={clsx(selected && "font-semibold text-blue-700")}>{selected ? option.selectedLabel : option.label}</span>
+													<span aria-current={selected || undefined} className={clsx(selected && "font-semibold text-emerald-700")}>{selected ? option.selectedLabel : option.label}</span>
 												</MessageActionMenuItem>
 											);
 										})}
@@ -430,7 +430,7 @@ export function MessageInviteCard({ messageId, hasCalendarAttachment, className 
 								})}
 							</>
 						)}
-						{eventId && answered !== "declined" && <a href={`/calendar?event=${eventId}`} className="ml-auto text-xs font-medium text-blue-700 hover:underline">{t("invite.viewOnCalendar")}</a>}
+						{eventId && answered !== "declined" && <a href={`/calendar?event=${eventId}`} className="ml-auto text-xs font-medium text-emerald-700 hover:underline">{t("invite.viewOnCalendar")}</a>}
 					</div>
 				</div>
 			</div>
@@ -445,7 +445,7 @@ export function MessageInviteCard({ messageId, hasCalendarAttachment, className 
 							const selected = dialogChoice === option;
 							const label = option === "accepted" ? t("invite.choice.yes") : option === "declined" ? t("invite.choice.no") : t("invite.maybe");
 							return (
-								<button key={option} type="button" aria-pressed={selected} onClick={() => setDialogChoice(option)} className={clsx("flex-1 px-3 py-2 text-sm", selected ? "bg-blue-600 font-semibold text-white" : "bg-white text-neutral-700 hover:bg-neutral-50")}>{label}</button>
+								<button key={option} type="button" aria-pressed={selected} onClick={() => setDialogChoice(option)} className={clsx("flex-1 px-3 py-2 text-sm", selected ? "bg-emerald-600 font-semibold text-white" : "bg-white text-neutral-700 hover:bg-neutral-50")}>{label}</button>
 							);
 						})}
 					</div>
@@ -456,7 +456,7 @@ export function MessageInviteCard({ messageId, hasCalendarAttachment, className 
 						</label>
 						<p className="text-[11px] text-neutral-500">{t("invite.notifyHint")}</p>
 					</div>
-					<textarea value={dialogNote} onChange={(event) => setDialogNote(event.target.value)} maxLength={500} rows={2} placeholder={t("invite.notePlaceholder")} className="w-full rounded-lg border border-neutral-200 bg-white p-2 text-xs text-neutral-900 placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none" />
+					<textarea value={dialogNote} onChange={(event) => setDialogNote(event.target.value)} maxLength={500} rows={2} placeholder={t("invite.notePlaceholder")} className="w-full rounded-lg border border-neutral-200 bg-white p-2 text-xs text-neutral-900 placeholder:text-neutral-400 focus:border-emerald-500 focus:outline-none" />
 					<div className="flex justify-end gap-2">
 						<Button variant="outline" onClick={() => setNoteOpen(false)}>{t("common.cancel")}</Button>
 						<Button onClick={sendFromNoteDialog}>{sendLabel}</Button>
@@ -477,7 +477,7 @@ export function MessageInviteCard({ messageId, hasCalendarAttachment, className 
 					</div>
 					<label className="flex items-center gap-2 text-sm text-neutral-700">
 						<span>{t("invite.rsvp")}:</span>
-						<select value={proposalRsvp} onChange={(event) => setProposalRsvp(event.target.value as InviteResponse)} className="rounded-lg border border-neutral-200 bg-white px-2 py-1 text-sm text-neutral-900 focus:border-blue-500 focus:outline-none">
+						<select value={proposalRsvp} onChange={(event) => setProposalRsvp(event.target.value as InviteResponse)} className="rounded-lg border border-neutral-200 bg-white px-2 py-1 text-sm text-neutral-900 focus:border-emerald-500 focus:outline-none">
 							<option value="accepted">{t("invite.accept")}</option>
 							<option value="tentative">{t("invite.maybe")}</option>
 							<option value="declined">{t("invite.decline")}</option>
@@ -486,19 +486,19 @@ export function MessageInviteCard({ messageId, hasCalendarAttachment, className 
 					<div className="grid grid-cols-2 gap-2">
 						<label className="space-y-1 text-xs text-neutral-700">
 							<span>{t("invite.starts")}</span>
-							<input type="date" value={proposalStartDate} onChange={(event) => setProposalStartDate(event.target.value)} className="w-full rounded-lg border border-neutral-200 bg-white px-2 py-1 text-sm text-neutral-900 focus:border-blue-500 focus:outline-none" />
-							<input type="time" value={proposalStartTime} onChange={(event) => setProposalStartTime(event.target.value)} className="w-full rounded-lg border border-neutral-200 bg-white px-2 py-1 text-sm text-neutral-900 focus:border-blue-500 focus:outline-none" />
+							<input type="date" value={proposalStartDate} onChange={(event) => setProposalStartDate(event.target.value)} className="w-full rounded-lg border border-neutral-200 bg-white px-2 py-1 text-sm text-neutral-900 focus:border-emerald-500 focus:outline-none" />
+							<input type="time" value={proposalStartTime} onChange={(event) => setProposalStartTime(event.target.value)} className="w-full rounded-lg border border-neutral-200 bg-white px-2 py-1 text-sm text-neutral-900 focus:border-emerald-500 focus:outline-none" />
 						</label>
 						<label className="space-y-1 text-xs text-neutral-700">
 							<span>{t("invite.ends")}</span>
-							<input type="date" value={proposalEndDate} onChange={(event) => setProposalEndDate(event.target.value)} className="w-full rounded-lg border border-neutral-200 bg-white px-2 py-1 text-sm text-neutral-900 focus:border-blue-500 focus:outline-none" />
-							<input type="time" value={proposalEndTime} onChange={(event) => setProposalEndTime(event.target.value)} className="w-full rounded-lg border border-neutral-200 bg-white px-2 py-1 text-sm text-neutral-900 focus:border-blue-500 focus:outline-none" />
+							<input type="date" value={proposalEndDate} onChange={(event) => setProposalEndDate(event.target.value)} className="w-full rounded-lg border border-neutral-200 bg-white px-2 py-1 text-sm text-neutral-900 focus:border-emerald-500 focus:outline-none" />
+							<input type="time" value={proposalEndTime} onChange={(event) => setProposalEndTime(event.target.value)} className="w-full rounded-lg border border-neutral-200 bg-white px-2 py-1 text-sm text-neutral-900 focus:border-emerald-500 focus:outline-none" />
 						</label>
 					</div>
 					{proposalError && <p role="alert" className="text-xs text-red-600">{proposalError}</p>}
 					<label className="space-y-1 text-xs text-neutral-700">
 						<span>{t("invite.messageOptional")}</span>
-						<textarea value={proposalMessage} onChange={(event) => setProposalMessage(event.target.value)} maxLength={500} rows={2} placeholder={t("invite.notePlaceholder")} className="w-full rounded-lg border border-neutral-200 bg-white p-2 text-xs text-neutral-900 placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none" />
+						<textarea value={proposalMessage} onChange={(event) => setProposalMessage(event.target.value)} maxLength={500} rows={2} placeholder={t("invite.notePlaceholder")} className="w-full rounded-lg border border-neutral-200 bg-white p-2 text-xs text-neutral-900 placeholder:text-neutral-400 focus:border-emerald-500 focus:outline-none" />
 					</label>
 					<div className="flex justify-end gap-2">
 						<Button variant="outline" onClick={() => setProposeOpen(false)}>{t("common.cancel")}</Button>

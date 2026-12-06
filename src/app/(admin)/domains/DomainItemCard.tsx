@@ -178,7 +178,7 @@ export default function DomainItemCard({
             <span className="flex-1" />
             <button
               onClick={() => onToggleDns(item.id)}
-              className="flex cursor-pointer items-center gap-0.5 text-xs text-blue-600 hover:text-blue-800"
+              className="flex cursor-pointer items-center gap-0.5 text-xs text-emerald-600 hover:text-emerald-800"
             >
               {expanded ? (
                 <>

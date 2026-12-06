@@ -26,7 +26,7 @@ function InboxAvatar({ mailbox }: { mailbox: MailboxOption }) {
 
 	return (
 		<div
-			className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white"
+			className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-sm font-semibold text-white"
 			style={getAvatarColorStyle(getMailboxAddress(mailbox))}
 			aria-hidden="true"
 		>
@@ -44,7 +44,7 @@ function InboxLabel({ mailbox }: { mailbox: MailboxOption }) {
 				<div className="flex items-center gap-1.5">
 					<p className="truncate text-sm font-semibold text-neutral-900">{getMailboxName(mailbox)}</p>
 					{mailbox.type === "shared" && (
-						<span title={t("account.sharedInbox")} aria-label={t("account.sharedInbox")} className="shrink-0 text-blue-600">
+						<span title={t("account.sharedInbox")} aria-label={t("account.sharedInbox")} className="shrink-0 text-emerald-600">
 							<UsersRound className="h-3.5 w-3.5" />
 						</span>
 					)}
@@ -98,7 +98,7 @@ export function InboxSwitcher() {
 								className="flex w-full items-center gap-3 rounded-xl px-3 py-2 hover:bg-neutral-100"
 							>
 								<InboxLabel mailbox={mailbox} />
-								{selected && <Check className="h-4 w-4 shrink-0 text-blue-600" />}
+								{selected && <Check className="h-4 w-4 shrink-0 text-emerald-600" />}
 							</button>
 						);
 					})}

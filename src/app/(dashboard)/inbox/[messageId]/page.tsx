@@ -514,9 +514,9 @@ function MessageDetailContent({ messageId }: { messageId: string }) {
                     href={attachment.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center gap-3 rounded-lg border border-neutral-200 p-3 text-left hover:border-blue-200 hover:bg-blue-50/40"
+                    className="flex items-center gap-3 rounded-lg border border-neutral-200 p-3 text-left hover:border-emerald-200 hover:bg-emerald-50/40"
                   >
-                    <Cloud className="h-5 w-5 shrink-0 text-blue-600" />
+                    <Cloud className="h-5 w-5 shrink-0 text-emerald-600" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium text-neutral-900">
                         {attachment.filename}
@@ -540,7 +540,7 @@ function MessageDetailContent({ messageId }: { messageId: string }) {
                 </h2>
                 <button
                   type="button"
-                  className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-blue-600 hover:text-blue-700"
+                  className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-emerald-600 hover:text-emerald-700"
                   onClick={() => void onDownloadAllAttachments()}
                 >
                   <ArrowDownToLine className="h-3.5 w-3.5" />

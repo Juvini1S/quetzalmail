@@ -8,7 +8,7 @@ import { ScheduleSendSheet } from "@/components/compose/schedule-send-sheet";
 import { formatDateTimeLocal, formatScheduledSend, getScheduleSendOptions, isPastSchedule, parseDateTimeLocal } from "@/components/compose/schedule-send-utils";
 import { getUserTimeZone } from "@/lib/time/utils";
 
-const buttonClass = "shrink-0 font-medium text-blue-600 hover:underline disabled:opacity-50";
+const buttonClass = "shrink-0 font-medium text-emerald-600 hover:underline disabled:opacity-50";
 
 /** Reschedule control on a scheduled message: the bottom sheet on phones, a
  * dropdown with preset times and a date picker on desktop. */
@@ -82,7 +82,7 @@ export function ScheduledSendReschedule({ scheduledAt, disabled, onPick }: { sch
 						}}
 						aria-invalid={pastPicked}
 						aria-describedby={pastPicked ? "schedule-past-time" : undefined}
-						className="mx-2 mb-2 h-9 rounded-md border border-neutral-200 px-2 text-sm outline-none focus:border-blue-400"
+						className="mx-2 mb-2 h-9 rounded-md border border-neutral-200 px-2 text-sm outline-none focus:border-emerald-400"
 					/>
 					{pastPicked && <p id="schedule-past-time" role="alert" className="mx-2 mb-2 text-xs text-red-600">{t("schedule.pastTime")}</p>}
 				</DropdownMenu.Content>

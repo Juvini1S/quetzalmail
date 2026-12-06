@@ -61,7 +61,7 @@ function ShortcutsHelpDialogContent({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 dark:bg-black/55 backdrop-blur-xs animate-in fade-in duration-100">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 dark:bg-black/55 animate-in fade-in duration-100">
       <div
         className="fixed inset-0"
         onClick={onClose}
@@ -82,7 +82,7 @@ function ShortcutsHelpDialogContent({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-100">
           <div className="flex items-center gap-2.5">
-            <div className="p-1.5 bg-blue-50 text-blue-600 rounded-lg">
+            <div className="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg">
               <Keyboard className="w-5 h-5" />
             </div>
             <div>

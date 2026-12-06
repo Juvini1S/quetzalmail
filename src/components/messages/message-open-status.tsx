@@ -37,7 +37,7 @@ export function MessageOpenStatus({ messageId }: { messageId: string }) {
 
 	return (
 		<details className="mb-3 text-xs text-neutral-600">
-			<summary className="flex cursor-pointer list-none items-center gap-1.5 text-blue-700 [&::-webkit-details-marker]:hidden">
+			<summary className="flex cursor-pointer list-none items-center gap-1.5 text-emerald-700 [&::-webkit-details-marker]:hidden">
 				<Eye className="h-3.5 w-3.5" aria-hidden />
 				{t("message.opens.opened", {
 					count: tracking.openCount,
@@ -66,6 +66,6 @@ export function OpenedIndicator({ count }: { count?: number }) {
 	const { t } = useLanguage();
 	if (!count) return null;
 	return (
-		<Eye className="mr-1 inline h-3 w-3 align-[-1px] text-blue-600" role="img" aria-label={t("list.opened", { count })} />
+		<Eye className="mr-1 inline h-3 w-3 align-[-1px] text-emerald-600" role="img" aria-label={t("list.opened", { count })} />
 	);
 }

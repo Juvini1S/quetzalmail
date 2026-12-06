@@ -33,7 +33,7 @@ export default async function LicensesPage() {
             >
               <CardHeader className="space-y-4 py-0">
                 <div className="flex items-center justify-between">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-blue-700">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
                     <Icon className="h-5 w-5" />
                   </span>
                 </div>

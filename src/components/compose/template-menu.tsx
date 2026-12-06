@@ -59,7 +59,7 @@ export function TemplateMenu({ onApply, onNew }: TemplateMenuProps) {
 							))}
 						</div>
 						<DropdownMenu.Separator className="my-1 h-px bg-neutral-100" />
-						<DropdownMenu.Item onSelect={onNew} className={`${itemClass} text-blue-600`}>
+						<DropdownMenu.Item onSelect={onNew} className={`${itemClass} text-emerald-600`}>
 							<Plus className="mr-2 h-4 w-4" />{t("template.new")}
 						</DropdownMenu.Item>
 					</DropdownMenu.SubContent>

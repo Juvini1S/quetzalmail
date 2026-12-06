@@ -286,7 +286,7 @@ export function LoginClient({ adding = false }: { adding?: boolean }) {
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <Label htmlFor="password">{t("auth.password")}</Label>
-            <Link href="/forgot-password" className="text-xs font-medium text-blue-600 hover:underline">
+            <Link href="/forgot-password" className="text-xs font-medium text-emerald-600 hover:underline">
               {t("auth.forgotPassword")}
             </Link>
           </div>

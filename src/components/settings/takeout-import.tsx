@@ -231,7 +231,7 @@ export function TakeoutImport() {
 						</span>
 					</div>
 					<div className="h-1.5 overflow-hidden rounded-full bg-neutral-100">
-						<div className="h-full bg-blue-600 transition-[width]" style={{ width: `${percent}%` }} />
+						<div className="h-full bg-emerald-600 transition-[width]" style={{ width: `${percent}%` }} />
 					</div>
 					{run.resumedAt > 0 && <p>{t("importPage.takeoutResumed", { count: run.resumedAt })}</p>}
 				</div>
