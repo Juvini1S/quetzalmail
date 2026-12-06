@@ -19,12 +19,12 @@ const geistMono = Geist_Mono({
 	subsets: ["latin"],
 });
 
-// Colours are the --background tokens in globals.css (light #fafafa, dark #000000).
+// Colours are the --background tokens in globals.css (light #fafafa, dark #202124).
 // viewportFit "cover" lets the shell reach the notch and home indicator; the env(safe-area-inset-*) padding keeps content clear of them.
 export const viewport: Viewport = {
 	themeColor: [
 		{ media: "(prefers-color-scheme: light)", color: "#fafafa" },
-		{ media: "(prefers-color-scheme: dark)", color: "#000000" },
+		{ media: "(prefers-color-scheme: dark)", color: "#202124" },
 	],
 	viewportFit: "cover",
 };
