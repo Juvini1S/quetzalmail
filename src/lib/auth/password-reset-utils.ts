@@ -8,18 +8,57 @@ export function buildPasswordResetEmail(
 	t: Translator,
 	{ email, appName, link, minutes }: { email: string; appName: string; link: string; minutes: number },
 ): { subject: string; text: string; html: string } {
+	const subject = t("auth.resetMail.subject", { appName });
 	const ignore = t("auth.resetMail.ignore");
+	const instructions = t("auth.resetMail.instructions", { minutes });
+	const safeApp = escapeHtml(appName);
+	const safeLink = escapeHtml(link);
+	const safeSubject = escapeHtml(subject);
+	const safeIntro = t("auth.resetMail.intro", { email: `<strong>${escapeHtml(email)}</strong>`, appName: safeApp });
+
+	const html = `<!doctype html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:32px 16px;background-color:#f4f4f4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#202020;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;margin:0 auto;background-color:#ffffff;border:1px solid #e5e5e5;border-radius:16px;overflow:hidden;">
+    <tr>
+      <td style="padding:28px 32px 0 32px;">
+        <div style="font-size:18px;font-weight:700;letter-spacing:-0.02em;color:#171717;">${safeApp}</div>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:20px 32px 28px 32px;font-size:15px;line-height:1.6;color:#404040;">
+        <p style="margin:0 0 14px 0;">${safeIntro}</p>
+        <p style="margin:0 0 24px 0;">${escapeHtml(instructions)}</p>
+        <table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px 0;">
+          <tr>
+            <td style="border-radius:9999px;background-color:#059669;">
+              <a href="${safeLink}" style="display:inline-block;padding:12px 24px;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;">${safeSubject}</a>
+            </td>
+          </tr>
+        </table>
+        <p style="margin:0 0 8px 0;font-size:12px;color:#737373;word-break:break-all;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;">
+          <a href="${safeLink}" style="color:#059669;text-decoration:underline;">${safeLink}</a>
+        </p>
+        <hr style="border:none;border-top:1px solid #ececec;margin:24px 0 16px 0;" />
+        <p style="margin:0;font-size:12px;line-height:1.5;color:#737373;">${escapeHtml(ignore)}</p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
 	return {
-		subject: t("auth.resetMail.subject", { appName }),
+		subject,
 		text: [
 			t("auth.resetMail.intro", { email, appName }),
 			"",
-			t("auth.resetMail.instructions", { minutes }),
+			instructions,
 			link,
 			"",
 			ignore,
 		].join("\n"),
-		html: `<p>${t("auth.resetMail.intro", { email: `<b>${escapeHtml(email)}</b>`, appName: escapeHtml(appName) })}</p><p>${escapeHtml(t("auth.resetMail.instructions", { minutes }))}</p><p><a href="${escapeHtml(link)}">${escapeHtml(link)}</a></p><p>${escapeHtml(ignore)}</p>`,
+		html,
 	};
 }
 

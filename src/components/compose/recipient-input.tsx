@@ -125,13 +125,14 @@ export function RecipientInput({
 
 	return (
 		<div
-			className="flex min-h-9 items-center gap-2 border-b border-neutral-100 px-4 py-1"
+			className="flex shrink-0 min-h-9 items-start gap-2 border-b border-neutral-100 px-4 py-1.5"
 			onClick={() => inputRef.current?.focus()}
 		>
-			<Label htmlFor={id} className="w-8 shrink-0 text-sm text-neutral-500">
+			<Label htmlFor={id} className="w-8 shrink-0 pt-1 text-sm text-neutral-500">
 				{label}
 			</Label>
-			<div className="relative flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+			<div className="relative min-w-0 flex-1">
+                        <div className="flex max-h-28 flex-wrap items-center gap-1.5 overflow-y-auto pr-1">
 				{value.map((entry) => {
 					const valid = isValidRecipient(entry);
 					return (
@@ -191,7 +192,8 @@ export function RecipientInput({
 					aria-autocomplete="list"
 					className="h-7 min-w-32 flex-1 border-0 bg-transparent p-0 text-sm outline-none placeholder:text-neutral-400 disabled:cursor-not-allowed"
 				/>
-				{mailboxId && visibleSuggestions.length > 0 && (
+				</div>
+                                {mailboxId && visibleSuggestions.length > 0 && (
 					<RecipientSuggestions
 						id={id}
 						mailboxId={mailboxId}
@@ -205,7 +207,7 @@ export function RecipientInput({
 			{trailing && (
 				// Toggles live inside the clickable row; keep their clicks from refocusing this field.
 				<div
-					className="flex shrink-0 items-center gap-1 text-xs text-neutral-500"
+					className="flex shrink-0 items-center gap-1 pt-1 text-xs text-neutral-500"
 					onClick={(event) => event.stopPropagation()}
 				>
 					{trailing}
