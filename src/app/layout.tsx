@@ -34,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
 	return {
 		title: appName,
 		description: "Multi-tenant email on Cloudflare",
-		icons: { icon: hasCustomIcon ? "/api/branding/icon?v=3" : "/favicon.png?v=3", apple: "/apple-touch-icon.png?v=3" },
+		icons: { icon: hasCustomIcon ? "/api/branding/icon?v=4" : "/icon-96.png?v=4", shortcut: "/favicon.ico?v=4", apple: "/apple-touch-icon.png?v=4" },
 		appleWebApp: {
 			capable: true,
 			title: appName,
@@ -66,7 +66,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 			<head>
 				<script dangerouslySetInnerHTML={{ __html: sidebarBootstrapScript }} />
 				<script dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
-				<link rel="icon" href={branding.hasCustomIcon ? "/api/branding/icon?v=3" : "/favicon.png?v=3"}></link>
+				<link rel="icon" type="image/png" href={branding.hasCustomIcon ? "/api/branding/icon?v=4" : "/icon-96.png?v=4"} />
+				<link rel="shortcut icon" href="/favicon.ico?v=4" />
 			</head>
 			<body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
 				<LanguageProvider initialLocale={locale} initialMessages={messages}><Providers initialBranding={branding}>{children}</Providers></LanguageProvider>
