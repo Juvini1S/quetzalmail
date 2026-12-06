@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BrandWordmark } from "@/components/brand-wordmark";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { heroMessages, sidebarItems } from "./utils";
@@ -18,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const branding = await getHomeBranding();
   return {
     title: branding.appName,
-    icons: { icon: branding.hasCustomIcon ? "/api/branding/icon?v=4" : "/icon-96.png?v=4" },
+    icons: { icon: branding.hasCustomIcon ? "/api/branding/icon?v=5" : "/icon-96.png?v=5" },
   };
 }
 
@@ -55,10 +56,8 @@ export default async function HomePage() {
           className="flex items-center gap-3"
           aria-label={t("home.homeLabel", { app: branding.appName })}
         >
-          <img src={branding.hasCustomIcon ? "/api/branding/icon" : "/icon-96.png"} height={32} width={32} alt="" />
-          <span className="hidden text-base font-semibold tracking-tight sm:inline">
-            {branding.appName}
-          </span>
+          <img src={branding.hasCustomIcon ? "/api/branding/icon?v=5" : "/icon-96.png?v=5"} height={32} width={32} alt="" />
+          <BrandWordmark name={branding.appName} className="hidden text-lg sm:inline" />
         </Link>
 
         {/* <nav className="hidden items-center gap-6 text-sm font-medium text-neutral-600 md:flex">
@@ -93,7 +92,7 @@ export default async function HomePage() {
             <HomeHeroActions />
           </div>
 
-          <div className="relative min-h-[520px] overflow-hidden rounded-[2rem] border border-neutral-100 shadow-[0_24px_70px_-45px_rgba(30,64,175,0.55)]">
+          <div className="relative min-h-[520px] overflow-hidden rounded-[2rem] border border-neutral-200">
             <div className="grid h-full min-h-[520px] grid-cols-[176px_1fr] bg-white">
               <aside className="hidden flex-col gap-2 bg-canvas px-3 py-5 sm:flex">
                 <div className="mb-4 flex items-center gap-3 px-3 text-neutral-700">
@@ -120,7 +119,7 @@ export default async function HomePage() {
                         {t(item.labelKey)}
                       </span>
                       {item.count && (
-                        <span className="text-xs text-emerald-800">
+                        <span className="font-mono text-xs text-emerald-800">
                           {item.count}
                         </span>
                       )}
@@ -131,7 +130,7 @@ export default async function HomePage() {
 
               <div className="col-span-2 flex min-w-0 flex-col sm:col-span-1">
                 <div className="flex h-16 items-center gap-3 bg-canvas px-4">
-                  <div className="flex h-12 flex-1 items-center gap-3 rounded-full bg-[#eaf1fb] px-4 text-neutral-600">
+                  <div className="flex h-12 flex-1 items-center gap-3 rounded-full bg-neutral-100 px-4 text-neutral-600">
                     <Search className="h-5 w-5" />
                     <span className="text-[15px]">{t("search.mail")}</span>
                   </div>
@@ -146,8 +145,8 @@ export default async function HomePage() {
                       <h2 className="text-xl font-medium text-neutral-800">
                         {t("home.mockPriority")}
                       </h2>
-                      <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-600">
-                        18
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-100 px-2.5 py-1 font-mono text-xs font-medium text-neutral-600">
+                        <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />18
                       </span>
                     </div>
                     <span className="hidden text-sm font-medium text-neutral-500 md:inline">
@@ -158,10 +157,10 @@ export default async function HomePage() {
                     {heroMessages.map((message) => (
                       <div
                         key={message.sender}
-                        className="grid min-h-14 grid-cols-[28px_minmax(112px,180px)_1fr_auto] items-center gap-3 px-5 text-sm hover:bg-[#f2f6fc]"
+                        className="grid min-h-14 grid-cols-[28px_minmax(112px,180px)_1fr_auto] items-center gap-3 px-5 text-sm hover:bg-canvas-hover"
                       >
                         <message.icon className="h-4 w-4 text-neutral-300" />
-                        <span className="truncate font-semibold text-neutral-900">
+                        <span className="truncate font-mono text-[13px] font-medium text-neutral-900">
                           {message.sender}
                         </span>
                         <span className="truncate text-neutral-600">
@@ -173,7 +172,7 @@ export default async function HomePage() {
                             - {t(message.previewKey)}
                           </span>
                         </span>
-                        <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                        <span className="rounded-full border border-emerald-500/20 bg-emerald-50 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-700">
                           {t(message.badgeKey)}
                         </span>
                       </div>

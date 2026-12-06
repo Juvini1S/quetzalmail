@@ -22,7 +22,7 @@
 	--color-background: var(--background);
 	--color-foreground: var(--foreground);
 	--font-sans: var(--font-geist-sans);
-	--no-font-mono: var(--font-geist-mono);
+	--font-mono: var(--font-geist-mono);
 }
 
 body {
@@ -31,8 +31,8 @@ body {
 	font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
 
-pre {
-	font-family: var(--font-geist-sans), system-ui, sans-serif;
+pre, code, kbd {
+	font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 .text {
@@ -487,7 +487,9 @@ button {
 .dark .bg-neutral-900.text-white, .dark .bg-neutral-800.text-white, .dark .bg-neutral-950.text-white { color: var(--color-neutral-50); }
 /* Buttons and highlights with white text keep their original saturated background, not the inverted one */
 /* QuetzalMail: saturated emerald fills & sharp hairline borders without glow */
-.dark .bg-emerald-600 { background-color: #059669; }
+.dark .bg-emerald-600 { background-color: #04875e; color: #ffffff; }
+.dark .bg-rose-600 { background-color: #e11d48; color: #ffffff; }
+.dark .bg-rose-700, .dark .hover\:bg-rose-700:hover { background-color: #be123c; }
 .dark .bg-emerald-700, .dark .hover\:bg-emerald-700:hover { background-color: #047857; }
 .dark .bg-\[\#fafafa\] { background-color: #202124; }
 .dark :is(.shadow-sm, .shadow-md) { box-shadow: none; }
