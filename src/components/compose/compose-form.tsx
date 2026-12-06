@@ -437,9 +437,34 @@ export function ComposeForm({
 
 		if (!res.ok) {
 			// A suppressed recipient is the one send error with its own translated sentence.
+			const sendErrorKeys = {
+				"A message can have at most 50 recipients per field": "compose.error.maxRecipients",
+				"Enter valid email addresses": "compose.error.invalidAddresses",
+				"At least one recipient is required": "compose.error.noRecipient",
+				"Invalid send request": "compose.error.invalidSendRequest",
+				"Scheduled time has already passed": "compose.error.scheduledTimePassed",
+				"Draft not found": "compose.error.draftNotFound",
+				"Review and confirm this AI draft before sending": "compose.error.confirmAiDraft",
+			} as const;
+			const fieldErrors = data.error && typeof data.error === "object" ? data.error.fieldErrors : undefined;
+			const rawError = typeof data.error === "string"
+				? data.error
+				: data.error && typeof data.error === "object"
+					? [...(data.error.formErrors ?? []), ...Object.values(fieldErrors ?? {}).flat()].find(Boolean)
+					: null;
+			const isRecipientOverflow = Boolean(
+				rawError && /5000/.test(rawError) && (fieldErrors?.to?.length || fieldErrors?.cc?.length || fieldErrors?.bcc?.length),
+			);
+			const translatedKey = rawError && Object.prototype.hasOwnProperty.call(sendErrorKeys, rawError)
+				? sendErrorKeys[rawError as keyof typeof sendErrorKeys]
+				: isRecipientOverflow
+					? "compose.error.maxRecipients"
+					: null;
 			const message = data.code === "SUPPRESSED_RECIPIENT" && data.addresses?.length
 				? t("compose.error.suppressed", { addresses: data.addresses.join(", ") })
-				: (typeof data.error === "string" ? data.error : data.error && typeof data.error === "object" ? [...(data.error.formErrors ?? []), ...Object.values(data.error.fieldErrors ?? {}).flat()].find(Boolean) : null) ?? t("compose.error.sendFailed");
+				: translatedKey
+					? t(translatedKey)
+					: rawError ?? t("compose.error.sendFailed");
 			setToast({ type: "error", message });
 			return;
 		}

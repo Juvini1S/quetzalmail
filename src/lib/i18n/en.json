@@ -3165,5 +3165,11 @@
   "mtasts.block.published": "An MTA-STS policy is published for this domain. Turn MTA-STS off (Deliverability, MTA-STS tab) and wait until the removal period ends before deleting the domain.",
   "mtasts.block.tlsRpt": "TLS reports are on for this domain. Turn them off (Deliverability, TLS reports tab) and remove its _smtp._tls record before deleting the domain.",
   "mtasts.loadFailed": "Could not load MTA-STS data.",
-  "domains.forceRemove": "Force remove"
+  "domains.forceRemove": "Force remove",
+  "compose.error.maxRecipients": "A message can have at most 50 recipients per field",
+  "compose.error.invalidAddresses": "Enter valid email addresses",
+  "compose.error.invalidSendRequest": "Invalid send request",
+  "compose.error.scheduledTimePassed": "Scheduled time has already passed",
+  "compose.error.draftNotFound": "Draft not found",
+  "compose.error.confirmAiDraft": "Review and confirm this AI draft before sending"
 }

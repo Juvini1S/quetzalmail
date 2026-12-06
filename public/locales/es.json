@@ -3187,5 +3187,11 @@
   "agent.action.add_note": "Añadir nota",
   "agent.action.approve": "Aprobar",
   "agent.action.waiting": "Esperando tu respuesta",
-  "agent.action.finishUnsubscribe": "Abre la página del remitente para terminar de cancelar la suscripción"
+  "agent.action.finishUnsubscribe": "Abre la página del remitente para terminar de cancelar la suscripción",
+  "compose.error.maxRecipients": "Un mensaje puede tener como máximo 50 destinatarios por campo",
+  "compose.error.invalidAddresses": "Introduce direcciones de correo válidas",
+  "compose.error.invalidSendRequest": "Solicitud de envío no válida",
+  "compose.error.scheduledTimePassed": "La hora programada ya ha pasado",
+  "compose.error.draftNotFound": "Borrador no encontrado",
+  "compose.error.confirmAiDraft": "Revisa y confirma este borrador de IA antes de enviarlo"
 }
