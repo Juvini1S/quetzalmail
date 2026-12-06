@@ -407,7 +407,7 @@ export function ComposeForm({
 			return;
 		}
 		let res: Response;
-		let data: SendResult & { error?: string; code?: string; addresses?: string[] };
+		let data: SendResult & { error?: string | { formErrors?: string[]; fieldErrors?: Record<string, string[] | undefined> }; code?: string; addresses?: string[] };
 		try {
 			const prepared = await prepareUpload(buildSendFormData({
 				attachments: unsentAttachments,
@@ -427,7 +427,7 @@ export function ComposeForm({
 				followUpDays,
 			}));
 			res = await authFetch("/api/send", { method: "POST", ...prepared });
-			data = (await res.json()) as SendResult & { error?: string; code?: string; addresses?: string[] };
+			data = (await res.json()) as SendResult & { error?: string | { formErrors?: string[]; fieldErrors?: Record<string, string[] | undefined> }; code?: string; addresses?: string[] };
 		} catch {
 			setLoading(false);
 			setToast({ type: "error", message: t("compose.error.sendFailed") });
@@ -439,7 +439,7 @@ export function ComposeForm({
 			// A suppressed recipient is the one send error with its own translated sentence.
 			const message = data.code === "SUPPRESSED_RECIPIENT" && data.addresses?.length
 				? t("compose.error.suppressed", { addresses: data.addresses.join(", ") })
-				: data.error ?? t("compose.error.sendFailed");
+				: (typeof data.error === "string" ? data.error : data.error && typeof data.error === "object" ? [...(data.error.formErrors ?? []), ...Object.values(data.error.fieldErrors ?? {}).flat()].find(Boolean) : null) ?? t("compose.error.sendFailed");
 			setToast({ type: "error", message });
 			return;
 		}
