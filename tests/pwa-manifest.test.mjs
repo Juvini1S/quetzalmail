@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test, { after } from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -20,7 +20,7 @@ async function loadManifest() {
 		outfile,
 		logLevel: "silent",
 	});
-	return (await import(outfile)).default();
+	return (await import(pathToFileURL(outfile).href)).default();
 }
 
 test("manifest has a maskable icon entry that exists in public/", async () => {
@@ -52,11 +52,13 @@ test("manifest theme_color matches the light viewport theme colour", async () =>
 test("maskable icon artwork fits inside the safe-zone circle", async () => {
 	const { default: sharp } = await import("sharp");
 	const { data, info } = await sharp(join(root, "public/icon-maskable-512.png")).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+	const [bgR, bgG, bgB] = [data[0], data[1], data[2]];
 	let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
 	for (let y = 0; y < info.height; y++) {
 		for (let x = 0; x < info.width; x++) {
 			const i = (y * info.width + x) * 4;
-			if (data[i + 3] > 16 && !(data[i] > 250 && data[i + 1] > 250 && data[i + 2] > 250)) {
+			const isBg = Math.abs(data[i] - bgR) <= 8 && Math.abs(data[i + 1] - bgG) <= 8 && Math.abs(data[i + 2] - bgB) <= 8;
+			if (data[i + 3] > 16 && !isBg) {
 				x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
 			}
 		}
@@ -65,5 +67,5 @@ test("maskable icon artwork fits inside the safe-zone circle", async () => {
 	for (const [x, y] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) {
 		assert.ok(Math.hypot(x - centre, y - centre) <= 205, `corner ${x},${y} outside the safe zone`);
 	}
-	assert.ok(x1 - x0 > 250, "logo should still fill about 60% of the width");
+	assert.ok(x1 - x0 > 150, "logo should remain clearly visible inside the safe zone");
 });

@@ -24,6 +24,12 @@ globalThis.ResizeObserver = class {
 	observe() {}
 	disconnect() {}
 };
+Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+	configurable: true,
+	get() {
+		return globalThis.__testIsDesktop === false ? 500 : 1200;
+	},
+});
 
 const mock = new Map([
 	["next/navigation", `
@@ -98,6 +104,7 @@ export function usePageLoading() {}
 `],
 	["@/components/sidebar-mobile-utils", `
 export function useIsMobile() { return false; }
+export function useIsSingleColumnViewport() { return globalThis.__testIsDesktop === false; }
 export function useIsDesktop() { return globalThis.__testIsDesktop !== false; }
 export function useHasHover() { return true; }
 `],
@@ -208,16 +215,22 @@ globalThis.__testMailboxState = {
 	mailboxes: [],
 };
 
+const noopUpdateMessages = () => {};
+const messagePageCache = new Map();
 globalThis.__testMessageList = (filters) => {
 	const offset = filters?.offset ?? 0;
-	const messages = allMessages.slice(offset, offset + 25);
-	return {
-		messages,
-		isLoading: false,
-		total: allMessages.length,
-		limit: 25,
-		updateMessages() {},
-	};
+	let page = messagePageCache.get(offset);
+	if (!page) {
+		page = {
+			messages: allMessages.slice(offset, offset + 25),
+			isLoading: false,
+			total: allMessages.length,
+			limit: 25,
+			updateMessages: noopUpdateMessages,
+		};
+		messagePageCache.set(offset, page);
+	}
+	return page;
 };
 
 async function renderInbox({ desktop = true, twoColumnReading = true } = {}) {
@@ -272,7 +285,7 @@ test("opening a message keeps the selection made while no message was open", asy
 });
 
 test("opening a message keeps the selection on a page other than the first", async (t) => {
-	const { container, cleanup } = await renderInbox();
+	const { container, cleanup } = await renderInbox({ twoColumnReading: false });
 	t.after(cleanup);
 
 	const nextPage = container.querySelector('button[aria-label="list.nextPage"]');

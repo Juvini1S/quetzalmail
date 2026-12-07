@@ -42,23 +42,35 @@ await build({
 				document.body.appendChild(container);
 				const root = createRoot(container);
 				await act(async () => {
-					root.render(createElement(LanguageProvider, { initialLocale: "en" }, createElement(Panel, { need: "sending" })));
+					root.render(createElement(LanguageProvider, { initialLocale: "en" }, createElement(Panel, { domainId: "d1", need: "sending" })));
 				});
 				return async function fillAndSave() {
-					const inputs = container.querySelectorAll("input");
 					const setValue = (input, value) => {
 						const setter = Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, "value").set;
 						setter.call(input, value);
 						input.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
 					};
-					await act(async () => {
-						setValue(inputs[0], "AKIAIOSFODNN7EXAMPLE");
-						setValue(inputs[1], "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY");
-						setValue(inputs[2], "us-east-1");
-					});
-					await act(async () => {
-						container.querySelector("form").dispatchEvent(new dom.window.Event("submit", { bubbles: true, cancelable: true }));
-					});
+					const entries = [
+						["Access key ID (AKIA…)", "AKIAIOSFODNN7EXAMPLE"],
+						["Secret access key", "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"],
+						["Region (us-east-1)", "us-east-1"],
+					];
+					for (const [label, value] of entries) {
+						let input = container.querySelector(\`input[aria-label="\${label}"]\`);
+						if (!input) {
+							const editBtn = container.querySelector(\`button[aria-label="Edit \${label}"]\`);
+							if (editBtn) {
+								await act(async () => { editBtn.click(); });
+								input = container.querySelector(\`input[aria-label="\${label}"]\`);
+							}
+						}
+						if (!input) continue;
+						await act(async () => { setValue(input, value); });
+						const saveBtn = container.querySelector(\`button[aria-label="Save \${label}"]\`);
+						if (saveBtn) {
+							await act(async () => { saveBtn.click(); });
+						}
+					}
 				};
 			}
 		`,

@@ -65,6 +65,10 @@ import { hasActivePromotions, mergeUnreadDeltas, negateUnreadDeltas, unreadDelta
 
 const pageSize = 25;
 
+function resetScrollTop(element: HTMLDivElement | null) {
+	if (element) element.scrollTop = 0;
+}
+
 function supportsRowActions(folder: MessageFolderConfig["folder"]): boolean {
 	return folder === "inbox" || folder === "promotions" || folder === "snoozed" || folder === "archived" || folder === "spam" || folder === "trash";
 }
@@ -504,7 +508,7 @@ export function MessageFolderPage({
 	}, [updateFirstPage, pages]);
 	const [scrollElement, setScrollElement] = useState<HTMLDivElement | null>(null);
 	useEffect(() => {
-		if (scrollElement) scrollElement.scrollTo({ top: 0 });
+		resetScrollTop(scrollElement);
 	}, [viewKey, scrollElement]);
 	const { counts, isLoading: countsLoading } = useMessageCounts(selectedMailbox?.id, !mailboxesLoading);
 	const { mailboxes: accessibleMailboxes } = useSelectedMailbox();

@@ -237,7 +237,7 @@ test("a report left in processing by a killed run is failed on redelivery, never
 
 test("reports for a domain this install does not own are rejected and leave no aggregates", async (t) => {
 	const f = await fixture(t);
-	await f.ingest("raw/1", mime({ attachment: gz(google.replace("<domain>example.com</domain>\n    <adkim>", "<domain>victim.org</domain>\n    <adkim>")) }));
+	await f.ingest("raw/1", mime({ attachment: gz(google.replace(/<domain>example\.com<\/domain>\r?\n    <adkim>/, "<domain>victim.org</domain>\n    <adkim>")) }));
 	const [report] = f.q("SELECT status, error FROM deliverability_reports");
 	assert.equal(report.status, "rejected");
 	assert.match(report.error, /domain mismatch/i);

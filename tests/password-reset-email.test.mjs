@@ -58,7 +58,7 @@ test("the link is never translated or altered", () => {
 
 test("addresses and names are escaped in the HTML part only", () => {
 	const mail = buildPasswordResetEmail(createTranslator("en"), { ...input, email: "a<b>@example.com", appName: "R&D <Mail>" });
-	assert.ok(mail.html.includes("<b>a&lt;b&gt;@example.com</b>"));
+	assert.ok(mail.html.includes("<strong>a&lt;b&gt;@example.com</strong>"));
 	assert.ok(mail.html.includes("R&amp;D &lt;Mail&gt;"));
 	assert.ok(!mail.html.includes("<Mail>"));
 	assert.ok(mail.text.includes("a<b>@example.com"));

@@ -202,7 +202,7 @@ test("an unclosed-tag flood parses in linear time", () => {
 });
 
 test("domain mismatch is rejected; a subdomain of the configured domain is accepted; its parent is not", () => {
-	const withDomain = (domain) => fixture("google.xml").replace("<domain>example.com</domain>\n    <adkim>", `<domain>${domain}</domain>\n    <adkim>`);
+	const withDomain = (domain) => fixture("google.xml").replace(/<domain>example\.com<\/domain>\r?\n    <adkim>/, `<domain>${domain}</domain>\n    <adkim>`);
 	assert.throws(() => parseDmarcAggregateXml(withDomain("other.org"), opts), (error) => error.status === "rejected" && /domain mismatch/i.test(error.message));
 	assert.throws(() => parseDmarcAggregateXml(withDomain("notexample.com"), opts), (error) => error.status === "rejected");
 	assert.equal(parseDmarcAggregateXml(withDomain("Sub.Example.com."), opts).policyDomain, "sub.example.com");
