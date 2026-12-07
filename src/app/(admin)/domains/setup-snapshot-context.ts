@@ -7,6 +7,14 @@ export const SetupSnapshotContext = createContext<DomainSetupSnapshot | undefine
 
 export const useSetupSnapshot = () => useContext(SetupSnapshotContext);
 
+function writeSetupState(saved: DomainSetupSnapshot, kind: ProviderStateKind, value: unknown) {
+	saved.states[kind] = value;
+}
+
+export function rememberResendKeyConfigured(saved: DomainSetupSnapshot | undefined, configured: boolean | null) {
+	if (saved && configured !== null) saved.resendKey.configured = configured;
+}
+
 /**
  * Writes what a section now shows back into the snapshot. The page keeps the DNS view while it is closed, so
  * reopening starts from this instead of what first arrived.
@@ -14,6 +22,6 @@ export const useSetupSnapshot = () => useContext(SetupSnapshotContext);
 export function useRememberSetup(kind: ProviderStateKind, value: unknown) {
 	const saved = useSetupSnapshot();
 	useEffect(() => {
-		if (saved && value) saved.states[kind] = value;
+		if (saved && value) writeSetupState(saved, kind, value);
 	}, [saved, kind, value]);
 }
