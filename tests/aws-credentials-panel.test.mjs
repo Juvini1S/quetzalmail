@@ -31,6 +31,7 @@ await build({
 			import { createRoot } from "react-dom/client";
 			import { act } from "react";
 			import { LanguageProvider } from "./src/components/language-provider";
+			import en from "./src/lib/i18n/en.json";
 			import Panel from "./src/app/(admin)/domains/AwsCredentialsPanel";
 			import { ApiError, requestJson } from "./src/app/(admin)/domains/api";
 			export { ApiError, requestJson };
@@ -42,34 +43,24 @@ await build({
 				document.body.appendChild(container);
 				const root = createRoot(container);
 				await act(async () => {
-					root.render(createElement(LanguageProvider, { initialLocale: "en" }, createElement(Panel, { domainId: "d1", need: "sending" })));
+					root.render(createElement(LanguageProvider, { initialLocale: "en" }, createElement(Panel, { need: "sending" })));
 				});
-				return async function fillAndSave() {
-					const setValue = (input, value) => {
-						const setter = Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, "value").set;
-						setter.call(input, value);
-						input.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
-					};
-					const entries = [
-						["Access key ID (AKIA…)", "AKIAIOSFODNN7EXAMPLE"],
-						["Secret access key", "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"],
-						["Region (us-east-1)", "us-east-1"],
-					];
-					for (const [label, value] of entries) {
-						let input = container.querySelector(\`input[aria-label="\${label}"]\`);
-						if (!input) {
-							const editBtn = container.querySelector(\`button[aria-label="Edit \${label}"]\`);
-							if (editBtn) {
-								await act(async () => { editBtn.click(); });
-								input = container.querySelector(\`input[aria-label="\${label}"]\`);
-							}
-						}
-						if (!input) continue;
-						await act(async () => { setValue(input, value); });
-						const saveBtn = container.querySelector(\`button[aria-label="Save \${label}"]\`);
-						if (saveBtn) {
-							await act(async () => { saveBtn.click(); });
-						}
+				// Each credential has its own save button; nothing is sent until all three were saved once.
+				const click = (element) => element.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true }));
+				const values = { "aws.accessKeyId": "AKIAIOSFODNN7EXAMPLE", "aws.secretKey": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY", "aws.region": "us-east-1" };
+				return async function fillAndSave(keys = Object.keys(values)) {
+					for (const key of keys) {
+						const label = en[key];
+						const named = (name) => container.querySelector('[aria-label="' + en[name].replace("{label}", label) + '"]');
+						// A value already saved reads as text until clicked.
+						const edit = named("domains.editCredential");
+						if (edit) await act(async () => { click(edit); });
+						const input = container.querySelector('input[aria-label="' + label + '"]');
+						await act(async () => {
+							Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, "value").set.call(input, values[key]);
+							input.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
+						});
+						await act(async () => { click(named("domains.saveCredential")); });
 					}
 				};
 			}
@@ -98,7 +89,7 @@ await build({
 
 const { renderPanel, requestJson, ApiError } = await import(pathToFileURL(outfile).href);
 const en = JSON.parse(readFileSync(join(root, "src/lib/i18n/en.json"), "utf8"));
-const AWS_IAM_POLICY_SOURCE = readFileSync(join(root, "src/lib/aws/validate.ts"), "utf8");
+const AWS_IAM_POLICY_SOURCE = readFileSync(join(root, "packages/plugin-email-ses/src/validate.ts"), "utf8");
 
 /** Answers the panel's calls from a queue of canned responses, recording what it was asked. */
 function stubApi(responses) {
@@ -121,7 +112,7 @@ const REFUSAL = {
 	error: "These credentials work but have no SES permissions. Attach the policy shown below.",
 	report: {
 		accountId: "123456789012",
-		arn: "arn:aws:iam::123456789012:user/quetzalmail",
+		arn: "arn:aws:iam::123456789012:user/mailflare",
 		region: "us-east-1",
 		sending: false,
 		productionAccess: null,
@@ -152,7 +143,7 @@ test("a refusal body that carries no report leaves the panel as it was", async (
 	const save = await renderPanel();
 	await save();
 
-	assert.equal(document.querySelector("body details"), null);
+	assert.ok(document.querySelector("body details") === null);
 	assert.match(document.querySelector("body [role=alert]").textContent, /AWS rejected these credentials/);
 });
 
@@ -166,14 +157,15 @@ test("a successful save keeps the credentials row and drops the refusal block", 
 	const save = await renderPanel();
 	await save();
 	assert.ok(document.querySelector("body details"));
-	await save();
+	// The refused region keeps its save button, which sends the three again once the IAM policy is attached.
+	await save(["aws.region"]);
 
-	assert.equal(document.querySelector("body details"), null, "the refused report is cleared once the credentials save");
-	assert.equal(document.querySelector("body [role=alert]"), null);
+	assert.ok(document.querySelector("body details") === null, "the refused report is cleared once the credentials save");
+	assert.ok(document.querySelector("body [role=alert]") === null);
 });
 
 test("the admin API answers a refused save with the policy it tells the admin to attach", async () => {
-	const route = readFileSync(join(root, "src/app/api/admin/aws/route.ts"), "utf8");
+	const route = readFileSync(join(root, "packages/plugin-email-ses/src/routes.ts"), "utf8");
 	const refusal = route.slice(route.indexOf("!report.sending && !report.receiving"));
 	assert.match(refusal, /policy: AWS_IAM_POLICY/, "the 400 body carries the policy");
 	assert.match(AWS_IAM_POLICY_SOURCE, /export const AWS_IAM_POLICY = \{/, "the policy the route sends is the one validate.ts defines");

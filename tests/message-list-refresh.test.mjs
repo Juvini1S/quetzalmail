@@ -1,13 +1,14 @@
+import { hostAlias } from "./helpers/host-alias.mjs";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import test, { after } from "node:test";
 import { build } from "esbuild";
 import { JSDOM } from "jsdom";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const temp = mkdtempSync(join(root, "node_modules", "quetzalmail-message-refresh-"));
+const temp = mkdtempSync(join(root, "node_modules", "mailflare-message-refresh-"));
 after(() => rmSync(temp, { recursive: true, force: true }));
 
 const dom = new JSDOM("<!doctype html><html><body></body></html>", {
@@ -18,12 +19,12 @@ for (const key of ["window", "document", "HTMLElement", "Element", "Node", "Even
 	globalThis[key] = key === "window" ? dom.window : dom.window[key];
 }
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
-globalThis.requestAnimationFrame = dom.window.requestAnimationFrame.bind(dom.window);
-globalThis.cancelAnimationFrame = dom.window.cancelAnimationFrame.bind(dom.window);
 globalThis.ResizeObserver = class {
 	observe() {}
 	disconnect() {}
 };
+globalThis.requestAnimationFrame = dom.window.requestAnimationFrame.bind(dom.window);
+globalThis.cancelAnimationFrame = dom.window.cancelAnimationFrame.bind(dom.window);
 
 const mocks = new Map([
 	["next/link", `
@@ -91,11 +92,11 @@ export function useHasHover() { return true; }
 	["@/components/messages/use-conversation-view", `
 export function useConversationView() { return [false, () => {}]; }
 `],
-	["@/components/follow-ups/due-follow-ups", `
+	["./packages/plugin-app-email/src/system/components/follow-ups/due-follow-ups", `
 export function DueFollowUps() { return null; }
 `],
 	["@/lib/auth/client", `
-export const AUTH_SESSION_CHANGED_EVENT = "quetzalmail:test-auth";
+export const AUTH_SESSION_CHANGED_EVENT = "mailflare:test-auth";
 export function authFetch(...args) { return globalThis.__testAuthFetch(...args); }
 export function getClientSessionToken() { return null; }
 export function setClientSessionToken() {}
@@ -118,8 +119,8 @@ await build({
 	stdin: {
 		contents: `
 			import React from "react";
-			import { MessageFolderPage } from "./src/components/messages/message-folder-page.tsx";
-			import { inboxFolderConfig } from "./src/components/messages/message-folder-configs.ts";
+			import { MessageFolderPage } from "./packages/plugin-app-email/src/system/components/messages/message-folder-page.tsx";
+			import { inboxFolderConfig } from "./packages/plugin-app-email/src/system/components/messages/message-folder-configs.ts";
 			import { clearMessageListCache, clearMessageCountsCache } from "./src/hooks/utils.ts";
 
 			export function Harness({ compact }) {
@@ -138,12 +139,13 @@ await build({
 	jsx: "automatic",
 	packages: "external",
 	alias: { "@": join(root, "src") },
-	plugins: [{
+	plugins: [hostAlias, {
 		name: "message-refresh-test-stubs",
 		setup(b) {
 			b.onResolve({ filter: /.*/ }, (args) => {
-				if (mocks.has(args.path)) return { path: args.path, namespace: "test-stub" };
-				if (["./message-navigation", "./message-list-row-actions", "./swipeable-row"].includes(args.path)) {
+				const key = args.path.startsWith(".") && args.importer ? `./${relative(root, join(dirname(args.importer), args.path)).replaceAll("\\", "/")}` : args.path;
+				if (mocks.has(key)) return { path: key, namespace: "test-stub" };
+				if (/(^\.|components\/messages|components)\/(message-navigation|message-list-row-actions|swipeable-row)$/.test(args.path)) {
 					return { path: "relative-stub", namespace: "test-relative-stub" };
 				}
 				return undefined;
@@ -276,7 +278,8 @@ test("refresh keeps the current filters and page, and preserves the selection", 
 		],
 		counts: [() => jsonResponse(countsBody())],
 	});
-	const { container, cleanup } = await renderPage(false);
+	// Only the full-width list pages with buttons; the split view scrolls continuously.
+	const { container, cleanup } = await renderPage();
 	t.after(cleanup);
 
 	await act(async () => {
