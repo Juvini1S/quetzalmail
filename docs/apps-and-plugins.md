@@ -1,6 +1,6 @@
 # Apps and plugins
 
-Mailflare is made of **apps** (Email, Calendar, Booking, Drive, Contacts, Calls) and **plugins** (mail providers, database and storage drivers, read receipts). An administrator can switch an app off without breaking the others.
+QuetzalMail is made of **apps** (Email, Calendar, Booking, Drive, Contacts, Calls) and **plugins** (mail providers, database and storage drivers, read receipts). An administrator can switch an app off without breaking the others.
 
 ## Admin → Plugins
 
@@ -17,7 +17,7 @@ Refused with a reason: switching off or removing the last app that is on, an app
 
 ## Admin → System
 
-Lists every app and plugin with its version, whether it fits this Mailflare, whether an update exists, and the checks it runs (what is missing and how to fix it).
+Lists every app and plugin with its version, whether it fits this QuetzalMail, whether an update exists, and the checks it runs (what is missing and how to fix it).
 
 ## Email app and mail providers are different
 

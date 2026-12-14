@@ -55,7 +55,7 @@ A **dialect** is the SQL variant. A **driver** is the library that connects.
 | PostgreSQL | `node-postgres`, `postgres-js`, `neon`, `pglite` | Supabase, Neon, Vercel Postgres, Prisma Postgres, RDS, Cloud SQL, self-hosted |
 | MySQL | `mysql2`, `planetscale` | MySQL 8, MariaDB 11, TiDB, PlanetScale, Aurora |
 
-Every driver except `d1`, `better-sqlite3` and `bun-sqlite` is a plugin (Admin → Plugins). A build includes the one named by `DATABASE_URL`, `DATABASE_DRIVER` or `MAILFLARE_DB_DRIVER`. Cloudflare builds usually cannot read runtime secrets, so if the app reports that a driver is not in the build, add `MAILFLARE_DB_DRIVER` (a value from the table) as a build variable and rebuild.
+Every driver except `d1`, `better-sqlite3` and `bun-sqlite` is a plugin (Admin → Plugins). A build includes the one named by `DATABASE_URL`, `DATABASE_DRIVER` or `QUETZALMAIL_DB_DRIVER`. Cloudflare builds usually cannot read runtime secrets, so if the app reports that a driver is not in the build, add `QUETZALMAIL_DB_DRIVER` (a value from the table) as a build variable and rebuild.
 
 Aliases such as `pg`, `postgres`, `supabase`, `vercel`, `turso`, `mysql`, `tidb` and `mariadb` work. SingleStore and other databases are not supported.
 
@@ -70,7 +70,7 @@ Backups work across databases. Mail files stay in object storage.
 
 ### Recover a failed restore
 
-Mailflare saves a safety copy in `backups/pre-restore/` before replacing data. If a restore fails and you can’t sign in:
+QuetzalMail saves a safety copy in `backups/pre-restore/` before replacing data. If a restore fails and you can’t sign in:
 
 1. Set `BACKUP_RECOVERY_SECRET` to a random secret of at least 32 characters.
 2. Open `/backup-recovery` and enter the secret to restore the saved copy.
