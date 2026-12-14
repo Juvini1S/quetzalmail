@@ -3,6 +3,11 @@
 Todos los cambios relevantes de **QuetzalMail** se documentan en este archivo.
 El versionado es independiente del proyecto upstream y sigue Semantic Versioning.
 
+## [1.1.3] - 2026-12-14
+
+### Corregido
+- **Alineación de iconos de apps:** eliminados pixeles sueltos en las esquinas transparentes y recentrados todos los iconos de modo claro y oscuro (especialmente **Bookings** en modo oscuro y **Contacts** en modo claro) para mantener tamaño y centrado uniformes en el Launcher y menú de aplicaciones.
+
 ## [1.1.2] - 2026-12-14
 
 ### Mejorado
