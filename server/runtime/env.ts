@@ -102,6 +102,33 @@ export function createNodeRuntime(): NodeRuntime {
 		APNS_TEAM_ID: optional("APNS_TEAM_ID"),
 		APNS_PRIVATE_KEY: optional("APNS_PRIVATE_KEY"),
 		APNS_RELAY_URL: optional("APNS_RELAY_URL"),
+		MAIL_HOSTNAME: optional("MAIL_HOSTNAME"),
+		// System mail sender (src/lib/email/system-mail.ts) and per-provider overrides.
+		SYSTEM_EMAIL_FROM: optional("SYSTEM_EMAIL_FROM"),
+		CF_SYSTEM_EMAIL_FROM: optional("CF_SYSTEM_EMAIL_FROM"),
+		RESEND_SYSTEM_EMAIL_FROM: optional("RESEND_SYSTEM_EMAIL_FROM"),
+		SES_SYSTEM_EMAIL_FROM: optional("SES_SYSTEM_EMAIL_FROM"),
+		SMTP_SYSTEM_EMAIL_FROM: optional("SMTP_SYSTEM_EMAIL_FROM"),
+		// Calls plugins (Cloudflare RealtimeKit & Jitsi).
+		CF_VIDEO_TOKEN: optional("CF_VIDEO_TOKEN"),
+		CF_VIDEO_APP_ID: optional("CF_VIDEO_APP_ID"),
+		CF_VIDEO_PRESET: optional("CF_VIDEO_PRESET"),
+		CF_CALL_PRESET: optional("CF_CALL_PRESET"),
+		CF_VIDEO_SECRET: optional("CF_VIDEO_SECRET"),
+		JITSI_DOMAIN: optional("JITSI_DOMAIN"),
+		JITSI_SECRET: optional("JITSI_SECRET"),
+		// IMAP & SMTP mail plugins.
+		IMAP_HOST: optional("IMAP_HOST"),
+		IMAP_PORT: optional("IMAP_PORT"),
+		IMAP_SECURITY: optional("IMAP_SECURITY"),
+		IMAP_USER: optional("IMAP_USER"),
+		IMAP_PASSWORD: optional("IMAP_PASSWORD"),
+		IMAP_MAILBOX: optional("IMAP_MAILBOX"),
+		SMTP_HOST: optional("SMTP_HOST"),
+		SMTP_PORT: optional("SMTP_PORT"),
+		SMTP_SECURITY: optional("SMTP_SECURITY"),
+		SMTP_USER: optional("SMTP_USER"),
+		SMTP_PASSWORD: optional("SMTP_PASSWORD"),
 	} as unknown as CloudflareEnv;
 	const storageEnv = withDatabase(withStorage(env));
 	realtime.bindEnv(storageEnv);
