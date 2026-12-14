@@ -3,6 +3,15 @@
 Todos los cambios relevantes de **QuetzalMail** se documentan en este archivo.
 El versionado es independiente del proyecto upstream y sigue Semantic Versioning.
 
+## [1.1.1] - 2026-12-13
+
+### Mejorado
+- **Iconos de apps en modo claro y oscuro:** nuevos iconos personalizados de QuetzalMail para Email, Calendar, Booking, Drive, Contacts y Calls (estilo obsidiana en modo claro y cristal/plata en modo oscuro), optimizados a `256×256` con cambio automático según el tema en el Launcher y menú de aplicaciones.
+
+### Corregido
+- **Runtime Docker / Node:** reenvío completo de las variables de entorno `SYSTEM_EMAIL_FROM` (y overrides por proveedor), `CF_VIDEO_*` / `CF_CALL_PRESET` / `JITSI_*` (Calls), `IMAP_*`, `SMTP_*` y `MAIL_HOSTNAME` hacia `env`, resolviendo el aviso de *System mail sender* en instalaciones Docker.
+- **Documentación y CI:** actualización del README y guías de v1.1.0 a QuetzalMail, enlace corregido en la guía de CalDAV/CardDAV y eliminación del workflow duplicado de publicación Docker.
+
 ## [1.1.0] - 2026-12-13
 
 - **Base upstream:** Mailflare `v0.6.0` (commit `fdfcea0`)

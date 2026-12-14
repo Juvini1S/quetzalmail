@@ -8,7 +8,7 @@
  */
 import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, extname, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build, transform } from "esbuild";
 import { buildDatabaseDriver, dependencyMap, importViolation, orderByDependencies, parseListFile, patchesGlobals, PLUGIN_ORGANIZATION, schemaTableNames, selectPlugins, storageRequired, validateListVersions, validateOwnedTables, validateSdkRanges } from "./resolve-plugins-utils.mjs";
@@ -49,8 +49,11 @@ function publishAppIcons(catalog) {
 		const file = join(plugin.directory, source);
 		let url = "/icon-96.png";
 		if (!relative(plugin.directory, file).startsWith("..") && existsSync(file)) {
-			url = `/app-icons/${plugin.id}${extname(file)}`;
+			const ext = extname(file);
+			url = `/app-icons/${plugin.id}${ext}`;
 			copyFileSync(file, join(root, "public", url));
+			const darkFile = join(dirname(file), `${basename(file, ext)}-dark${ext}`);
+			copyFileSync(existsSync(darkFile) ? darkFile : file, join(root, "public", `/app-icons/${plugin.id}-dark${ext}`));
 		} else if (plugin.app.menu || plugin.app.icon) console.warn(`App ${plugin.id} has no icon at "${source}"; it shows the default one`);
 		plugin.app = { ...plugin.app, icon: url };
 	}
