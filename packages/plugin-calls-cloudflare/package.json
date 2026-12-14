@@ -11,7 +11,7 @@
 	"mailflare": {
 		"id": "calls-cloudflare",
 		"name": "Cloudflare Realtime",
-		"description": "Calls on Cloudflare RealtimeKit: video or voice only. Guests join from a Mailflare page, no account needed.",
+		"description": "Calls on Cloudflare RealtimeKit: video or voice only. Guests join from a QuetzalMail page, no account needed.",
 		"kind": "provider",
 		"legacy": false,
 		"requires": {

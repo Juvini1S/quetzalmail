@@ -58,7 +58,7 @@ async function postHandler(request: Request, { params }: PublicBookingRouteConte
 			return NextResponse.json({ error: "That time is no longer available." }, { status: 409 });
 		}
 	}
-	const locale = pickGuestLocale(/(?:^|;\s*)mailflare-locale=([^;]+)/.exec(request.headers.get("cookie") ?? "")?.[1], request.headers.get("accept-language"));
+	const locale = pickGuestLocale(/(?:^|;\s*)quetzalmail-locale=([^;]+)/.exec(request.headers.get("cookie") ?? "")?.[1], request.headers.get("accept-language"));
 	await sendBookingHostNotices(env, { event: found.event, hostIds: found.event.hostIds, guestName: name, guestEmail: email, otherGuests: guestEmails, notes, startsAt: slot.startsAt, endsAt: slot.endsAt, publicOrigin: new URL(request.url).origin });
 	await sendBookingConfirmation(getEnv(), { event: found.event, hostName: found.hostName, guestName: name, guestEmail: email, notes, startsAt: slot.startsAt, endsAt: slot.endsAt, locale, publicOrigin: new URL(request.url).origin });
 	return NextResponse.json({ booked: true, startsAt: slot.startsAt, endsAt: slot.endsAt });

@@ -7,7 +7,7 @@ import { createNodeRuntime } from "../server/runtime/env";
 import { dailyJobs, frequentJobs } from "@/lib/scheduled/jobs";
 
 const runtime = createNodeRuntime();
-(globalThis as unknown as { __mailflareNodeEnv: unknown }).__mailflareNodeEnv = runtime.env;
+(globalThis as unknown as { __quetzalmailNodeEnv: unknown }).__quetzalmailNodeEnv = runtime.env;
 const env = runtime.env as unknown as CloudflareEnv;
 const now = new Date();
 let failures = 0;

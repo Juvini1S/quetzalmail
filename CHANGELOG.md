@@ -3,6 +3,26 @@
 Todos los cambios relevantes de **QuetzalMail** se documentan en este archivo.
 El versionado es independiente del proyecto upstream y sigue Semantic Versioning.
 
+## [1.1.0] - 2026-12-13
+
+- **Base upstream:** Mailflare `v0.6.0` (commit `fdfcea0`)
+
+> **Nota de actualización:** Esta versión incluye nuevas migraciones de base de datos. Haz un respaldo antes de actualizar y aplica las migraciones desde **Admin → System / Settings** después del despliegue. Si usas Cloudflare Workers, asegúrate de tener creada la cola `quetzalmail-inbound-dlq`.
+
+### Agregado
+- **Arquitectura modular de Apps y Plugins:** Email, Calendar, Contacts, Drive, Booking, Calls y Launcher ahora pueden habilitarse o deshabilitarse desde **Admin → Plugins**, con respaldos y restauración por aplicación y soporte para operar sin Email o sin Calendar.
+- **App Calls y Launcher:** salas de audio y video con Cloudflare RealtimeKit (además de Jitsi) y pantalla de inicio unificada (**Launcher**).
+- **Sincronización bidireccional CalDAV y CardDAV:** panel de conexión y descarga de perfil de Apple (`quetzalmail-calendar-contacts.mobileconfig`) desde contraseñas de aplicación.
+- **Etiquetas en conversaciones, adjuntos grandes y productividad:** carpetas convertidas en etiquetas, archivos salientes hasta 100 MB como tarjetas de descarga, plus-addressing (`+`), auto-responder programado con ventana de fechas, búsqueda en ajustes de Admin y herramienta MCP `approve_send`.
+
+### Mejorado
+- Migración de íconos a **Phosphor**, barra superior unificada con alternador de tema (`ThemeToggle`) en las 6 aplicaciones, tema obsidiana/esmeralda y mejoras de rendimiento y móviles (iOS).
+- Rebranding completo a **QuetzalMail** en todos los módulos nuevos, CalDAV/CardDAV, perfiles Apple, backups, actualizaciones apuntando a `Juvini1S/quetzalmail` y los 34 idiomas soportados (incluidos los textos de plugins).
+
+### Corregido
+- Unificación de eventos del navegador (`quetzalmail:messages-changed` y `quetzalmail:folders-changed`) y cookie de idioma `quetzalmail-locale` en páginas públicas de reservas.
+- Regeneración de baselines de migraciones por app compatibles con los triggers de PostgreSQL/MySQL de QuetzalMail y corrección de errores de `vp lint` y tests unitarios para mantener el CI en verde.
+
 ## [1.0.1] - 2026-12-06
 
 ### Corregido
