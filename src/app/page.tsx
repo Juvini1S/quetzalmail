@@ -7,6 +7,7 @@ import { Inbox, Mail, Search, ShieldCheck } from "@/components/icons";
 import { getServerTranslator } from "@/lib/i18n/server";
 import { getCurrentUser } from "@/lib/auth/cookies";
 import { getEnv } from "@/lib/cloudflare";
+import { getLandingPath } from "@/lib/apps/landing";
 import { LanguageSelector } from "@/components/language-selector";
 import { getHomeBranding } from "./home-server-utils";
 import { HomeAuthProvider } from "./home-auth";
@@ -31,7 +32,7 @@ export default async function HomePage() {
     getCurrentUser(getEnv()).catch(() => null),
   ]);
   // Signed-in users skip the landing page; the inbox restores their last-used mailbox.
-  if (sessionUser && !sessionUser.disabled) redirect("/inbox");
+  if (sessionUser && !sessionUser.disabled) redirect(await getLandingPath(getEnv(), sessionUser));
 
   // Render the signed-in account from the server response so the header does not
   // wait for hydration and an /api/auth/me round trip before showing it.
@@ -108,7 +109,7 @@ export default async function HomePage() {
                   return (
                     <div
                       key={item.labelKey}
-                      className={`flex h-9 items-center justify-between rounded-r-full px-3 text-sm font-medium ${
+                      className={`flex 8 items-center justify-between rounded-r-full px-3 text-sm font-medium ${
                         item.active
                           ? "bg-emerald-100 text-emerald-950"
                           : "text-neutral-600"

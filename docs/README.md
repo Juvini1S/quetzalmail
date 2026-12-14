@@ -11,6 +11,11 @@ Guides for setting up and running QuetzalMail. Looking for how to use the app? S
 - [Databases](databases.md)
 - [Troubleshooting](troubleshooting.md)
 
+## Apps
+
+- [Apps and plugins](apps-and-plugins.md)
+- [Releasing a plugin](releasing-a-plugin.md)
+
 ## Mail providers
 
 - [Sending and receiving providers](providers.md)
