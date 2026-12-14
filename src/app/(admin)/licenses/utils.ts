@@ -1,5 +1,5 @@
 import { defaultTranslator, type Translator } from "@/lib/i18n/utils";
-import { Building2, Sparkles, Users } from "@/components/icons";
+import { Sparkles, Star, Users } from "@/components/icons";
 import type { LicensePlan } from "./types";
 import { authFetch } from "@/lib/auth/client";
 import { formatUserDate } from "@/lib/time/utils";
@@ -7,29 +7,53 @@ import { LICENSE_STATUS_CHANGED_EVENT } from "@/lib/licenses/constants";
 import type { ActivatableLicensePlan, LicenseAction, LicenseResponse } from "./types";
 
 export const LICENSE_PLANS: LicensePlan[] = [
-  {
-    name: "Pro",
-    price: 50,
-    originalPrice: 60,
-    descriptionKey: "licenses.pro.description",
-    featureKeys: ["licenses.pro.feature1", "licenses.pro.feature2"],
-    icon: Sparkles,
-    checkoutUrl: "https://licenses.dennis.gt/buy?plan=pro",
-  },
-  {
-    name: "Team",
-    price: 250,
-    originalPrice: 300,
-    descriptionKey: "licenses.team.description",
-    featureKeys: [
-      "licenses.team.feature1",
-      "licenses.team.feature2",
-      "licenses.keepVersion",
-    ],
-    icon: Users, // Mantén el icono que ya tienes en tu archivo
-    checkoutUrl: "https://licenses.dennis.gt/buy?plan=team",
-  },
+	{
+		name: "Pro",
+		price: 50,
+		originalPrice: 60,
+		periodKey: "licenses.perYear",
+		descriptionKey: "licenses.pro.description",
+		featureKeys: ["licenses.pro.feature1", "licenses.pro.feature2"],
+		icon: Sparkles,
+		checkoutUrl: "https://licenses.dennis.gt/buy?plan=pro&billing=yearly&currency=USD",
+	},
+	{
+		name: "Team",
+		price: 250,
+		originalPrice: 300,
+		periodKey: "licenses.perYear",
+		descriptionKey: "licenses.team.description",
+		featureKeys: [
+			"licenses.team.feature1",
+			"licenses.team.feature2",
+			"licenses.team.feature3",
+		],
+		icon: Users,
+		checkoutUrl: "https://licenses.dennis.gt/buy?plan=team&billing=yearly&currency=USD",
+	},
+	{
+		name: "Team Lifetime",
+		nameKey: "licenses.lifetime.name",
+		price: 300,
+		originalPrice: 499,
+		periodKey: "licenses.oneTime",
+		badgeKey: "licenses.launchOffer",
+		featured: true,
+		descriptionKey: "licenses.lifetime.description",
+		featureKeys: [
+			"licenses.lifetime.feature1",
+			"licenses.lifetime.feature2",
+			"licenses.lifetime.feature3",
+		],
+		icon: Star,
+		checkoutUrl: "https://licenses.dennis.gt/buy?plan=team&billing=lifetime&currency=USD",
+	},
 ];
+
+export function withCheckoutLang(url: string, locale: string): string {
+	const lang = locale.toLowerCase().startsWith("es") ? "es" : "en";
+	return `${url}&lang=${lang}`;
+}
 
 export async function loadLicenseStatus(): Promise<NonNullable<LicenseResponse["license"]>> {
 	const response = await authFetch("/api/licenses");

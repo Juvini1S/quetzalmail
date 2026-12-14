@@ -3377,5 +3377,16 @@
 	"compose.error.invalidSendRequest": "ಅಮಾನ್ಯ ಕಳುಹಿಸುವ ವಿನಂತಿ",
 	"compose.error.scheduledTimePassed": "ನಿಗದಿತ ಸಮಯ ಈಗಾಗಲೇ ಕಳೆದುಹೋಗಿದೆ",
 	"compose.error.draftNotFound": "ಕರಡು ಕಂಡುಬಂದಿಲ್ಲ",
-	"compose.error.confirmAiDraft": "ಕಳುಹಿಸುವ ಮೊದಲು ಈ AI ಕರಡನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ದೃಢೀಕರಿಸಿ"
+	"compose.error.confirmAiDraft": "ಕಳುಹಿಸುವ ಮೊದಲು ಈ AI ಕರಡನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ದೃಢೀಕರಿಸಿ",
+	"launcher.greeting.morning": "Good morning, {name}",
+	"launcher.greeting.afternoon": "Good afternoon, {name}",
+	"launcher.greeting.evening": "Good evening, {name}",
+	"licenses.perYear": "/ year",
+	"licenses.oneTime": "one-time",
+	"licenses.launchOffer": "Launch offer",
+	"licenses.lifetime.name": "Team Lifetime",
+	"licenses.lifetime.description": "Pay once, use forever — unlimited accounts, shared mailboxes, and lifetime v1.x updates with zero recurring fees.",
+	"licenses.lifetime.feature1": "Everything in Team included",
+	"licenses.lifetime.feature2": "Zero recurring license fees",
+	"licenses.lifetime.feature3": "Lifetime updates for v1.x"
 }

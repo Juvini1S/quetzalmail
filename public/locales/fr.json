@@ -3398,5 +3398,16 @@
 	"subscriptions.trashConfirm.many": "Déplacer {count} messages de cet expéditeur vers la Corbeille ? Seuls les 90 derniers jours sont inclus, jusqu’à 500 messages à la fois. Les messages suivis d’une étoile et classés restent en place.",
 	"subscriptions.unsubscribeTrashConfirm.many": "Se désabonner de cet expéditeur et déplacer {count} messages vers la Corbeille ? Seuls les 90 derniers jours sont inclus, jusqu’à 500 messages à la fois. Les messages suivis d’une étoile et classés restent en place.",
 	"subscriptions.leftBehind.many": "{count} autres messages de cet expéditeur resteront où ils sont.",
-	"subscriptions.trashDone.many": "{count} messages déplacés vers la Corbeille."
+	"subscriptions.trashDone.many": "{count} messages déplacés vers la Corbeille.",
+	"launcher.greeting.morning": "Bonjour, {name}",
+	"launcher.greeting.afternoon": "Bon après-midi, {name}",
+	"launcher.greeting.evening": "Bonsoir, {name}",
+	"licenses.perYear": "/ an",
+	"licenses.oneTime": "paiement unique",
+	"licenses.launchOffer": "Offre de lancement",
+	"licenses.lifetime.name": "Team à vie",
+	"licenses.lifetime.description": "Payez une fois, utilisez pour toujours — comptes illimités, boîtes partagées et mises à jour v1.x à vie sans frais récurrents.",
+	"licenses.lifetime.feature1": "Tout le plan Team inclus",
+	"licenses.lifetime.feature2": "Aucun frais de licence récurrent",
+	"licenses.lifetime.feature3": "Mises à jour à vie pour v1.x"
 }

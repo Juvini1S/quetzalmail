@@ -1,82 +1,101 @@
-import { getServerTranslator } from "@/lib/i18n/server";
+import { getRequestLocale, getServerTranslator } from "@/lib/i18n/server";
 import { Check, ExternalLink } from "@/components/icons";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/design-system";
 import { LicenseActivation } from "./license-activation";
-import { LICENSE_PLANS } from "./utils";
+import { LICENSE_PLANS, withCheckoutLang } from "./utils";
 
 export default async function LicensesPage() {
-  const t = await getServerTranslator();
-  return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl md:text-3xl font-medium text-neutral-900">{t("licenses.title")}</h1>
-        <p className="mt-2 text-sm text-neutral-500">
-          {t("licenses.description")}
-        </p>
-      </div>
-      <LicenseActivation>
-      <div className="grid gap-4 md:grid-cols-2">
-        {LICENSE_PLANS.map((plan) => {
-          const Icon = plan.icon;
-          return (
-            <Card
-              key={plan.name}
-              className="rounded-3xl border-0 bg-white p-6 flex flex-col"
-            >
-              <CardHeader className="space-y-4 py-0">
-                <div className="flex items-center justify-between">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                </div>
-                <div className="relative">
-                  <CardTitle>{plan.name}</CardTitle>
-                  <p className="mt-2 text-6xl text-neutral-950 flex">
-                    <span className="text-[12px] mt-2">$</span>
-                    <b>{plan.price}</b>
-                    {plan.originalPrice && (
-                      <span className="absolute right-0 bottom-6 line-through text-base opacity-40">
-                        ${plan.originalPrice}
-                      </span>
-                    )}
-                  </p>
-                </div>
-                <CardDescription>{t(plan.descriptionKey)}</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-3 pt-6 flex flex-col flex-1 min-h-0">
-                {plan.featureKeys.map((feature) => (
-                  <p
-                    key={feature}
-                    className="flex gap-2 text-sm text-neutral-600"
-                  >
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-green-600" />
-                    {t(feature)}
-                  </p>
-                ))}
-                <span className="flex-1" />
-                <Button asChild className="mt-4 w-full">
-                  <a
-                    href={plan.checkoutUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {t("licenses.get", { plan: plan.name })}
-                    <ExternalLink className="h-4 w-4" />
-                  </a>
-                </Button>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </div>
-      </LicenseActivation>
-    </div>
-  );
+	const [locale, t] = await Promise.all([getRequestLocale(), getServerTranslator()]);
+	return (
+		<div className="space-y-6">
+			<div>
+				<h1 className="text-2xl md:text-3xl font-medium text-fg">{t("licenses.title")}</h1>
+				<p className="mt-2 text-sm text-fg-muted">
+					{t("licenses.description")}
+				</p>
+			</div>
+			<LicenseActivation>
+				<div className="grid gap-4 lg:grid-cols-3">
+					{LICENSE_PLANS.map((plan) => {
+						const Icon = plan.icon;
+						const label = plan.nameKey ? t(plan.nameKey) : plan.name;
+						const href = withCheckoutLang(plan.checkoutUrl, locale);
+						return (
+							<Card
+								key={plan.name}
+								className={`flex flex-col rounded-3xl bg-surface p-6 ${
+									plan.featured
+										? "border border-accent/40 shadow-sm ring-1 ring-accent/20"
+										: "border border-line"
+								}`}
+							>
+								<CardHeader className="space-y-4 py-0">
+									<div className="flex items-center justify-between gap-2">
+										<span className="flex h-10 w-10 items-center justify-center rounded-full bg-accent-selected text-accent-strong">
+											<Icon className="h-5 w-5" />
+										</span>
+										{plan.badgeKey && (
+											<Badge variant="success">{t(plan.badgeKey)}</Badge>
+										)}
+									</div>
+									<div>
+										<CardTitle className="text-fg">{label}</CardTitle>
+										<div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+											<p className="flex items-start text-fg">
+												<span className="mt-1.5 text-sm font-semibold text-fg-muted">$</span>
+												<span className="text-5xl font-bold tracking-tight">{plan.price}</span>
+											</p>
+											<span className="text-sm font-medium text-fg-muted">{t(plan.periodKey)}</span>
+											{plan.originalPrice && (
+												<span className="ml-auto text-sm text-fg-muted line-through opacity-70">
+													${plan.originalPrice}
+												</span>
+											)}
+										</div>
+									</div>
+									<CardDescription className="text-fg-secondary">{t(plan.descriptionKey)}</CardDescription>
+								</CardHeader>
+								<CardContent className="flex min-h-0 flex-1 flex-col space-y-3 pt-6">
+									{plan.featureKeys.map((feature) => (
+										<p
+											key={feature}
+											className="flex gap-2 text-sm text-fg-body"
+										>
+											<Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+											{t(feature)}
+										</p>
+									))}
+									<span className="flex-1" />
+									{plan.featured ? (
+										<a
+											href={href}
+											target="_blank"
+											rel="noopener noreferrer"
+											className="qm-upgrade-pill mt-4 w-full gap-2 py-3"
+										>
+											<span className="inline-flex items-center gap-2">
+												{t("licenses.get", { plan: label })}
+												<ExternalLink className="h-3.5 w-3.5" />
+											</span>
+										</a>
+									) : (
+										<Button asChild variant="outline" className="mt-4 w-full">
+											<a
+												href={href}
+												target="_blank"
+												rel="noopener noreferrer"
+											>
+												{t("licenses.get", { plan: label })}
+												<ExternalLink className="h-4 w-4" />
+											</a>
+										</Button>
+									)}
+								</CardContent>
+							</Card>
+						);
+					})}
+				</div>
+			</LicenseActivation>
+		</div>
+	);
 }

@@ -7,6 +7,7 @@ import { authFetch } from "@mailflare/plugin-sdk/host/lib/auth/client";
 import { useLanguage } from "@mailflare/plugin-sdk/host/components/language-provider";
 import { usePageLoading } from "@mailflare/plugin-sdk/host/components/page-loading";
 import { AppIcon } from "@mailflare/plugin-sdk/host/design-system";
+import { useCurrentUser } from "@mailflare/plugin-sdk/host/hooks/use-current-user";
 import { useVisibleApps } from "@mailflare/plugin-sdk/host/plugins/use-visible-apps";
 
 // Only downloaded when the assistant is on for this account.
@@ -41,12 +42,19 @@ function useBadges() {
 	return badges;
 }
 
+function greetingKeyForHour(hour: number) {
+	if (hour < 12) return "launcher.greeting.morning" as const;
+	if (hour < 19) return "launcher.greeting.afternoon" as const;
+	return "launcher.greeting.evening" as const;
+}
+
 /**
  * The apps in the menu that this account can open, as a grid of icons, with the AI assistant's message box below.
  * Using the box moves the icons up and away and shows the chat in their place.
  */
 export default function LauncherPage() {
 	const { t } = useLanguage();
+	const user = useCurrentUser();
 	const apps = useVisibleApps();
 	const badges = useBadges();
 	// The splash, or the bar across the top, stays up until the apps are known.
@@ -56,11 +64,18 @@ export default function LauncherPage() {
 	const chat = assistant && chatting;
 	// The top bar belongs to the layout, so the assistant's header is sent there.
 	const headerSlot = useSyncExternalStore(noChanges, () => document.getElementById("launcher-header-slot"), () => null);
+	const firstName = user?.name?.trim().split(/\s+/)[0] || "";
+	const hour = useSyncExternalStore(noChanges, () => new Date().getHours(), () => -1);
+	const greeting = firstName && hour >= 0 ? t(greetingKeyForHour(hour), { name: firstName }) : null;
 	return (
 		<div className="relative h-full">
 			<div className={`overflow-y-auto transition duration-300 motion-reduce:transition-none h-full ${chat ? "pointer-events-none -translate-y-12 opacity-0" : ""}`} inert={chat}>
 				<div className="mx-auto max-w-2xl px-4 py-8">
-					<h1 className="sr-only">{t("launcher.title")}</h1>
+					{greeting ? (
+						<h1 className="mb-8 text-center text-2xl font-semibold tracking-tight text-fg sm:text-3xl">{greeting}</h1>
+					) : (
+						<h1 className="sr-only">{t("launcher.title")}</h1>
+					)}
 					{/* Keyed, so the grid animates in again once the apps replace the placeholders. */}
 				<ul key={apps ? "apps" : "loading"} className="launcher-grid grid grid-cols-3 gap-4 sm:grid-cols-3 md:grid-cols-4">
 						{apps?.filter((app) => app.menu).map((app) => (

@@ -3398,5 +3398,16 @@
 	"subscriptions.trashConfirm.many": "Mover {count} de mensagens deste remetente para a Lixeira? Apenas os últimos 90 dias são incluídos, até 500 mensagens por vez. Mensagens com estrela e as organizadas em pastas permanecem.",
 	"subscriptions.unsubscribeTrashConfirm.many": "Cancelar a inscrição neste remetente e mover {count} de mensagens para a Lixeira? Apenas os últimos 90 dias são incluídos, até 500 mensagens por vez. Mensagens com estrela e as organizadas em pastas permanecem.",
 	"subscriptions.leftBehind.many": "{count} de outras mensagens deste remetente continuarão onde estão.",
-	"subscriptions.trashDone.many": "{count} de mensagens movidas para a Lixeira."
+	"subscriptions.trashDone.many": "{count} de mensagens movidas para a Lixeira.",
+	"launcher.greeting.morning": "Bom dia, {name}",
+	"launcher.greeting.afternoon": "Boa tarde, {name}",
+	"launcher.greeting.evening": "Boa noite, {name}",
+	"licenses.perYear": "/ ano",
+	"licenses.oneTime": "pagamento único",
+	"licenses.launchOffer": "Oferta de lançamento",
+	"licenses.lifetime.name": "Team Vitalício",
+	"licenses.lifetime.description": "Pague uma vez e use para sempre — contas ilimitadas, caixas compartilhadas e atualizações v1.x vitalícias sem cobranças recorrentes.",
+	"licenses.lifetime.feature1": "Tudo do plano Team incluído",
+	"licenses.lifetime.feature2": "Zero taxas recorrentes de licença",
+	"licenses.lifetime.feature3": "Atualizações vitalícias para v1.x"
 }

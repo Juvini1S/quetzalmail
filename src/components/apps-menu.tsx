@@ -18,6 +18,7 @@ const FIRST_APPS: MenuApp[] = [
 	{ id: "app-booking", href: "/booking", labelKey: "calendar.bookings", icon: "/app-icons/app-booking.png", menu: true, order: 30 },
 	{ id: "app-drive", href: "/drive", labelKey: "account.drive", icon: "/app-icons/app-drive.png", menu: true, order: 40 },
 	{ id: "app-contacts", href: "/contacts", labelKey: "navigation.contacts", icon: "/app-icons/app-contacts.png", menu: true, order: 50 },
+	{ id: "app-calls", href: "/calls", labelKey: "videoCalls.page.title", icon: "/app-icons/app-calls.png", menu: true, order: 60 },
 ];
 
 export function AppsMenu({ user }: AppsMenuProps) {
@@ -42,9 +43,9 @@ export function AppsMenu({ user }: AppsMenuProps) {
 								key={href}
 								href={href}
 								onClick={() => setOpen(false)}
-								className="flex flex-col items-center rounded-xl px-1 pt-3 pb-5 text-center text-xs font-medium text-fg-body hover:bg-surface-muted"
+								className="group flex flex-col items-center gap-1.5 rounded-xl px-2 py-3 text-center text-xs font-medium text-fg-body transition-colors hover:bg-surface-muted"
 							>
-								<AppIcon src={icon} className="size-12" />
+								<AppIcon src={icon} className="size-12 transition-transform duration-150 group-hover:scale-110 motion-reduce:transition-none" />
 								{t(labelKey as TranslationKey)}
 							</Link>
 						))}

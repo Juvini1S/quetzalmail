@@ -3377,5 +3377,16 @@
 	"compose.error.invalidSendRequest": "Permintaan pengiriman tidak valid",
 	"compose.error.scheduledTimePassed": "Waktu terjadwal sudah terlewat",
 	"compose.error.draftNotFound": "Draf tidak ditemukan",
-	"compose.error.confirmAiDraft": "Tinjau dan konfirmasi draf AI ini sebelum mengirim"
+	"compose.error.confirmAiDraft": "Tinjau dan konfirmasi draf AI ini sebelum mengirim",
+	"launcher.greeting.morning": "Good morning, {name}",
+	"launcher.greeting.afternoon": "Good afternoon, {name}",
+	"launcher.greeting.evening": "Good evening, {name}",
+	"licenses.perYear": "/ year",
+	"licenses.oneTime": "one-time",
+	"licenses.launchOffer": "Launch offer",
+	"licenses.lifetime.name": "Team Lifetime",
+	"licenses.lifetime.description": "Pay once, use forever — unlimited accounts, shared mailboxes, and lifetime v1.x updates with zero recurring fees.",
+	"licenses.lifetime.feature1": "Everything in Team included",
+	"licenses.lifetime.feature2": "Zero recurring license fees",
+	"licenses.lifetime.feature3": "Lifetime updates for v1.x"
 }

@@ -3398,5 +3398,16 @@
 	"subscriptions.trashConfirm.many": "¿Mover {count} mensajes de este remitente a la Papelera? Solo se incluyen los últimos 90 días, hasta 500 mensajes cada vez. Los mensajes destacados y archivados se quedan.",
 	"subscriptions.unsubscribeTrashConfirm.many": "¿Cancelar la suscripción a este remitente y mover {count} mensajes a la Papelera? Solo se incluyen los últimos 90 días, hasta 500 mensajes cada vez. Los mensajes destacados y archivados se quedan.",
 	"subscriptions.leftBehind.many": "{count} mensajes más de este remitente se quedarán donde están.",
-	"subscriptions.trashDone.many": "Se movieron {count} mensajes a la Papelera."
+	"subscriptions.trashDone.many": "Se movieron {count} mensajes a la Papelera.",
+	"launcher.greeting.morning": "Buenos días, {name}",
+	"launcher.greeting.afternoon": "Buenas tardes, {name}",
+	"launcher.greeting.evening": "Buenas noches, {name}",
+	"licenses.perYear": "/ año",
+	"licenses.oneTime": "pago único",
+	"licenses.launchOffer": "Oferta de lanzamiento",
+	"licenses.lifetime.name": "Team Vitalicio",
+	"licenses.lifetime.description": "Un solo pago para siempre — cuentas ilimitadas, buzones compartidos y actualizaciones v1.x de por vida sin cuotas recurrentes.",
+	"licenses.lifetime.feature1": "Incluye todo lo del plan Team",
+	"licenses.lifetime.feature2": "Cero cuotas recurrentes de licencia",
+	"licenses.lifetime.feature3": "Actualizaciones de por vida en v1.x"
 }

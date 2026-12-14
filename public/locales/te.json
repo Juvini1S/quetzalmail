@@ -3377,5 +3377,16 @@
 	"compose.error.invalidSendRequest": "చెల్లని పంపే అభ్యర్థన",
 	"compose.error.scheduledTimePassed": "షెడ్యూల్ చేసిన సమయం ఇప్పటికే గడిచిపోయింది",
 	"compose.error.draftNotFound": "డ్రాఫ్ట్ కనుగొనబడలేదు",
-	"compose.error.confirmAiDraft": "పంపే ముందు ఈ AI డ్రాఫ్ట్‌ను సమీక్షించి నిర్ధారించండి"
+	"compose.error.confirmAiDraft": "పంపే ముందు ఈ AI డ్రాఫ్ట్‌ను సమీక్షించి నిర్ధారించండి",
+	"launcher.greeting.morning": "Good morning, {name}",
+	"launcher.greeting.afternoon": "Good afternoon, {name}",
+	"launcher.greeting.evening": "Good evening, {name}",
+	"licenses.perYear": "/ year",
+	"licenses.oneTime": "one-time",
+	"licenses.launchOffer": "Launch offer",
+	"licenses.lifetime.name": "Team Lifetime",
+	"licenses.lifetime.description": "Pay once, use forever — unlimited accounts, shared mailboxes, and lifetime v1.x updates with zero recurring fees.",
+	"licenses.lifetime.feature1": "Everything in Team included",
+	"licenses.lifetime.feature2": "Zero recurring license fees",
+	"licenses.lifetime.feature3": "Lifetime updates for v1.x"
 }

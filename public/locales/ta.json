@@ -3377,5 +3377,16 @@
 	"compose.error.invalidSendRequest": "தவறான அனுப்புதல் கோரிக்கை",
 	"compose.error.scheduledTimePassed": "திட்டமிடப்பட்ட நேரம் ஏற்கனவே கடந்துவிட்டது",
 	"compose.error.draftNotFound": "வரைவு காணப்படவில்லை",
-	"compose.error.confirmAiDraft": "அனுப்புவதற்கு முன் இந்த AI வரைவை மதிப்பாய்வு செய்து உறுதிப்படுத்தவும்"
+	"compose.error.confirmAiDraft": "அனுப்புவதற்கு முன் இந்த AI வரைவை மதிப்பாய்வு செய்து உறுதிப்படுத்தவும்",
+	"launcher.greeting.morning": "Good morning, {name}",
+	"launcher.greeting.afternoon": "Good afternoon, {name}",
+	"launcher.greeting.evening": "Good evening, {name}",
+	"licenses.perYear": "/ year",
+	"licenses.oneTime": "one-time",
+	"licenses.launchOffer": "Launch offer",
+	"licenses.lifetime.name": "Team Lifetime",
+	"licenses.lifetime.description": "Pay once, use forever — unlimited accounts, shared mailboxes, and lifetime v1.x updates with zero recurring fees.",
+	"licenses.lifetime.feature1": "Everything in Team included",
+	"licenses.lifetime.feature2": "Zero recurring license fees",
+	"licenses.lifetime.feature3": "Lifetime updates for v1.x"
 }

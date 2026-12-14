@@ -641,3 +641,101 @@ button {
 	.launcher-grid,
 	.launcher-box { animation: none; }
 }
+
+/* Liquid-glass obsidian & emerald upgrade pill (LicenseIndicator). */
+@layer components {
+	.qm-upgrade-pill {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		overflow: hidden;
+		border-radius: 9999px;
+		padding: 0.45rem 1.05rem;
+		font-size: 0.6875rem;
+		font-weight: 700;
+		line-height: 1;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		white-space: nowrap;
+		color: #f8fafc;
+		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.48);
+		background:
+			radial-gradient(120% 140% at 50% 0%, rgba(167, 243, 208, 0.22) 0%, rgba(16, 185, 129, 0.06) 45%, transparent 72%),
+			linear-gradient(180deg, #354a45 0%, #1f322e 52%, #142421 100%);
+		border: 1.5px solid rgba(52, 211, 153, 0.72);
+		box-shadow:
+			inset 0 1px 1px rgba(255, 255, 255, 0.55),
+			inset 0 -2px 4px rgba(16, 185, 129, 0.45),
+			inset 0 0 0 1.5px rgba(16, 185, 129, 0.28),
+			0 2px 8px rgba(6, 78, 59, 0.28),
+			0 1px 2px rgba(0, 0, 0, 0.2);
+		transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease, filter 160ms ease;
+	}
+
+	.qm-upgrade-pill::before {
+		content: "";
+		position: absolute;
+		inset: 1.5px 5px auto 5px;
+		height: 46%;
+		border-radius: 9999px;
+		background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(209, 250, 229, 0.14) 60%, rgba(255, 255, 255, 0) 100%);
+		pointer-events: none;
+	}
+
+	.qm-upgrade-pill::after {
+		content: "";
+		position: absolute;
+		inset: auto 8px 1px 8px;
+		height: 32%;
+		border-radius: 9999px;
+		background: radial-gradient(ellipse at 50% 100%, rgba(52, 211, 153, 0.5) 0%, transparent 75%);
+		pointer-events: none;
+	}
+
+	.qm-upgrade-pill > span {
+		position: relative;
+		z-index: 1;
+	}
+
+	.qm-upgrade-pill:hover {
+		transform: translateY(-0.5px);
+		border-color: rgba(110, 231, 183, 0.92);
+		filter: brightness(1.07);
+		box-shadow:
+			inset 0 1px 1.5px rgba(255, 255, 255, 0.65),
+			inset 0 -2px 5px rgba(52, 211, 153, 0.55),
+			inset 0 0 0 1.5px rgba(52, 211, 153, 0.36),
+			0 4px 14px rgba(16, 185, 129, 0.34),
+			0 1px 3px rgba(0, 0, 0, 0.22);
+	}
+
+	.qm-upgrade-pill:active {
+		transform: translateY(0) scale(0.98);
+		filter: brightness(0.98);
+	}
+
+	.dark .qm-upgrade-pill {
+		box-shadow:
+			inset 0 1px 1px rgba(255, 255, 255, 0.5),
+			inset 0 -2px 4px rgba(16, 185, 129, 0.5),
+			inset 0 0 0 1.5px rgba(16, 185, 129, 0.34),
+			0 2px 12px rgba(16, 185, 129, 0.24),
+			0 1px 3px rgba(0, 0, 0, 0.55);
+	}
+
+	.dark .qm-upgrade-pill:hover {
+		box-shadow:
+			inset 0 1px 1.5px rgba(255, 255, 255, 0.62),
+			inset 0 -2px 5px rgba(52, 211, 153, 0.62),
+			inset 0 0 0 1.5px rgba(52, 211, 153, 0.44),
+			0 4px 18px rgba(16, 185, 129, 0.4),
+			0 1px 3px rgba(0, 0, 0, 0.6);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.qm-upgrade-pill { transition: none; }
+		.qm-upgrade-pill:hover,
+		.qm-upgrade-pill:active { transform: none; }
+	}
+}

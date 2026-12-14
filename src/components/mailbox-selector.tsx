@@ -301,7 +301,7 @@ export function MailboxSelector({ initialUser, hideApps }: MailboxSelectorProps 
 				<button
 					type="button"
 					onClick={() => setOpen((value) => !value)}
-					className="rounded-full p-1 transition-colors hover:bg-neutral-200"
+					className="rounded-full p-1 transition-colors hover:bg-surface-strong"
 					aria-label={t("account.openMenu")}
 					aria-expanded={open}
 				>
@@ -310,7 +310,7 @@ export function MailboxSelector({ initialUser, hideApps }: MailboxSelectorProps 
 			) : (
 				<Link
 					href="/inbox"
-					className="inline-flex rounded-full p-1 transition-colors hover:bg-neutral-200"
+					className="inline-flex rounded-full p-1 transition-colors hover:bg-surface-strong"
 					aria-label={t("navigation.inbox")}
 				>
 					{triggerAvatar}
@@ -318,12 +318,12 @@ export function MailboxSelector({ initialUser, hideApps }: MailboxSelectorProps 
 			)}
 
 			{open && (
-				<div className="absolute right-0 top-14 w-[360px] overflow-hidden rounded-[28px] border border-neutral-200 bg-neutral-100 p-3 shadow-2xl shadow-neutral-900/20 max-h-[82vh] overflow-y-auto z-90">
-					<div className="rounded-[22px] bg-white px-2 py-2">
+				<div className="absolute right-0 top-14 w-[360px] overflow-hidden rounded-[28px] border border-line bg-surface-muted p-3 shadow-2xl shadow-black/20 max-h-[82vh] overflow-y-auto z-90">
+					<div className="rounded-[22px] bg-surface px-2 py-2">
 						<Link
 							href="/inbox"
 							onClick={() => setOpen(false)}
-							className="flex items-center gap-4 rounded-2xl px-3 py-3 transition-colors hover:bg-emerald-50 active:bg-emerald-50"
+							className="flex items-center gap-4 rounded-2xl px-3 py-3 transition-colors hover:bg-accent-surface active:bg-accent-surface"
 						>
 							<AccountAvatar
 								name={selectedName}
@@ -435,24 +435,24 @@ export function MailboxSelector({ initialUser, hideApps }: MailboxSelectorProps 
 						</div>
 					</div>
 
-					<div className="mt-2 overflow-hidden rounded-[22px] bg-white">
+					<div className="mt-2 overflow-hidden rounded-[22px] bg-surface">
 						{user?.role === "admin" && (
 							<Link
 								href="/admin"
 								onClick={() => setOpen(false)}
-								className={`flex items-center gap-3 px-5 py-4 text-sm font-medium text-neutral-800 hover:bg-neutral-100 ${adminActive ? "bg-emerald-50" : ""}`}
+								className={`flex items-center gap-3 px-5 py-4 text-sm font-medium text-fg hover:bg-surface-muted ${adminActive ? "bg-accent-surface" : ""}`}
 							>
-								<ShieldCheck size={18} className="text-neutral-600" />
+								<ShieldCheck size={18} className="text-fg-secondary" />
 								{t("account.admin")}
-								{adminActive && <Check className="ml-auto h-4 w-4 text-emerald-600" />}
+								{adminActive && <Check className="ml-auto h-4 w-4 text-accent" />}
 							</Link>
 						)}
 						<button
 							type="button"
 							onClick={logout}
-							className="flex w-full items-center gap-3 border-neutral-100 px-5 py-4 text-left not-first:border-t text-sm font-medium text-neutral-800 hover:bg-neutral-100"
+							className="flex w-full items-center gap-3 border-line-subtle px-5 py-4 text-left not-first:border-t text-sm font-medium text-fg hover:bg-surface-muted"
 						>
-							<LogOut size={18} className="text-neutral-600" />
+							<LogOut size={18} className="text-fg-secondary" />
 							{t("account.signOut")}
 						</button>
 					</div>

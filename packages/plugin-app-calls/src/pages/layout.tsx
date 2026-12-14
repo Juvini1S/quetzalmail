@@ -4,6 +4,7 @@ import { Suspense, useState, type ReactNode } from "react";
 import { AuthGuard } from "@mailflare/plugin-sdk/host/components/auth/auth-guard";
 import { useBranding } from "@mailflare/plugin-sdk/host/components/branding-provider";
 import { useLanguage } from "@mailflare/plugin-sdk/host/components/language-provider";
+import { LicenseIndicator } from "@mailflare/plugin-sdk/host/components/license-indicator";
 import { MailboxProvider } from "@mailflare/plugin-sdk/host/components/mailbox-provider";
 import { MailboxSelector } from "@mailflare/plugin-sdk/host/components/mailbox-selector";
 import { SettingsModal } from "@mailflare/plugin-sdk/host/components/settings/settings-modal";
@@ -39,6 +40,7 @@ export default function VideoCallsLayout({ children }: { children: ReactNode }) 
 						<div className="flex shrink-0 items-center gap-1">
 							{/* The Calls page puts its start button here. */}
 							<div id="calls-header-slot" className="mr-2 empty:hidden" />
+							<LicenseIndicator />
 							<ThemeToggle />
 							<Suspense fallback={null}><SettingsModal /></Suspense>
 							<MailboxSelector />

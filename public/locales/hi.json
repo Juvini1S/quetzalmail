@@ -3377,5 +3377,16 @@
 	"compose.error.invalidSendRequest": "अमान्य भेजने का अनुरोध",
 	"compose.error.scheduledTimePassed": "निर्धारित समय पहले ही बीत चुका है",
 	"compose.error.draftNotFound": "ड्राफ़्ट नहीं मिला",
-	"compose.error.confirmAiDraft": "भेजने से पहले इस AI ड्राफ़्ट की समीक्षा और पुष्टि करें"
+	"compose.error.confirmAiDraft": "भेजने से पहले इस AI ड्राफ़्ट की समीक्षा और पुष्टि करें",
+	"launcher.greeting.morning": "Good morning, {name}",
+	"launcher.greeting.afternoon": "Good afternoon, {name}",
+	"launcher.greeting.evening": "Good evening, {name}",
+	"licenses.perYear": "/ year",
+	"licenses.oneTime": "one-time",
+	"licenses.launchOffer": "Launch offer",
+	"licenses.lifetime.name": "Team Lifetime",
+	"licenses.lifetime.description": "Pay once, use forever — unlimited accounts, shared mailboxes, and lifetime v1.x updates with zero recurring fees.",
+	"licenses.lifetime.feature1": "Everything in Team included",
+	"licenses.lifetime.feature2": "Zero recurring license fees",
+	"licenses.lifetime.feature3": "Lifetime updates for v1.x"
 }

@@ -3,15 +3,19 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/language-provider";
+import { useCurrentUser } from "@/hooks/use-current-user";
 import type { LicenseStatus } from "@/lib/licenses/types";
 import { loadLicenseIndicatorStatus } from "./license-indicator-utils";
 import { LICENSE_STATUS_CHANGED_EVENT } from "@/lib/licenses/constants";
 
 export function LicenseIndicator() {
 	const { t } = useLanguage();
+	const user = useCurrentUser();
+	const isAdmin = user?.role === "admin";
 	const [license, setLicense] = useState<LicenseStatus | null>(null);
 
 	useEffect(() => {
+		if (!isAdmin) return;
 		let cancelled = false;
 
 		function load() {
@@ -26,16 +30,16 @@ export function LicenseIndicator() {
 			cancelled = true;
 			window.removeEventListener(LICENSE_STATUS_CHANGED_EVENT, load);
 		};
-	}, []);
+	}, [isAdmin]);
 
-	if (!license || license.active) return null;
+	if (!isAdmin || !license || license.active) return null;
 
 	return (
 		<Link
-				href="/licenses"
-				className="hidden shrink-0 whitespace-nowrap rounded-full bg-emerald-100 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-wide text-emerald-900 hover:bg-emerald-200 md:inline-flex"
-			>
-				{t("license.upgrade")}
-			</Link>
+			href="/licenses"
+			className="qm-upgrade-pill hidden shrink-0 md:inline-flex"
+		>
+			<span>{t("license.upgrade")}</span>
+		</Link>
 	);
 }

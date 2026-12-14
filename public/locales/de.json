@@ -3377,5 +3377,16 @@
 	"compose.error.invalidSendRequest": "Ungültige Sendeanfrage",
 	"compose.error.scheduledTimePassed": "Der geplante Zeitpunkt liegt bereits in der Vergangenheit",
 	"compose.error.draftNotFound": "Entwurf nicht gefunden",
-	"compose.error.confirmAiDraft": "Prüfen und bestätigen Sie diesen KI-Entwurf vor dem Senden"
+	"compose.error.confirmAiDraft": "Prüfen und bestätigen Sie diesen KI-Entwurf vor dem Senden",
+	"launcher.greeting.morning": "Guten Morgen, {name}",
+	"launcher.greeting.afternoon": "Guten Tag, {name}",
+	"launcher.greeting.evening": "Guten Abend, {name}",
+	"licenses.perYear": "/ Jahr",
+	"licenses.oneTime": "einmalig",
+	"licenses.launchOffer": "Einführungsangebot",
+	"licenses.lifetime.name": "Team Lifetime",
+	"licenses.lifetime.description": "Einmal zahlen, dauerhaft nutzen — unbegrenzte Konten, geteilte Postfächer und lebenslange v1.x-Updates ohne laufende Gebühren.",
+	"licenses.lifetime.feature1": "Alles aus dem Team-Tarif enthalten",
+	"licenses.lifetime.feature2": "Keine laufenden Lizenzgebühren",
+	"licenses.lifetime.feature3": "Lebenslange Updates für v1.x"
 }

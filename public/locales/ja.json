@@ -3377,5 +3377,16 @@
 	"compose.error.invalidSendRequest": "送信リクエストが無効です",
 	"compose.error.scheduledTimePassed": "予約時刻はすでに過ぎています",
 	"compose.error.draftNotFound": "下書きが見つかりません",
-	"compose.error.confirmAiDraft": "送信前にこのAI下書きを確認して承認してください"
+	"compose.error.confirmAiDraft": "送信前にこのAI下書きを確認して承認してください",
+	"launcher.greeting.morning": "Good morning, {name}",
+	"launcher.greeting.afternoon": "Good afternoon, {name}",
+	"launcher.greeting.evening": "Good evening, {name}",
+	"licenses.perYear": "/ year",
+	"licenses.oneTime": "one-time",
+	"licenses.launchOffer": "Launch offer",
+	"licenses.lifetime.name": "Team Lifetime",
+	"licenses.lifetime.description": "Pay once, use forever — unlimited accounts, shared mailboxes, and lifetime v1.x updates with zero recurring fees.",
+	"licenses.lifetime.feature1": "Everything in Team included",
+	"licenses.lifetime.feature2": "Zero recurring license fees",
+	"licenses.lifetime.feature3": "Lifetime updates for v1.x"
 }

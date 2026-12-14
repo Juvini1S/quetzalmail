@@ -3,6 +3,18 @@
 Todos los cambios relevantes de **QuetzalMail** se documentan en este archivo.
 El versionado es independiente del proyecto upstream y sigue Semantic Versioning.
 
+## [1.2.0] - 2026-12-14
+
+### Agregado
+- **Botón `Upgrade` estilo liquid-glass:** nuevo diseño obsidiana con borde esmeralda translúcido en CSS puro (`qm-upgrade-pill`, compatible con los 34 idiomas), visible en **Launcher, Calls, Email, Calendar, Drive y Admin** únicamente para administradores sin licencia activa (y evitando peticiones innecesarias a `/api/licenses` para cuentas no administradoras).
+- **Saludo dinámico en el Launcher:** saludo minimalista según la hora del día (*Buenos días / Buenas tardes / Buenas noches*) en los 34 idiomas sobre la cuadrícula de aplicaciones.
+- **Página `/licenses` renovada:** muestra los 3 planes comerciales reales (**Pro**, **Team** y **Team Vitalicio** con badge de oferta de lanzamiento y CTA *liquid-glass*), pasando automáticamente el idioma activo (`&lang=es/en`) al checkout.
+- **Alternador de tema (`ThemeToggle`) en pantallas públicas:** disponible ahora en `/login`, `/setup`, `/register`, `/onboarding`, `/forgot-password`, `/reset-password` y en la página de inicio `/`.
+
+### Mejorado
+- **Iconos de apps tono sobre tono:** inversión de variantes claro/oscuro (cristal/plata en modo claro y obsidiana en modo oscuro), `Calls` incluido en la carga inicial del menú de apps y micro-zoom suave al pasar el cursor.
+- **Pulido de modo oscuro y despliegue Docker:** migración a tokens semánticos en `AuthShell`, `/licenses`, `ThemeToggle` y menú de cuenta (`MailboxSelector`), actualización de enlaces oficiales a `quetzalmail.com` y documentación de `SYSTEM_EMAIL_FROM` y variables de Calls en `.env.docker.example`.
+
 ## [1.1.3] - 2026-12-14
 
 ### Corregido

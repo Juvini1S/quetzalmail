@@ -3398,5 +3398,16 @@
 	"subscriptions.trashConfirm.many": "Spostare {count} messaggi di questo mittente nel Cestino? Sono inclusi solo gli ultimi 90 giorni, fino a 500 messaggi alla volta. I messaggi con stella e quelli archiviati restano.",
 	"subscriptions.unsubscribeTrashConfirm.many": "Annullare l'iscrizione a questo mittente e spostare {count} messaggi nel Cestino? Sono inclusi solo gli ultimi 90 giorni, fino a 500 messaggi alla volta. I messaggi con stella e quelli archiviati restano.",
 	"subscriptions.leftBehind.many": "{count} altri messaggi di questo mittente resteranno dove sono.",
-	"subscriptions.trashDone.many": "{count} messaggi spostati nel Cestino."
+	"subscriptions.trashDone.many": "{count} messaggi spostati nel Cestino.",
+	"launcher.greeting.morning": "Buongiorno, {name}",
+	"launcher.greeting.afternoon": "Buon pomeriggio, {name}",
+	"launcher.greeting.evening": "Buonasera, {name}",
+	"licenses.perYear": "/ anno",
+	"licenses.oneTime": "una tantum",
+	"licenses.launchOffer": "Offerta di lancio",
+	"licenses.lifetime.name": "Team a vita",
+	"licenses.lifetime.description": "Paga una volta, usa per sempre — account illimitati, caselle condivise e aggiornamenti v1.x a vita senza costi ricorrenti.",
+	"licenses.lifetime.feature1": "Tutto ciò che è in Team incluso",
+	"licenses.lifetime.feature2": "Zero costi ricorrenti di licenza",
+	"licenses.lifetime.feature3": "Aggiornamenti a vita per v1.x"
 }

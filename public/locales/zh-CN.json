@@ -3377,5 +3377,16 @@
 	"compose.error.invalidSendRequest": "无效的发送请求",
 	"compose.error.scheduledTimePassed": "预定的发送时间已过",
 	"compose.error.draftNotFound": "未找到草稿",
-	"compose.error.confirmAiDraft": "发送前请检查并确认此 AI 草稿"
+	"compose.error.confirmAiDraft": "发送前请检查并确认此 AI 草稿",
+	"launcher.greeting.morning": "Good morning, {name}",
+	"launcher.greeting.afternoon": "Good afternoon, {name}",
+	"launcher.greeting.evening": "Good evening, {name}",
+	"licenses.perYear": "/ year",
+	"licenses.oneTime": "one-time",
+	"licenses.launchOffer": "Launch offer",
+	"licenses.lifetime.name": "Team Lifetime",
+	"licenses.lifetime.description": "Pay once, use forever — unlimited accounts, shared mailboxes, and lifetime v1.x updates with zero recurring fees.",
+	"licenses.lifetime.feature1": "Everything in Team included",
+	"licenses.lifetime.feature2": "Zero recurring license fees",
+	"licenses.lifetime.feature3": "Lifetime updates for v1.x"
 }

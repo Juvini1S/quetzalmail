@@ -5,6 +5,7 @@ import { AuthGuard } from "@mailflare/plugin-sdk/host/components/auth/auth-guard
 import { useBranding } from "@mailflare/plugin-sdk/host/components/branding-provider";
 import { ComposeProvider } from "@mailflare/plugin-sdk/host/components/compose/compose-context";
 import { FloatingComposer } from "@mailflare/plugin-sdk/host/components/compose/floating-composer";
+import { LicenseIndicator } from "@mailflare/plugin-sdk/host/components/license-indicator";
 import { MailboxProvider } from "@mailflare/plugin-sdk/host/components/mailbox-provider";
 import { MailboxSelector } from "@mailflare/plugin-sdk/host/components/mailbox-selector";
 import { SettingsModal } from "@mailflare/plugin-sdk/host/components/settings/settings-modal";
@@ -38,6 +39,7 @@ export default function LauncherLayout({ children }: { children: ReactNode }) {
 						<div id="launcher-header-slot" className="peer min-w-0 flex-1 empty:hidden" />
 						<div className="agent-nav-left hidden min-w-0 flex-1 peer-empty:block"><Brand /></div>
 						<div className="agent-nav-right flex shrink-0 items-center gap-1">
+							<LicenseIndicator />
 							<ThemeToggle />
 							<Suspense fallback={null}><SettingsModal hideButton /></Suspense>
 							<MailboxSelector hideApps />

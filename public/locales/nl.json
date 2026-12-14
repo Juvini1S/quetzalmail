@@ -3377,5 +3377,16 @@
 	"compose.error.invalidSendRequest": "Ongeldig verzendverzoek",
 	"compose.error.scheduledTimePassed": "De geplande tijd is al verstreken",
 	"compose.error.draftNotFound": "Concept niet gevonden",
-	"compose.error.confirmAiDraft": "Controleer en bevestig dit AI-concept voordat u het verzendt"
+	"compose.error.confirmAiDraft": "Controleer en bevestig dit AI-concept voordat u het verzendt",
+	"launcher.greeting.morning": "Good morning, {name}",
+	"launcher.greeting.afternoon": "Good afternoon, {name}",
+	"launcher.greeting.evening": "Good evening, {name}",
+	"licenses.perYear": "/ year",
+	"licenses.oneTime": "one-time",
+	"licenses.launchOffer": "Launch offer",
+	"licenses.lifetime.name": "Team Lifetime",
+	"licenses.lifetime.description": "Pay once, use forever — unlimited accounts, shared mailboxes, and lifetime v1.x updates with zero recurring fees.",
+	"licenses.lifetime.feature1": "Everything in Team included",
+	"licenses.lifetime.feature2": "Zero recurring license fees",
+	"licenses.lifetime.feature3": "Lifetime updates for v1.x"
 }

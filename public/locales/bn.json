@@ -3377,5 +3377,16 @@
 	"compose.error.invalidSendRequest": "অবৈধ পাঠানোর অনুরোধ",
 	"compose.error.scheduledTimePassed": "নির্ধারিত সময় ইতিমধ্যেই পেরিয়ে গেছে",
 	"compose.error.draftNotFound": "খসড়া পাওয়া যায়নি",
-	"compose.error.confirmAiDraft": "পাঠানোর আগে এই AI খসড়াটি পর্যালোচনা ও নিশ্চিত করুন"
+	"compose.error.confirmAiDraft": "পাঠানোর আগে এই AI খসড়াটি পর্যালোচনা ও নিশ্চিত করুন",
+	"launcher.greeting.morning": "Good morning, {name}",
+	"launcher.greeting.afternoon": "Good afternoon, {name}",
+	"launcher.greeting.evening": "Good evening, {name}",
+	"licenses.perYear": "/ year",
+	"licenses.oneTime": "one-time",
+	"licenses.launchOffer": "Launch offer",
+	"licenses.lifetime.name": "Team Lifetime",
+	"licenses.lifetime.description": "Pay once, use forever — unlimited accounts, shared mailboxes, and lifetime v1.x updates with zero recurring fees.",
+	"licenses.lifetime.feature1": "Everything in Team included",
+	"licenses.lifetime.feature2": "Zero recurring license fees",
+	"licenses.lifetime.feature3": "Lifetime updates for v1.x"
 }

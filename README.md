@@ -51,7 +51,7 @@ The Community edition is free and open-source under GNU AGPL-3.0. Optional comme
 - **Team:** Everything in Pro, unlimited accounts, shared mailboxes, and booking co-hosts (monthly, yearly, or lifetime).
 - **Setup support:** Paid end-to-end deployment assistance on your VPS, Cloudflare, or Docker environment.
 
-View plans and documentation at [quetzalmail.dennis.gt](https://quetzalmail.dennis.gt).
+View plans and documentation at [quetzalmail.com](https://quetzalmail.com).
 
 ## Cost
 

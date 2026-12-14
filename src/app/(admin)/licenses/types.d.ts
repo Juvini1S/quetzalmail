@@ -4,12 +4,16 @@ import type { LicenseStatus } from "@/lib/licenses/types";
 
 export type LicensePlan = {
 	name: string;
+	nameKey?: TranslationKey;
 	price: number;
+	originalPrice?: number;
+	periodKey: TranslationKey;
+	badgeKey?: TranslationKey;
+	featured?: boolean;
 	descriptionKey: TranslationKey;
 	featureKeys: TranslationKey[];
 	icon: LucideIcon;
 	checkoutUrl: string;
-	originalPrice?: number,
 };
 
 export type LicenseAction = "activate" | "validate" | "deactivate";

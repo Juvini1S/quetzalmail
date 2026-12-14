@@ -3377,5 +3377,16 @@
 	"compose.error.invalidSendRequest": "වලංගු නොවන යැවීමේ ඉල්ලීමකි",
 	"compose.error.scheduledTimePassed": "උපලේඛනගත කළ වේලාව දැනටමත් ගෙවී ගොස් ඇත",
 	"compose.error.draftNotFound": "කෙටුම්පත හමු නොවීය",
-	"compose.error.confirmAiDraft": "යැවීමට පෙර මෙම AI කෙටුම්පත සමාලෝචනය කර තහවුරු කරන්න"
+	"compose.error.confirmAiDraft": "යැවීමට පෙර මෙම AI කෙටුම්පත සමාලෝචනය කර තහවුරු කරන්න",
+	"launcher.greeting.morning": "Good morning, {name}",
+	"launcher.greeting.afternoon": "Good afternoon, {name}",
+	"launcher.greeting.evening": "Good evening, {name}",
+	"licenses.perYear": "/ year",
+	"licenses.oneTime": "one-time",
+	"licenses.launchOffer": "Launch offer",
+	"licenses.lifetime.name": "Team Lifetime",
+	"licenses.lifetime.description": "Pay once, use forever — unlimited accounts, shared mailboxes, and lifetime v1.x updates with zero recurring fees.",
+	"licenses.lifetime.feature1": "Everything in Team included",
+	"licenses.lifetime.feature2": "Zero recurring license fees",
+	"licenses.lifetime.feature3": "Lifetime updates for v1.x"
 }

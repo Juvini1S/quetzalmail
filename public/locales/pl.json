@@ -3419,5 +3419,16 @@
 	"subscriptions.leftBehind.few": "{count} inne wiadomości od tego nadawcy pozostaną tam, gdzie są.",
 	"subscriptions.leftBehind.many": "{count} innych wiadomości od tego nadawcy pozostanie tam, gdzie są.",
 	"subscriptions.trashDone.few": "Przeniesiono {count} wiadomości do Kosza.",
-	"subscriptions.trashDone.many": "Przeniesiono {count} wiadomości do Kosza."
+	"subscriptions.trashDone.many": "Przeniesiono {count} wiadomości do Kosza.",
+	"launcher.greeting.morning": "Good morning, {name}",
+	"launcher.greeting.afternoon": "Good afternoon, {name}",
+	"launcher.greeting.evening": "Good evening, {name}",
+	"licenses.perYear": "/ year",
+	"licenses.oneTime": "one-time",
+	"licenses.launchOffer": "Launch offer",
+	"licenses.lifetime.name": "Team Lifetime",
+	"licenses.lifetime.description": "Pay once, use forever — unlimited accounts, shared mailboxes, and lifetime v1.x updates with zero recurring fees.",
+	"licenses.lifetime.feature1": "Everything in Team included",
+	"licenses.lifetime.feature2": "Zero recurring license fees",
+	"licenses.lifetime.feature3": "Lifetime updates for v1.x"
 }

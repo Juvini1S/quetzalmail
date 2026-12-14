@@ -3377,5 +3377,16 @@
 	"compose.error.invalidSendRequest": "คำขอส่งไม่ถูกต้อง",
 	"compose.error.scheduledTimePassed": "เวลาที่กำหนดไว้ผ่านไปแล้ว",
 	"compose.error.draftNotFound": "ไม่พบฉบับร่าง",
-	"compose.error.confirmAiDraft": "ตรวจสอบและยืนยันฉบับร่าง AI นี้ก่อนส่ง"
+	"compose.error.confirmAiDraft": "ตรวจสอบและยืนยันฉบับร่าง AI นี้ก่อนส่ง",
+	"launcher.greeting.morning": "Good morning, {name}",
+	"launcher.greeting.afternoon": "Good afternoon, {name}",
+	"launcher.greeting.evening": "Good evening, {name}",
+	"licenses.perYear": "/ year",
+	"licenses.oneTime": "one-time",
+	"licenses.launchOffer": "Launch offer",
+	"licenses.lifetime.name": "Team Lifetime",
+	"licenses.lifetime.description": "Pay once, use forever — unlimited accounts, shared mailboxes, and lifetime v1.x updates with zero recurring fees.",
+	"licenses.lifetime.feature1": "Everything in Team included",
+	"licenses.lifetime.feature2": "Zero recurring license fees",
+	"licenses.lifetime.feature3": "Lifetime updates for v1.x"
 }

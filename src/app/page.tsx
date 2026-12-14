@@ -9,6 +9,7 @@ import { getCurrentUser } from "@/lib/auth/cookies";
 import { getEnv } from "@/lib/cloudflare";
 import { getLandingPath } from "@/lib/apps/landing";
 import { LanguageSelector } from "@/components/language-selector";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { getHomeBranding } from "./home-server-utils";
 import { HomeAuthProvider } from "./home-auth";
 import { HomeHeaderActions } from "./home-header-actions";
@@ -70,6 +71,7 @@ export default async function HomePage() {
 				</nav> */}
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <div className="hidden sm:block">
             <LanguageSelector variant="text" />
           </div>
@@ -109,7 +111,7 @@ export default async function HomePage() {
                   return (
                     <div
                       key={item.labelKey}
-                      className={`flex 8 items-center justify-between rounded-r-full px-3 text-sm font-medium ${
+                      className={`flex h-8 items-center justify-between rounded-r-full px-3 text-sm font-medium ${
                         item.active
                           ? "bg-emerald-100 text-emerald-950"
                           : "text-neutral-600"
