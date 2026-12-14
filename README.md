@@ -2,7 +2,7 @@
 
 # QuetzalMail
 
-A self-hosted alternative to Google Workspace: **custom domain email**, **calendar, Drive, booking** and **built-in AI agents**. Built for individuals and teams who want full ownership of their email on Cloudflare, Docker, or Vercel.
+A self-hosted alternative to Google Workspace: **custom domain email**, **calendar, Drive, booking, calls**, **modular apps & plugins**, and **built-in AI agents**. Built for individuals and teams who want full ownership of their workspace on Cloudflare, Docker, or Vercel.
 
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Juvini1S/quetzalmail)
@@ -27,13 +27,15 @@ A self-hosted alternative to Google Workspace: **custom domain email**, **calend
 
 | Feature | What you get |
 | --- | --- |
-| Email | Personal or shared mailboxes on your domain, with access you control. Send and receive with Cloudflare Email, Resend, Amazon SES, or custom SMTP relay (Docker). |
+| Email | Personal or shared mailboxes on your domain, with access you control, conversation labels, plus-addressing, and large attachments (up to 100 MB as download cards). Send and receive with Cloudflare Email, Resend, Amazon SES, or custom SMTP relay (Docker). |
 | Routing rules | Store, forward, reject or sort incoming mail, including one rule for newsletters and promotions. |
-| Calendar | Repeating events with time zones. Attendees get email invitations. |
+| Calendar & Contacts | Repeating events with time zones, attendee email invitations, and two-way [CalDAV / CardDAV sync](docs/caldav-carddav.md) (including Apple device profiles). |
 | Booking | A public link so anyone can book a free time on your calendar. |
 | Drive | Store and share files. |
+| Calls | Voice and video meetings powered by [Cloudflare RealtimeKit](docs/calls-cloudflare.md) or Jitsi, with guest join links and calendar integration. |
+| Apps & plugins | Modular [apps and plugins](docs/apps-and-plugins.md) with a unified app launcher. Admins can toggle individual apps in **Admin → Plugins** without breaking the others. |
 | AI agents | Search mail, draft replies and manage events. Connect other AI tools over MCP (Model Context Protocol). |
-| Admin | Users, API keys, webhooks, audit logs and backups. |
+| Admin | Users, API keys, webhooks, audit logs, and full or per-app backups. |
 | Import | Mail from IMAP, Gmail Takeout, `.eml` and `.mbox`. Calendar events, contacts and Drive files from [Google Takeout](docs/import.md). |
 | Databases | Cloudflare D1 (default), PostgreSQL, MySQL, Turso / libSQL or a SQLite file. Set `DATABASE_URL` to switch. Works with Supabase, Neon, PlanetScale, TiDB and more ([databases](docs/databases.md)). |
 | File storage | Cloudflare R2, Backblaze B2 or AWS S3. |
@@ -131,7 +133,7 @@ Install QuetzalMail for me from https://github.com/Juvini1S/quetzalmail on my Cl
    Never print them, commit them, or pass them as command arguments.
 3. Keep the Worker name exactly "quetzalmail". Create or reuse the D1 database
    "quetzalmail", the R2 bucket "quetzalmail-raw", and the queues "quetzalmail-inbound",
-   "quetzalmail-outbound" and "quetzalmail-agent".
+   "quetzalmail-inbound-dlq", "quetzalmail-outbound" and "quetzalmail-agent".
 4. Install dependencies, run `npm run deploy`, and set CF_TOKEN as a Worker secret.
    Do not run remote database migrations yourself. The /setup page does that.
 5. Give me the app URL and anything I still need to do. I will open /setup, create
@@ -198,6 +200,9 @@ A schema change needs a migration for each database type. See [migrations](docs/
 - [MTA-STS and TLS reports](docs/mta-sts.md)
 - [Security notes](docs/security.md)
 - [API and integrations](docs/api.md)
+- [Apps and plugins](docs/apps-and-plugins.md)
+- [Cloudflare calls](docs/calls-cloudflare.md)
+- [Releasing a plugin](docs/releasing-a-plugin.md)
 - [Interface languages](docs/localization.md)
 
 ## License & attribution
