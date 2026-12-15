@@ -15,7 +15,7 @@ export async function POST(request: Request) {
 
 	try {
 		const { licenseKey } = await parseLicenseKeyRequest(request);
-		const license = await validateLicense(env, licenseKey, getLicenseInstanceUrl(request));
+		const license = await validateLicense(env, licenseKey, getLicenseInstanceUrl(request, env));
 		return NextResponse.json({ license });
 	} catch (error) {
 		return getLicenseErrorResponse(error);

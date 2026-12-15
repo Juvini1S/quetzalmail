@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { assertPrimaryAdmin } from "@/lib/auth/admin";
 import { requireUser } from "@/lib/auth/cookies";
+import { resolveLicenseInstanceUrl } from "@/lib/licenses/utils";
 import type { LicenseKeyRequest } from "./types";
 
 const licenseKeySchema = z.object({
@@ -22,8 +23,8 @@ export async function parseLicenseKeyRequest(request: Request): Promise<LicenseK
 	return licenseKeySchema.parse(await request.json().catch(() => null));
 }
 
-export function getLicenseInstanceUrl(request: Request): string {
-	return new URL(request.url).origin;
+export function getLicenseInstanceUrl(request: Request, env?: Pick<CloudflareEnv, "APP_URL">): string {
+	return resolveLicenseInstanceUrl(request, env);
 }
 
 export function getLicenseErrorResponse(error: unknown): NextResponse {

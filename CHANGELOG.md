@@ -3,6 +3,11 @@
 Todos los cambios relevantes de **QuetzalMail** se documentan en este archivo.
 El versionado es independiente del proyecto upstream y sigue Semantic Versioning.
 
+## [1.2.1] - 2026-12-15
+
+### Corregido
+- **Licencias en Docker (`instanceUrl`):** al activar, validar o revalidar periódicamente la licencia, ahora se prioriza `APP_URL` (o `x-forwarded-proto` + `x-forwarded-host` detrás de reverse proxy) en lugar de `request.url`, evitando enviar `https://0.0.0.0:3000` y autocorrigiendo instancias que ya tenían esa dirección guardada.
+
 ## [1.2.0] - 2026-12-14
 
 ### Agregado

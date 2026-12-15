@@ -49,3 +49,47 @@ export function normalizeLicensePlan(productId: string | undefined, plan: string
 	const normalized = plan?.trim().toLowerCase();
 	return normalized === "pro" || normalized === "team" ? normalized : null;
 }
+
+function normalizeOrigin(value: string | undefined | null): string | null {
+	const raw = value?.trim();
+	if (!raw) return null;
+	try {
+		const parsed = new URL(raw);
+		if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+		return parsed.origin;
+	} catch {
+		return null;
+	}
+}
+
+function firstHeaderValue(value: string | null): string | null {
+	const first = value?.split(",")[0]?.trim();
+	return first || null;
+}
+
+/** Resolves the public origin configured via `APP_URL` (`env.APP_URL` or `process.env.APP_URL`). */
+export function resolveConfiguredInstanceUrl(env?: Pick<CloudflareEnv, "APP_URL">): string | null {
+	return normalizeOrigin(env?.APP_URL) ?? normalizeOrigin(typeof process !== "undefined" ? process.env.APP_URL : undefined);
+}
+
+/**
+ * Resolves the installation's public origin for license activation and validation:
+ * 1. `APP_URL` (`env.APP_URL` or `process.env.APP_URL`)
+ * 2. `x-forwarded-proto` + `x-forwarded-host`
+ * 3. `new URL(request.url).origin`
+ */
+export function resolveLicenseInstanceUrl(request: Request, env?: Pick<CloudflareEnv, "APP_URL">): string {
+	const configured = resolveConfiguredInstanceUrl(env);
+	if (configured) return configured;
+
+	const forwardedHost = firstHeaderValue(request.headers.get("x-forwarded-host"));
+	if (forwardedHost) {
+		const rawProto = firstHeaderValue(request.headers.get("x-forwarded-proto"))?.toLowerCase();
+		const fallbackProto = new URL(request.url).protocol.replace(/:$/, "");
+		const proto = rawProto === "http" || rawProto === "https" ? rawProto : fallbackProto || "https";
+		const forwardedOrigin = normalizeOrigin(`${proto}://${forwardedHost}`);
+		if (forwardedOrigin) return forwardedOrigin;
+	}
+
+	return new URL(request.url).origin;
+}

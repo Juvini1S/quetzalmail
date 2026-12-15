@@ -5,7 +5,7 @@ import { licenseSettings } from "@/db/schema";
 import { callLicenseApi } from "./client";
 import { LICENSE_PRODUCT_IDS } from "./constants";
 import type { LicenseApiAction, LicenseEntitlements, LicensePlan, LicenseStatus } from "./types";
-import { hashLicenseKey, normalizeLicensePlan, parseFeatures } from "./utils";
+import { hashLicenseKey, normalizeLicensePlan, parseFeatures, resolveConfiguredInstanceUrl } from "./utils";
 
 const LICENSE_SETTINGS_ID = "default";
 const REVALIDATE_INTERVAL_MS = 24 * 60 * 60 * 1000;
@@ -44,11 +44,12 @@ async function runPeriodicRevalidation(
 	if (!settings.licenseKeyHash) return settings;
 
 	try {
+		const nextInstanceUrl = resolveConfiguredInstanceUrl(env) ?? settings.instanceUrl ?? "";
 		const result = await callLicenseApi("validate", {
 			licenseKeyHash: settings.licenseKeyHash,
 			productId: LICENSE_PRODUCT_IDS[plan],
 			instanceId: settings.instanceId,
-			instanceUrl: settings.instanceUrl ?? "",
+			instanceUrl: nextInstanceUrl,
 			appVersion: packageJson.version,
 		});
 
@@ -74,6 +75,7 @@ async function runPeriodicRevalidation(
 			.update(licenseSettings)
 			.set({
 				state: "active",
+				instanceUrl: nextInstanceUrl || settings.instanceUrl,
 				features: nextFeatures,
 				seatLimit: nextSeatLimit,
 				validatedAt: now,
@@ -84,6 +86,7 @@ async function runPeriodicRevalidation(
 		return {
 			...settings,
 			state: "active",
+			instanceUrl: nextInstanceUrl || settings.instanceUrl,
 			features: nextFeatures,
 			seatLimit: nextSeatLimit,
 			validatedAt: now,
@@ -184,6 +187,7 @@ async function syncLicenseWithServer(
 			: null;
 	if (!expectedPlan) throw new Error("Choose the license product to activate");
 
+	const resolvedInstanceUrl = instanceUrl || settings.instanceUrl || "";
 	const result = await callLicenseApi(
 		action,
 		action === "deactivate"
@@ -192,7 +196,7 @@ async function syncLicenseWithServer(
 					licenseKey,
 					productId: LICENSE_PRODUCT_IDS[expectedPlan],
 					instanceId: settings.instanceId,
-					instanceUrl: action === "activate" ? instanceUrl : settings.instanceUrl ?? instanceUrl,
+					instanceUrl: resolvedInstanceUrl,
 					appVersion: packageJson.version,
 				},
 	);
@@ -234,7 +238,7 @@ async function syncLicenseWithServer(
 		.update(licenseSettings)
 		.set({
 			licenseKeyHash: licenseKeyHash ?? settings.licenseKeyHash,
-			instanceUrl: action === "activate" ? instanceUrl : settings.instanceUrl,
+			instanceUrl: resolvedInstanceUrl || settings.instanceUrl,
 			instanceId: result.instanceId ?? settings.instanceId,
 			plan,
 			state: "active",
