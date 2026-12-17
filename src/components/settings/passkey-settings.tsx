@@ -1,16 +1,16 @@
 "use client";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import { useEffect, useRef, useState } from "react";
-import { browserSupportsWebAuthn } from "@simplewebauthn/browser";
+import { useEffect, useState } from "react";
+import { browserSupportsWebAuthn, startRegistration } from "@simplewebauthn/browser";
 import { AlertTriangle, CheckCircle2, KeyRound, Pencil, Plus, ShieldCheck, ShieldOff, Trash2 } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { PasskeySummary } from "./passkey-settings-types";
-import { addPasskey, checkPasskey, passkeyProvider, removePasskey, renamePasskey, removePassword, setSecondFactorRequirement } from "./passkey-settings-utils";
+import type { PasskeyOptionsResponse, PasskeySummary } from "./passkey-settings-types";
+import { checkPasskey, finishPasskeyAdd, passkeyProvider, removePasskey, renamePasskey, removePassword, requestPasskeyAddOptions, setSecondFactorRequirement } from "./passkey-settings-utils";
 import { PasskeyFirstChoice, type PasskeyPolicyChoice } from "./passkey-first-choice";
 import { disableMfa } from "./utils";
 import { refreshSecurityStatus, useSecurityStatus } from "./security-status-store";
@@ -28,12 +28,23 @@ type PendingAction =
 	| { type: "remove"; id: string; name: string }
 	| { type: "policy"; steps: PolicyStep[]; index: number };
 
+type ReadyPasskeyAdd = {
+	name: string;
+	stepUpToken: string;
+	options: PasskeyOptionsResponse;
+	first: boolean;
+	hadPassword: boolean;
+};
+
 export function PasskeySettings() {
 	const { t } = useLanguage();
 	const { status, error: loadFailed } = useSecurityStatus();
 	const [addOpen, setAddOpen] = useState(false);
 	const [name, setName] = useState("");
 	const [pending, setPending] = useState<PendingAction | null>(null);
+	const [readyAdd, setReadyAdd] = useState<ReadyPasskeyAdd | null>(null);
+	const [creatingPasskey, setCreatingPasskey] = useState(false);
+	const [createError, setCreateError] = useState<string | null>(null);
 	const [confirmRemove, setConfirmRemove] = useState<{ id: string; name: string } | null>(null);
 	const [rename, setRename] = useState<{ id: string; name: string } | null>(null);
 	const [renameError, setRenameError] = useState<string | null>(null);
@@ -43,8 +54,6 @@ export function PasskeySettings() {
 	const [checkError, setCheckError] = useState<string | null>(null);
 	const [choiceOpen, setChoiceOpen] = useState(false);
 	const [notice, setNotice] = useState<string | null>(null);
-	/** Set when the step that just finished enrolled the first passkey. */
-	const choiceAfterAdd = useRef(false);
 
 	// Keep the recognition badge long enough to notice, then return the list to
 	// its resting state without another click.
@@ -88,10 +97,19 @@ export function PasskeySettings() {
 		if (!pending) return false;
 		try {
 			if (pending.type === "add") {
-				await addPasskey(pending.name, token);
-				setName("");
-				await refreshSecurityStatus(true);
-				choiceAfterAdd.current = pending.first && pending.hadPassword;
+				// Pre-fetch registration options now and prompt the user for a fresh
+				// tap before calling navigator.credentials.create() — iOS Safari
+				// rejects WebAuthn creation when transient user activation expires
+				// across the step-up verification roundtrip.
+				const options = await requestPasskeyAddOptions(token);
+				setCreateError(null);
+				setReadyAdd({
+					name: pending.name,
+					stepUpToken: token,
+					options,
+					first: pending.first,
+					hadPassword: pending.hadPassword,
+				});
 			} else if (pending.type === "remove") {
 				await removePasskey(pending.id, token);
 				await refreshSecurityStatus(true);
@@ -120,6 +138,61 @@ export function PasskeySettings() {
 			throw error;
 		}
 		return false;
+	}
+
+	async function confirmCreatePasskey() {
+		if (!readyAdd) return;
+		if (!browserSupportsWebAuthn()) {
+			setCreateError(t("passkey.browserUnsupported"));
+			return;
+		}
+		if (!readyAdd.options.options || !readyAdd.options.ceremonyToken) {
+			setCreateError(t("passkey.verifyFailed"));
+			return;
+		}
+		setCreatingPasskey(true);
+		setCreateError(null);
+		let verificationSent = false;
+		try {
+			// Invoked synchronously inside the tap handler with pre-fetched options
+			// so iOS Safari preserves transient user activation.
+			const response = await startRegistration({
+				optionsJSON: readyAdd.options.options as Parameters<typeof startRegistration>[0]["optionsJSON"],
+			});
+			verificationSent = true;
+			await finishPasskeyAdd({
+				name: readyAdd.name,
+				stepUpToken: readyAdd.stepUpToken,
+				ceremonyToken: readyAdd.options.ceremonyToken,
+				response,
+			});
+			const openChoice = readyAdd.first && readyAdd.hadPassword;
+			setName("");
+			setReadyAdd(null);
+			await refreshSecurityStatus(true);
+			if (openChoice) setChoiceOpen(true);
+		} catch (error) {
+			if (isPasskeyCancellation(error)) {
+				setCreateError(t("authError.passkeyCancelled"));
+			} else if (isPasskeyUnsupported(error)) {
+				setCreateError(t("passkey.browserUnsupported"));
+			} else {
+				setCreateError(authErrorText(error instanceof ClientRequestError ? error.code : undefined, t, "passkey.verifyFailed"));
+			}
+			// If the server already consumed the challenge, fetch fresh options in
+			// the background so a retry tap stays synchronous.
+			if (verificationSent) {
+				void requestPasskeyAddOptions(readyAdd.stepUpToken)
+					.then((fresh) => {
+						setReadyAdd((current) => (current && current.stepUpToken === readyAdd.stepUpToken ? { ...current, options: fresh } : current));
+					})
+					.catch(() => {
+						setReadyAdd(null);
+					});
+			}
+		} finally {
+			setCreatingPasskey(false);
+		}
 	}
 
 	function choose(choice: PasskeyPolicyChoice) {
@@ -325,6 +398,41 @@ export function PasskeySettings() {
 				</DialogContent>
 			</Dialog>
 
+			<Dialog
+				open={!!readyAdd}
+				onOpenChange={(open) => {
+					if (!open && !creatingPasskey) {
+						setReadyAdd(null);
+						setCreateError(null);
+					}
+				}}
+			>
+				<DialogContent className="sm:max-w-[440px]">
+					<DialogHeader>
+						<DialogTitle>{t("passkey.addTitle")}</DialogTitle>
+						<DialogDescription>{t("passkey.createHint")}</DialogDescription>
+					</DialogHeader>
+					{createError && <p role="alert" className="text-sm text-red-600">{createError}</p>}
+					<div className="flex justify-end gap-2">
+						<Button
+							type="button"
+							variant="outline"
+							disabled={creatingPasskey}
+							onClick={() => {
+								setReadyAdd(null);
+								setCreateError(null);
+							}}
+						>
+							{t("common.cancel")}
+						</Button>
+						<Button type="button" disabled={creatingPasskey} onClick={() => void confirmCreatePasskey()}>
+							<KeyRound className="h-4 w-4" />
+							{creatingPasskey ? t("passkey.waiting") : t("passkey.create")}
+						</Button>
+					</div>
+				</DialogContent>
+			</Dialog>
+
 			<Dialog open={!!confirmRemove} onOpenChange={(open) => !open && setConfirmRemove(null)}>
 				<DialogContent className="sm:max-w-[440px]">
 					<DialogHeader>
@@ -402,11 +510,7 @@ export function PasskeySettings() {
 				description={stepUpDescription}
 				step={policy && policy.steps.length > 1 ? { current: policy.index + 1, total: policy.steps.length } : undefined}
 				onOpenChange={(open) => {
-					if (open) return;
-					setPending(null);
-					if (!choiceAfterAdd.current) return;
-					choiceAfterAdd.current = false;
-					setChoiceOpen(true);
+					if (!open) setPending(null);
 				}}
 				onAuthorized={authorized}
 			/>

@@ -46,7 +46,7 @@ export async function stepUpWithPassword(password: string, code: string | undefi
 	return data.stepUpToken;
 }
 
-export async function stepUpWithPasskey(action: string, targetUserId?: string): Promise<string> {
+export async function requestStepUpPasskeyOptions(action: string, targetUserId?: string): Promise<PasskeyOptionsResponse> {
 	const optionsRes = await authFetch("/api/auth/step-up/options", {
 		method: "POST",
 		redirectOnUnauthorized: false,
@@ -55,6 +55,17 @@ export async function stepUpWithPasskey(action: string, targetUserId?: string): 
 	});
 	const options = (await optionsRes.json()) as PasskeyOptionsResponse;
 	if (!optionsRes.ok || !options.options || !options.ceremonyToken) throw requestError(options, "Passkey verification is unavailable");
+	return options;
+}
+
+export async function stepUpWithPasskey(
+	action: string,
+	targetUserId?: string,
+	prefetched?: PasskeyOptionsResponse | null,
+): Promise<string> {
+	const options = prefetched?.options && prefetched.ceremonyToken
+		? prefetched
+		: await requestStepUpPasskeyOptions(action, targetUserId);
 	const response = await startAuthentication({ optionsJSON: options.options as Parameters<typeof startAuthentication>[0]["optionsJSON"] });
 	const res = await authFetch("/api/auth/step-up/verify", {
 		method: "POST",
@@ -67,7 +78,7 @@ export async function stepUpWithPasskey(action: string, targetUserId?: string): 
 	return data.stepUpToken;
 }
 
-export async function addPasskey(name: string, stepUpToken: string): Promise<void> {
+export async function requestPasskeyAddOptions(stepUpToken: string): Promise<PasskeyOptionsResponse> {
 	const optionsRes = await authFetch("/api/settings/passkeys/options", {
 		method: "POST",
 		redirectOnUnauthorized: false,
@@ -76,15 +87,31 @@ export async function addPasskey(name: string, stepUpToken: string): Promise<voi
 	});
 	const options = (await optionsRes.json()) as PasskeyOptionsResponse;
 	if (!optionsRes.ok || !options.options || !options.ceremonyToken) throw requestError(options, "Could not start passkey setup");
-	const response = await startRegistration({ optionsJSON: options.options as Parameters<typeof startRegistration>[0]["optionsJSON"] });
+	return options;
+}
+
+export async function finishPasskeyAdd(input: {
+	name: string;
+	stepUpToken: string;
+	ceremonyToken: string;
+	response: unknown;
+}): Promise<void> {
 	const res = await authFetch("/api/settings/passkeys", {
 		method: "POST",
 		redirectOnUnauthorized: false,
 		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ ceremonyToken: options.ceremonyToken, response, name, stepUpToken }),
+		body: JSON.stringify(input),
 	});
 	const data = (await res.json()) as PasskeyAddResponse;
 	if (!res.ok) throw requestError(data, "Could not add the passkey");
+}
+
+export async function addPasskey(name: string, stepUpToken: string, prefetched?: PasskeyOptionsResponse | null): Promise<void> {
+	const options = prefetched?.options && prefetched.ceremonyToken
+		? prefetched
+		: await requestPasskeyAddOptions(stepUpToken);
+	const response = await startRegistration({ optionsJSON: options.options as Parameters<typeof startRegistration>[0]["optionsJSON"] });
+	await finishPasskeyAdd({ ceremonyToken: options.ceremonyToken as string, response, name, stepUpToken });
 }
 
 /** Asks the browser to present one saved passkey so the list can identify it. */

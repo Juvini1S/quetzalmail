@@ -110,6 +110,13 @@ export function RecipientInput({
 				return;
 			}
 		}
+		if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+			if (draft.trim()) {
+				event.preventDefault();
+				commit();
+			}
+			return;
+		}
 		if (event.key === "," || event.key === ";" || event.key === "Enter" || (event.key === "Tab" && draft.trim())) {
 			if (event.key !== "Tab") event.preventDefault();
 			commit();

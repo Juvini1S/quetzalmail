@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { browserSupportsWebAuthn } from "@simplewebauthn/browser";
 import { KeyRound, ShieldCheck } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
@@ -10,7 +11,10 @@ import { Label } from "@/components/ui/label";
 import { authErrorText } from "@/lib/auth/error-messages";
 import { isPasskeyCancellation } from "@/lib/auth/webauthn/browser-errors";
 import { ClientRequestError } from "@/lib/http/client-error";
-import { stepUpWithPasskey, stepUpWithPassword } from "./passkey-settings-utils";
+import type { PasskeyOptionsResponse } from "./passkey-settings-types";
+import { requestStepUpPasskeyOptions, stepUpWithPasskey, stepUpWithPassword } from "./passkey-settings-utils";
+
+const PREFETCH_MAX_AGE_MS = 8 * 60 * 1000;
 
 /**
  * One reusable "prove it is still you" dialog. Passkeys are the primary
@@ -52,11 +56,33 @@ export function StepUpDialog({
 	const [showPassword, setShowPassword] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [busy, setBusy] = useState(false);
+	const prefetchedRef = useRef<{ action: string; targetUserId?: string; data: PasskeyOptionsResponse; fetchedAt: number } | null>(null);
 
 	const passwordPathAllowed = hasPassword && (!requireSecondFactor || totpEnabled);
 	const needsCode = hasPassword && totpEnabled && (requireSecondFactor || action === "mfa.disable");
 	const showPasswordForm = !hasPasskey || showPassword || !passwordPathAllowed;
 	const canUsePasskey = hasPasskey;
+
+	// Pre-fetch step-up WebAuthn options when the dialog opens so tapping
+	// "Verify with passkey" starts navigator.credentials.get() synchronously
+	// inside the tap gesture on iOS Safari.
+	useEffect(() => {
+		if (!open || !canUsePasskey || !browserSupportsWebAuthn()) {
+			prefetchedRef.current = null;
+			return;
+		}
+		let cancelled = false;
+		void requestStepUpPasskeyOptions(action, targetUserId)
+			.then((data) => {
+				if (!cancelled) {
+					prefetchedRef.current = { action, targetUserId, data, fetchedAt: Date.now() };
+				}
+			})
+			.catch(() => {});
+		return () => {
+			cancelled = true;
+		};
+	}, [open, canUsePasskey, action, targetUserId]);
 
 	function close(next: boolean) {
 		onOpenChange(next);
@@ -65,15 +91,18 @@ export function StepUpDialog({
 			setCode("");
 			setShowPassword(false);
 			setError(null);
+			prefetchedRef.current = null;
 		}
 	}
 
-	async function authorize(getToken: () => Promise<string>) {
+	async function authorize(getToken: () => Promise<string>, refreshPasskeyOptions = false) {
 		setBusy(true);
 		setError(null);
+		let succeeded = false;
 		try {
 			const token = await getToken();
 			const keepOpen = await onAuthorized(token);
+			succeeded = true;
 			if (keepOpen === true) {
 				// The next step of the same flow asks for its own proof.
 				setPassword("");
@@ -90,7 +119,26 @@ export function StepUpDialog({
 			);
 		} finally {
 			setBusy(false);
+			if (!succeeded && refreshPasskeyOptions && open && canUsePasskey && browserSupportsWebAuthn()) {
+				void requestStepUpPasskeyOptions(action, targetUserId)
+					.then((data) => {
+						prefetchedRef.current = { action, targetUserId, data, fetchedAt: Date.now() };
+					})
+					.catch(() => {});
+			}
 		}
+	}
+
+	function onVerifyWithPasskey() {
+		const cached = prefetchedRef.current;
+		const prefetched = cached
+			&& cached.action === action
+			&& cached.targetUserId === targetUserId
+			&& Date.now() - cached.fetchedAt < PREFETCH_MAX_AGE_MS
+			? cached.data
+			: null;
+		prefetchedRef.current = null;
+		void authorize(() => stepUpWithPasskey(action, targetUserId, prefetched), true);
 	}
 
 	return (
@@ -107,7 +155,7 @@ export function StepUpDialog({
 				</DialogHeader>
 				{canUsePasskey && (
 					<div className="space-y-3">
-						<Button type="button" className="w-full" onClick={() => void authorize(() => stepUpWithPasskey(action, targetUserId))} disabled={busy}>
+						<Button type="button" className="w-full" onClick={onVerifyWithPasskey} disabled={busy}>
 							<KeyRound className="h-4 w-4" />
 							{busy ? t("passkey.waiting") : t("passkey.verifyWithPasskey")}
 						</Button>

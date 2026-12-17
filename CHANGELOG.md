@@ -3,6 +3,19 @@
 Todos los cambios relevantes de **QuetzalMail** se documentan en este archivo.
 El versionado es independiente del proyecto upstream y sigue Semantic Versioning.
 
+## [1.3.0] - 2026-12-17
+
+### Agregado
+- **Filtro visual avanzado en el buscador de correo (estilo Gmail):** botón de filtros en la barra de búsqueda que abre un panel con campos (*De*, *Para*, *Asunto*, *Contiene las palabras*, *No contiene*, *Desde / Hasta*, *Estado*, *Con archivos adjuntos* y *Solo destacados*), sincronizado bidireccionalmente con los operadores nativos (`from:`, `to:`, `subject:`, `-`, `has:attachment`, `is:unread`, `is:read`, `is:starred`, `after:`, `before:`) y traducido a los 34 idiomas.
+- **Atajo `Ctrl + Enter` / `Cmd + Enter` para enviar:** permite enviar correos directamente desde el redactor (`Compose`) y respuestas sin mover el puntero al botón *Enviar*, con tooltip de atajo incluido.
+- **Botones de *Responder*, *Responder a todos* y *Reenviar* en la barra superior del mensaje:** acceso inmediato junto a las acciones superiores (Archivar, Spam, Eliminar, Etiquetas y Notas) sin bajar hasta el final de correos largos, con desbordamiento adaptable en pantallas estrechas.
+
+### Corregido
+- **Passkeys en iPhone / iOS Safari:** corregido el bloqueo al registrar e iniciar sesión con passkeys en WebKit mediante pre-carga de opciones WebAuthn para invocar `startRegistration` y `startAuthentication` de forma síncrona dentro del toque del usuario, cancelación limpia del autofill condicional, paso de confirmación dedicado tras la verificación step-up y respaldo de cabeceras `x-forwarded-proto` + `x-forwarded-host` detrás de proxy inverso en Docker.
+
+### Mejorado
+- **Dominio propio de licencias y marca:** migración del cliente de licencias, URLs de checkout y documentación de `licenses.dennis.gt` a `licenses.quetzalmail.com` y actualización del enlace oficial a `www.quetzalmail.com`.
+
 ## [1.2.1] - 2026-12-15
 
 ### Corregido

@@ -239,7 +239,7 @@ Mailbox content authorization goes through `src/lib/mailboxes/access.ts` (`getMa
 
 ### Licensing gates branding
 
-Pro/Team keys are validated against the QuetzalMail license server (licenses.dennis.gt) (`src/lib/licenses/`); only a one-way key hash is stored. Without an active license the app falls back to the default name, icon, and favicon, and custom branding is unavailable. `getLicenseEntitlements` is the gate.
+Pro/Team keys are validated against the QuetzalMail license server (licenses.quetzalmail.com) (`src/lib/licenses/`); only a one-way key hash is stored. Without an active license the app falls back to the default name, icon, and favicon, and custom branding is unavailable. `getLicenseEntitlements` is the gate.
 
 ### Self-update
 

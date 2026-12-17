@@ -1,7 +1,7 @@
 import type { LicenseActivationInput, LicenseApiAction, LicenseApiResponse, LicenseDeactivationInput } from "./types";
 import { parseLicenseApiResponse } from "./utils";
 
-export const LICENSE_SERVER_URL = "https://licenses.dennis.gt";
+export const LICENSE_SERVER_URL = "https://licenses.quetzalmail.com";
 
 export type LicenseHashValidationInput = {
 	licenseKeyHash: string;

@@ -948,7 +948,42 @@ export function ComposeForm({
 					{toast.message}
 				</div>
 			)}
-			<form onSubmit={onSubmit} className={cn(frameClass, closing && "compose-sheet-closing")} data-compose-surface={mode === "popup" ? "" : undefined} style={dragY ? { transform: `translateY(${dragY}px)`, transition: "none" } : undefined} ref={formRef} role={modalMode && !minimized ? "dialog" : mode === "popup" ? "region" : undefined} aria-modal={modalMode && !minimized || undefined} aria-label={mode === "popup" ? t("compose.dialogLabel") : undefined} onKeyDown={(event) => { if (modalMode && !minimized && event.key === "Escape" && !event.defaultPrevented) { event.preventDefault(); setModalMode(false); } }} onDragEnterCapture={minimized ? undefined : onFileDragEnter} onDragOverCapture={minimized ? undefined : onFileDragOver} onDragLeaveCapture={minimized ? undefined : onFileDragLeave} onDropCapture={minimized ? undefined : onFileDrop}>
+			<form
+				onSubmit={onSubmit}
+				className={cn(frameClass, closing && "compose-sheet-closing")}
+				data-compose-surface={mode === "popup" ? "" : undefined}
+				style={dragY ? { transform: `translateY(${dragY}px)`, transition: "none" } : undefined}
+				ref={formRef}
+				role={modalMode && !minimized ? "dialog" : mode === "popup" ? "region" : undefined}
+				aria-modal={modalMode && !minimized || undefined}
+				aria-label={mode === "popup" ? t("compose.dialogLabel") : undefined}
+				onKeyDown={(event) => {
+					if (modalMode && !minimized && event.key === "Escape" && !event.defaultPrevented) {
+						event.preventDefault();
+						setModalMode(false);
+						return;
+					}
+					if (
+						(event.ctrlKey || event.metaKey)
+						&& !event.altKey
+						&& !event.shiftKey
+						&& event.key === "Enter"
+						&& !event.nativeEvent.isComposing
+						&& !event.defaultPrevented
+						&& !minimized
+						&& !loading
+						&& !loadingDraft
+						&& Boolean(fromAddr)
+					) {
+						event.preventDefault();
+						formRef.current?.requestSubmit();
+					}
+				}}
+				onDragEnterCapture={minimized ? undefined : onFileDragEnter}
+				onDragOverCapture={minimized ? undefined : onFileDragOver}
+				onDragLeaveCapture={minimized ? undefined : onFileDragLeave}
+				onDropCapture={minimized ? undefined : onFileDrop}
+			>
 				{draggingFiles && !minimized && (
 					<div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center border-2 border-dashed border-emerald-400 bg-emerald-50/90 text-sm font-medium text-emerald-700" aria-hidden="true">
 						{t("compose.dropFiles")}
@@ -1094,14 +1129,16 @@ export function ComposeForm({
 								{t("common.cancel")}
 							</Button>
 							<div className="flex items-center max-md:order-last max-md:ml-auto">
-								<Button
-									type="submit"
-									size="sm"
-									disabled={loading || loadingDraft || !fromAddr}
-									className="rounded-r-none px-4 max-md:h-10 max-md:px-5 max-md:text-[15px]"
-								>
-									{loading ? t("compose.preparing") : scheduledAt ? t("compose.schedule") : agentRevision !== null ? t("compose.reviewSend") : t("compose.send")}
-								</Button>
+								<Tooltip label={t("compose.sendShortcutHint", { action: scheduledAt ? t("compose.schedule") : agentRevision !== null ? t("compose.reviewSend") : t("compose.send") })}>
+									<Button
+										type="submit"
+										size="sm"
+										disabled={loading || loadingDraft || !fromAddr}
+										className="rounded-r-none px-4 max-md:h-10 max-md:px-5 max-md:text-[15px]"
+									>
+										{loading ? t("compose.preparing") : scheduledAt ? t("compose.schedule") : agentRevision !== null ? t("compose.reviewSend") : t("compose.send")}
+									</Button>
+								</Tooltip>
 								<ScheduleSendMenu
 									disabled={loading || loadingDraft || !fromAddr}
 									value={scheduledAt}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { KeyRound } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
 import { AuthShell } from "@/components/auth/auth-shell";
@@ -12,7 +12,9 @@ import { browserSupportsWebAuthn, startRegistration } from "@simplewebauthn/brow
 import { authErrorText } from "@/lib/auth/error-messages";
 import { isPasskeyCancellation, isPasskeyUnsupported } from "@/lib/auth/webauthn/browser-errors";
 import { finishPasskeySetup, loadPasskeySetupContext, startPasskeySetup } from "./utils";
-import type { PasskeySetupContext } from "./types";
+import type { PasskeySetupContext, PasskeySetupOptionsResponse } from "./types";
+
+const PREFETCH_MAX_AGE_MS = 8 * 60 * 1000;
 
 export function PasskeySetupClient({ token }: { token: string }) {
 	const { t } = useLanguage();
@@ -24,6 +26,19 @@ export function PasskeySetupClient({ token }: { token: string }) {
 	const [checking, setChecking] = useState(Boolean(token));
 	const [email, setEmail] = useState<string | null>(null);
 	const [kind, setKind] = useState<PasskeySetupContext["kind"]>(undefined);
+	const prefetchedRef = useRef<{ data: PasskeySetupOptionsResponse; fetchedAt: number } | null>(null);
+
+	const prefetchSetupOptions = useCallback(async () => {
+		if (!token || !browserSupportsWebAuthn()) return;
+		try {
+			const started = await startPasskeySetup(token);
+			if (started.options && started.ceremonyToken) {
+				prefetchedRef.current = { data: started, fetchedAt: Date.now() };
+			}
+		} catch {
+			// Fall back to on-demand fetch when submitting.
+		}
+	}, [token]);
 
 	useEffect(() => {
 		if (!token) return;
@@ -35,6 +50,7 @@ export function PasskeySetupClient({ token }: { token: string }) {
 				else {
 					setEmail(data.email ?? null);
 					setKind(data.kind);
+					void prefetchSetupOptions();
 				}
 			})
 			.catch(() => {
@@ -46,18 +62,22 @@ export function PasskeySetupClient({ token }: { token: string }) {
 		return () => {
 			cancelled = true;
 		};
-	}, [token, t]);
+	}, [token, t, prefetchSetupOptions]);
 
 	async function createPasskey(event: React.FormEvent) {
 		event.preventDefault();
+		if (!browserSupportsWebAuthn()) {
+			setError(t("passkey.browserUnsupported"));
+			return;
+		}
+		const cached = prefetchedRef.current;
+		const prefetched = cached && Date.now() - cached.fetchedAt < PREFETCH_MAX_AGE_MS ? cached.data : null;
+		prefetchedRef.current = null;
 		setLoading(true);
 		setError(null);
+		let succeeded = false;
 		try {
-			if (!browserSupportsWebAuthn()) {
-				setError(t("passkey.browserUnsupported"));
-				return;
-			}
-			const started = await startPasskeySetup(token);
+			const started = prefetched ?? (await startPasskeySetup(token));
 			if (!started.options || !started.ceremonyToken) {
 				setLinkError(authErrorText(started.code, t, "authError.setupInvalid"));
 				return;
@@ -68,6 +88,7 @@ export function PasskeySetupClient({ token }: { token: string }) {
 				setError(authErrorText(result.data.code, t, "authError.passkeyInvalid"));
 				return;
 			}
+			succeeded = true;
 			router.replace(result.data.redirect ?? "/");
 			router.refresh();
 		} catch (err) {
@@ -76,6 +97,7 @@ export function PasskeySetupClient({ token }: { token: string }) {
 			else setError(t("authError.passkeyInvalid"));
 		} finally {
 			setLoading(false);
+			if (!succeeded) void prefetchSetupOptions();
 		}
 	}
 

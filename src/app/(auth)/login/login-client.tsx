@@ -21,11 +21,15 @@ import { isPasskeyCancellation } from "@/lib/auth/webauthn/browser-errors";
 import {
 	finishPasskeyLogin,
 	requestPasskeyLoginOptions,
+	requestPasskeyMfaOptions,
 	submitLogin,
 	submitMfaCode,
 	submitPasskeyLogin,
 	submitPasskeyMfa,
+	type PasskeyOptions,
 } from "./utils";
+
+const PREFETCH_MAX_AGE_MS = 8 * 60 * 1000;
 
 export function LoginClient({ adding = false }: { adding?: boolean }) {
   const { t } = useLanguage();
@@ -38,71 +42,131 @@ export function LoginClient({ adding = false }: { adding?: boolean }) {
   const [methods, setMethods] = useState<string[]>([]);
   const [code, setCode] = useState("");
   const runningRef = useRef(false);
+  const prefetchedLoginRef = useRef<{ data: PasskeyOptions; fetchedAt: number } | null>(null);
+  const prefetchedMfaRef = useRef<{ token: string; data: PasskeyOptions; fetchedAt: number } | null>(null);
 
   const finish = useCallback((redirect?: string) => {
     router.replace(redirect ?? "/");
     router.refresh();
   }, [router]);
 
-  // Offer saved passkeys through the browser's credential picker. This is
-  // conditional mediation: it never opens a modal on its own.
+  const prefetchLoginOptions = useCallback(async (): Promise<PasskeyOptions | null> => {
+    try {
+      const options = await requestPasskeyLoginOptions();
+      if (options.options && options.ceremonyToken) {
+        prefetchedLoginRef.current = { data: options, fetchedAt: Date.now() };
+        return options;
+      }
+    } catch {
+      // Fall back to on-demand fetch when the button is tapped.
+    }
+    return null;
+  }, []);
+
+  // Pre-fetch passkey options on mount so tapping "Sign in with passkey"
+  // invokes navigator.credentials.get() synchronously inside the tap gesture
+  // (required by iOS Safari), and also offer conditional autofill when supported.
   useEffect(() => {
     let cancelled = false;
+    let autofillOwnedLoading = false;
     if (!browserSupportsWebAuthn()) return;
     void (async () => {
       try {
+        const options = await prefetchLoginOptions();
+        if (cancelled || !options?.options || !options.ceremonyToken) return;
         if (!(await browserSupportsWebAuthnAutofill())) return;
-        const options = await requestPasskeyLoginOptions();
-        if (cancelled || !options.options || !options.ceremonyToken) return;
+        if (cancelled || runningRef.current) return;
         const response = await startAuthentication({
           optionsJSON: options.options as Parameters<typeof startAuthentication>[0]["optionsJSON"],
           useBrowserAutofill: true,
         });
         if (cancelled || runningRef.current) return;
         runningRef.current = true;
+        autofillOwnedLoading = true;
+        prefetchedLoginRef.current = null;
         setLoading(true);
         const { ok, data } = await finishPasskeyLogin(options, response);
         if (ok) finish(data.redirect);
       } catch {
-        // No credential chosen, a cancelled prompt, or an unavailable
-        // autofill surface is not an error on page load.
+        // No credential chosen, a cancelled prompt, or an explicit tap that
+        // aborted conditional autofill is not an error on page load.
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled && autofillOwnedLoading) {
+          runningRef.current = false;
+          setLoading(false);
+        }
       }
     })();
     return () => {
       cancelled = true;
       WebAuthnAbortService.cancelCeremony();
     };
-  }, [finish]);
+  }, [finish, prefetchLoginOptions]);
+
+  // Pre-fetch MFA passkey options as soon as the second-factor step appears so
+  // tapping "Use passkey" stays inside the iOS Safari user gesture.
+  useEffect(() => {
+    if (!challengeToken || !methods.includes("passkey") || !browserSupportsWebAuthn()) {
+      prefetchedMfaRef.current = null;
+      return;
+    }
+    let cancelled = false;
+    void requestPasskeyMfaOptions(challengeToken)
+      .then((options) => {
+        if (!cancelled && options.options && options.ceremonyToken) {
+          prefetchedMfaRef.current = { token: challengeToken, data: options, fetchedAt: Date.now() };
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [challengeToken, methods]);
 
   async function onPasskey() {
     if (!browserSupportsWebAuthn()) {
       setError(t("passkey.browserUnsupported"));
       return;
     }
+    const cached = prefetchedLoginRef.current;
+    const prefetched = cached && Date.now() - cached.fetchedAt < PREFETCH_MAX_AGE_MS ? cached.data : null;
+    prefetchedLoginRef.current = null;
+    runningRef.current = true;
     setLoading(true);
     setError(null);
+    let succeeded = false;
     try {
-      const { ok, data } = await submitPasskeyLogin();
+      // Cancel any active conditional autofill ceremony synchronously before
+      // starting the explicit prompt so iOS Safari does not reject with OperationError.
+      WebAuthnAbortService.cancelCeremony();
+      const { ok, data } = await submitPasskeyLogin(prefetched);
       if (!ok) {
         setError(authErrorText(data.code, t, "passkey.loginFailed"));
         return;
       }
+      succeeded = true;
       finish(data.redirect);
     } catch (err) {
       setError(isPasskeyCancellation(err) ? t("authError.passkeyCancelled") : t("authError.passkeyUnavailable"));
     } finally {
+      runningRef.current = false;
       setLoading(false);
+      if (!succeeded) void prefetchLoginOptions();
     }
   }
 
   async function onPasskeyMfa() {
     if (!challengeToken) return;
+    const cached = prefetchedMfaRef.current;
+    const prefetched = cached && cached.token === challengeToken && Date.now() - cached.fetchedAt < PREFETCH_MAX_AGE_MS
+      ? cached.data
+      : null;
+    prefetchedMfaRef.current = null;
     setLoading(true);
     setError(null);
+    let succeeded = false;
     try {
-      const { ok, data } = await submitPasskeyMfa(challengeToken);
+      const { ok, data } = await submitPasskeyMfa(challengeToken, prefetched);
       if (!ok) {
         if (data.code === "passkey_expired") {
           setChallengeToken(null);
@@ -111,11 +175,21 @@ export function LoginClient({ adding = false }: { adding?: boolean }) {
         setError(authErrorText(data.code, t, "passkey.loginFailed"));
         return;
       }
+      succeeded = true;
       finish(data.redirect);
     } catch (err) {
       setError(isPasskeyCancellation(err) ? t("authError.passkeyCancelled") : t("authError.passkeyUnavailable"));
     } finally {
       setLoading(false);
+      if (!succeeded && challengeToken) {
+        void requestPasskeyMfaOptions(challengeToken)
+          .then((options) => {
+            if (options.options && options.ceremonyToken) {
+              prefetchedMfaRef.current = { token: challengeToken, data: options, fetchedAt: Date.now() };
+            }
+          })
+          .catch(() => {});
+      }
     }
   }
 

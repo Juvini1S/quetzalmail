@@ -2,7 +2,7 @@ import { persistAuthSession } from "@/lib/auth/client";
 import { startAuthentication } from "@simplewebauthn/browser";
 import type { LoginResult } from "./types";
 
-type PasskeyOptions = {
+export type PasskeyOptions = {
 	options?: unknown;
 	ceremonyToken?: string;
 	error?: string;
@@ -56,9 +56,11 @@ export async function finishPasskeyLogin(options: PasskeyOptions, response: unkn
 	return { ok: res.ok, data: (await persistAuthSession(res)) as LoginResult };
 }
 
-/** Discoverable passkey sign-in: no email or password prompt. */
-export async function submitPasskeyLogin(): Promise<{ ok: boolean; data: LoginResult }> {
-	const options = await requestPasskeyLoginOptions();
+/** Discoverable passkey sign-in: no email or password prompt. Uses pre-fetched options synchronously when available to preserve iOS Safari user activation. */
+export async function submitPasskeyLogin(prefetched?: PasskeyOptions | null): Promise<{ ok: boolean; data: LoginResult }> {
+	const options = prefetched?.options && prefetched.ceremonyToken
+		? prefetched
+		: await requestPasskeyLoginOptions();
 	if (!options.options || !options.ceremonyToken) {
 		return { ok: false, data: { error: options.error, code: options.code } };
 	}
@@ -68,15 +70,24 @@ export async function submitPasskeyLogin(): Promise<{ ok: boolean; data: LoginRe
 	return finishPasskeyLogin(options, response);
 }
 
-/** The passkey alternative on the second-factor screen. */
-export async function submitPasskeyMfa(challengeToken: string): Promise<{ ok: boolean; data: LoginResult }> {
+export async function requestPasskeyMfaOptions(challengeToken: string): Promise<PasskeyOptions> {
 	const optionsRes = await fetch("/api/auth/passkey/mfa/options", {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		signal: AbortSignal.timeout(20_000),
 		body: JSON.stringify({ challengeToken }),
 	});
-	const options = (await optionsRes.json()) as PasskeyOptions;
+	return (await optionsRes.json()) as PasskeyOptions;
+}
+
+/** The passkey alternative on the second-factor screen. Uses pre-fetched options synchronously when available to preserve iOS Safari user activation. */
+export async function submitPasskeyMfa(
+	challengeToken: string,
+	prefetched?: PasskeyOptions | null,
+): Promise<{ ok: boolean; data: LoginResult }> {
+	const options = prefetched?.options && prefetched.ceremonyToken
+		? prefetched
+		: await requestPasskeyMfaOptions(challengeToken);
 	if (!options.options || !options.ceremonyToken) {
 		return { ok: false, data: { error: options.error, code: options.code } };
 	}

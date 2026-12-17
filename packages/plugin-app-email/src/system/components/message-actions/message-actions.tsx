@@ -3,7 +3,7 @@
 import { createElement, useCallback, useMemo, useState } from "react";
 import { confirmDestructive, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, Toolbar, ToolbarOverflow, type ToolbarAction } from "@mailflare/plugin-sdk/host/design-system";
 import { usePathname, useRouter } from "next/navigation";
-import { Archive, ArchiveRestore, Ban, BellOff, Clock, FileCode2, Inbox, Note, ShieldAlert, ShieldCheck, Tag, Trash2 } from "@mailflare/plugin-sdk/host/components/icons";
+import { Archive, ArchiveRestore, Ban, BellOff, Clock, FileCode2, Forward, Inbox, Note, Reply, ReplyAll, ShieldAlert, ShieldCheck, Tag, Trash2 } from "@mailflare/plugin-sdk/host/components/icons";
 import { useLanguage } from "@mailflare/plugin-sdk/host/components/language-provider";
 import { useSelectedMailbox } from "@mailflare/plugin-sdk/host/components/mailbox-provider";
 import { useMessageCounts } from "@mailflare/plugin-sdk/host/hooks/use-message-counts";
@@ -106,7 +106,7 @@ export function MessageActions({
 	const onTrashClick = () => (canDeleteForever ? void deleteForever() : void runAction("trash"));
 	const trashLabel = canDeleteForever ? t("common.deleteForever") : t("actions.moveToTrash");
 
-	const { handleReply, pending: replyPending, error: replyError } = useReplyActions({
+	const { handleReply, handleForward, canReplyAll, canForward, pending: replyPending, error: replyError } = useReplyActions({
 		mailboxId, senderAddress, direction, subject, bodyText, bodyHtml, ownAddress, ownAddresses, message, messageMeta,
 	});
 
@@ -351,6 +351,32 @@ export function MessageActions({
 			count: noteCount,
 			onSelect: () => (notes.open ? notes.setOpen(false) : notes.startNote()),
 			group: "secondary",
+		});
+	}
+	inlineActions.push({
+		id: "reply",
+		label: t("message.reply"),
+		hint: t("actions.replyHint"),
+		icon: <Reply size={toolbarIconSize} />,
+		onSelect: () => void handleReply("reply"),
+		group: "reply",
+	});
+	if (canReplyAll) {
+		inlineActions.push({
+			id: "replyAll",
+			label: t("message.replyAll"),
+			icon: <ReplyAll size={toolbarIconSize} />,
+			onSelect: () => void handleReply("replyAll"),
+			group: "reply",
+		});
+	}
+	if (canForward) {
+		inlineActions.push({
+			id: "forward",
+			label: t("message.forward"),
+			icon: <Forward size={toolbarIconSize} />,
+			onSelect: () => void handleForward(),
+			group: "reply",
 		});
 	}
 

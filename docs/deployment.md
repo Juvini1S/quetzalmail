@@ -90,7 +90,7 @@ Deploying and migrating are separate steps.
 
 ## Branding license
 
-Apply all migrations, then activate a Pro or Team key under **Admin → Licenses**. QuetzalMail sends the key to the QuetzalMail license server (licenses.dennis.gt) and stores only a one-way hash and the activation state.
+Apply all migrations, then activate a Pro or Team key under **Admin → Licenses**. QuetzalMail sends the key to the QuetzalMail license server (licenses.quetzalmail.com) and stores only a one-way hash and the activation state.
 
 ## Related
 
