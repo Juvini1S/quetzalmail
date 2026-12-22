@@ -15,7 +15,7 @@ export const LICENSE_PLANS: LicensePlan[] = [
 		descriptionKey: "licenses.pro.description",
 		featureKeys: ["licenses.pro.feature1", "licenses.pro.feature2"],
 		icon: Sparkles,
-		checkoutUrl: "https://licenses.quetzalmail.com/buy?plan=pro&billing=yearly&currency=USD",
+		checkoutUrl: "https://app.payflan.com/buy/quetzalmail-pro?billing=yearly&currency=USD",
 	},
 	{
 		name: "Team",
@@ -29,7 +29,7 @@ export const LICENSE_PLANS: LicensePlan[] = [
 			"licenses.team.feature3",
 		],
 		icon: Users,
-		checkoutUrl: "https://licenses.quetzalmail.com/buy?plan=team&billing=yearly&currency=USD",
+		checkoutUrl: "https://app.payflan.com/buy/quetzalmail-team?billing=yearly&currency=USD",
 	},
 	{
 		name: "Team Lifetime",
@@ -46,7 +46,7 @@ export const LICENSE_PLANS: LicensePlan[] = [
 			"licenses.lifetime.feature3",
 		],
 		icon: Star,
-		checkoutUrl: "https://licenses.quetzalmail.com/buy?plan=team&billing=lifetime&currency=USD",
+		checkoutUrl: "https://app.payflan.com/buy/quetzalmail-team?billing=lifetime&currency=USD",
 	},
 ];
 
