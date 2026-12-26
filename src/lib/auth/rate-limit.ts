@@ -39,6 +39,43 @@ export async function allowBookingAttempt(env: CloudflareEnv, request: Request):
 	}
 }
 
+const SEND_WINDOW_MS = 60_000;
+const DEFAULT_SEND_PER_MINUTE = 30;
+const outboundSendBuckets = new Map<string, number[]>();
+
+/**
+ * Per-user outbound email rate limit to contain spam bursts from a compromised account or API key.
+ * Enforces a local sliding window (default 30 sends/min/user) and also checks a bound Worker limiter when present.
+ */
+export async function allowOutboundSendAttempt(env: CloudflareEnv, userId: string): Promise<boolean> {
+	const limit = Number(process.env.OUTBOUND_RATE_LIMIT_PER_MIN || DEFAULT_SEND_PER_MINUTE);
+	const cap = Number.isFinite(limit) && limit > 0 ? Math.floor(limit) : DEFAULT_SEND_PER_MINUTE;
+	const now = Date.now();
+	const cutoff = now - SEND_WINDOW_MS;
+	const timestamps = (outboundSendBuckets.get(userId) ?? []).filter((ts) => ts > cutoff);
+	if (timestamps.length >= cap) {
+		outboundSendBuckets.set(userId, timestamps);
+		return false;
+	}
+	timestamps.push(now);
+	outboundSendBuckets.set(userId, timestamps);
+	if (outboundSendBuckets.size > 5000) {
+		for (const [k, list] of outboundSendBuckets) {
+			if (!list.length || list[list.length - 1] <= cutoff) outboundSendBuckets.delete(k);
+		}
+	}
+	const limiter = env.AGENT_RATE_LIMIT;
+	if (limiter) {
+		try {
+			const outcome = await limiter.limit({ key: `send:${userId}` });
+			if (!outcome.success) return false;
+		} catch (error) {
+			console.warn("Outbound send rate limiter unavailable", error);
+		}
+	}
+	return true;
+}
+
 export async function allowLoginAttempt(env: CloudflareEnv, request: Request): Promise<boolean> {
 	if (!env.LOGIN_RATE_LIMIT) return true;
 	try {

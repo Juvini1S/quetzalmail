@@ -4,12 +4,20 @@ import { users } from "@/db/schema";
 import { getEmailAddress } from "@/lib/email/address";
 import { resolveInboundAddress } from "@/lib/email/routing";
 import { getLicenseEntitlements } from "@/lib/licenses/service";
+import { getServerSecret } from "@/lib/security/server-secret";
 
 export const QUETZALMAIL_FORWARDED_HEADER = "X-QuetzalMail-Forwarded";
 
 /** Server-only secrets the loop-guard marker can be keyed with, in order of preference. */
-function markerSecret(env: CloudflareEnv): string | null {
-	return env.CF_TOKEN || env.CF_API_KEY || env.INBOUND_WEBHOOK_SECRET || null;
+async function markerSecret(env: CloudflareEnv): Promise<string | null> {
+	const configured = env.CF_TOKEN || env.CF_API_KEY || env.INBOUND_WEBHOOK_SECRET || null;
+	if (configured) return configured;
+	if (!env.BUCKET) return null;
+	try {
+		return await getServerSecret(env);
+	} catch {
+		return null;
+	}
 }
 
 async function markerMac(secret: string, message: string): Promise<string> {
@@ -28,16 +36,17 @@ function markerSubject(headers: Record<string, string>): string {
  * The loop-guard marker added to mail we forward: an HMAC, keyed with a server secret, over the message's
  * Message-ID and From address. Whoever receives a forward cannot copy the marker onto mail of their own to
  * switch forwarding off. It is not bound to a recipient, so a forward that comes back through another mailbox
- * or an outside server is still recognised. Without any server secret it falls back to the unsigned "1".
+ * or an outside server is still recognised. Falls back to the installation's persistent signing secret when
+ * no deployment token is set.
  */
 export async function forwardedMarker(env: CloudflareEnv, headers: Record<string, string>): Promise<string> {
-	const secret = markerSecret(env);
+	const secret = await markerSecret(env);
 	return secret ? `v2.${await markerMac(secret, markerSubject(headers))}` : "1";
 }
 
 export async function isForwardedMarkerValid(env: CloudflareEnv, value: string | null | undefined, headers: Record<string, string>): Promise<boolean> {
 	if (!value) return false;
-	const secret = markerSecret(env);
+	const secret = await markerSecret(env);
 	if (!secret) return value === "1";
 	const expected = await forwardedMarker(env, headers);
 	if (value.length !== expected.length) return false;

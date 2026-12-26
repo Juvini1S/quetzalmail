@@ -125,6 +125,7 @@
 	"lib/auth/cookies",
 	"lib/auth/origin",
 	"lib/auth/rate-limit",
+	"lib/auth/turnstile",
 	"lib/auth/types",
 	"lib/avatar-colors",
 	"lib/avatar-images",

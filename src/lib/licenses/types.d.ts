@@ -38,6 +38,7 @@ export type LicenseActivationInput = {
 export type LicenseDeactivationInput = {
 	productId: string;
 	instanceId: string;
+	licenseKeyHash?: string;
 };
 
 export type LicenseEntitlements = {

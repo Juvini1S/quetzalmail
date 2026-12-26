@@ -5,6 +5,7 @@ import { calendarService } from "../../../../system/lib/booking/calendar-service
 import { sendBookingConfirmation, sendBookingHostNotices } from "../../../../system/lib/booking/confirmation";
 import { claimReservation, releaseReservation, reservationsAvailable } from "../../../../system/lib/booking/reservations";
 import { allowBookingAttempt } from "@mailflare/plugin-sdk/host/lib/auth/rate-limit";
+import { verifyTurnstileToken } from "@mailflare/plugin-sdk/host/lib/auth/turnstile";
 import { pickGuestLocale } from "../../../../system/lib/booking/confirmation-utils";
 import type { PublicBookingRouteContext, PublicBookingSubmission } from "./types";
 import { loadPublicBookingEvent, parseBookingGuestEmails } from "./utils";
@@ -24,6 +25,9 @@ async function postHandler(request: Request, { params }: PublicBookingRouteConte
 	const found = await loadPublicBookingEvent(eventId, new URL(request.url).searchParams.get("username"));
 	if (!found) return NextResponse.json({ error: "Booking event not found" }, { status: 404 });
 	const body = await request.json().catch(() => null) as PublicBookingSubmission | null;
+	if (!(await verifyTurnstileToken(getEnv(), request, body?.turnstileToken))) {
+		return NextResponse.json({ error: "Verification failed. Please try again." }, { status: 400 });
+	}
 	const name = typeof body?.name === "string" ? body.name.trim() : "";
 	const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
 	if (!name || name.length > 120 || !/^\S+@\S+\.\S+$/.test(email) || email.length > 254 || typeof body?.startsAt !== "string") return NextResponse.json({ error: "Enter your name, email, and a time." }, { status: 400 });

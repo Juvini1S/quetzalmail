@@ -4,8 +4,9 @@ services:
     image: quetzalmail:local
     restart: unless-stopped
     ports:
-      - "3000:3000"   # web app and JMAP
-      - "25:25"       # inbound SMTP (point your domain's MX here)
+      # Bind HTTP to loopback behind a TLS reverse proxy (change only if exposing directly without TRUST_PROXY).
+      - "127.0.0.1:3000:3000"   # web app and JMAP
+      - "25:25"                 # inbound SMTP (point your domain's MX here)
     env_file: .env.docker
     volumes:
       - quetzalmail-data:/data

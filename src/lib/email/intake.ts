@@ -31,15 +31,20 @@ export async function intakeIncomingMail(env: CloudflareEnv, input: IntakeInput,
 		return { action: "reject", reason };
 	}
 
+	// Never forward mail that failed DMARC or both SPF and DKIM: relaying spoofed/spam mail
+	// damages the installation's outbound IP and SMTP relay reputation. Store it for spam scoring instead.
+	const failedAuth = input.verdicts?.dmarc === "FAIL"
+		|| (input.verdicts?.spf === "FAIL" && input.verdicts?.dkim === "FAIL");
+
 	let forwardedTo: string | null = null;
-	if (decision?.action === "forward" && decision.forwardTo) {
+	if (!failedAuth && decision?.action === "forward" && decision.forwardTo) {
 		const forwarded = await actions.forward?.(decision.forwardTo, marker);
 		if (forwarded) forwardedTo = decision.forwardTo;
 		if (forwarded && !decision.keepCopy) return { action: "forward", forwardedTo };
 	}
 
-	// Report mail is never forwarded, by a rule or by the account's forwarding address.
-	if (!alreadyForwarded && decision?.action !== "report") {
+	// Report mail and failed-authentication mail are never forwarded.
+	if (!failedAuth && !alreadyForwarded && decision?.action !== "report") {
 		const destination = await getAccountForwardingDestination(env, input.to);
 		if (destination) await actions.forward?.(destination, marker);
 	}

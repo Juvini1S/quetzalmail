@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getEnv } from "@/lib/cloudflare";
 import { authenticateApiKey, requireScope } from "@/lib/api/auth";
 import { sendEmailSchema } from "@/lib/validators";
+import { allowOutboundSendAttempt } from "@/lib/auth/rate-limit";
 import { sendEmail } from "@/lib/email/send";
 import { SuppressedRecipientError, suppressedRecipientBody } from "@/lib/deliverability/suppression-utils";
 import { decodeBase64Content } from "@/lib/email/attachments";
@@ -14,6 +15,9 @@ export async function POST(request: Request) {
 	const auth = await authenticateApiKey(env, request.headers.get("authorization"));
 	if (!auth || !requireScope(auth.scopes, "send")) {
 		return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+	}
+	if (!(await allowOutboundSendAttempt(env, auth.userId))) {
+		return NextResponse.json({ error: "Too many send requests. Try again shortly." }, { status: 429, headers: { "Retry-After": "60" } });
 	}
 
 	let body: unknown;

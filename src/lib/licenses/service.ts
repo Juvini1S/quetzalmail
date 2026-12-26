@@ -9,6 +9,7 @@ import { hashLicenseKey, normalizeLicensePlan, parseFeatures, resolveConfiguredI
 
 const LICENSE_SETTINGS_ID = "default";
 const REVALIDATE_INTERVAL_MS = 24 * 60 * 60 * 1000;
+const OFFLINE_GRACE_PERIOD_MS = 7 * 24 * 60 * 60 * 1000;
 const REVALIDATE_RETRY_COOLDOWN_MS = 10 * 60 * 1000;
 
 let pendingRevalidation: Promise<typeof licenseSettings.$inferSelect> | null = null;
@@ -130,12 +131,32 @@ async function maybeRevalidateLicense(
 	return pendingRevalidation;
 }
 
+function lastValidatedTimestampMs(settings: typeof licenseSettings.$inferSelect): number {
+	const lastChecked = settings.validatedAt ?? settings.activatedAt;
+	if (lastChecked instanceof Date) return lastChecked.getTime();
+	if (lastChecked) {
+		const parsed = new Date(lastChecked).getTime();
+		return Number.isFinite(parsed) ? parsed : 0;
+	}
+	return 0;
+}
+
 function toLicenseStatus(settings: typeof licenseSettings.$inferSelect): LicenseStatus {
-	const active = settings.state === "active" && (settings.plan === "pro" || settings.plan === "team");
+	const isCommercial = settings.plan === "pro" || settings.plan === "team";
+	const lastCheckedMs = lastValidatedTimestampMs(settings);
+	const withinOfflineGrace = Boolean(
+		settings.licenseKeyHash
+		&& lastCheckedMs > 0
+		&& Date.now() - lastCheckedMs <= OFFLINE_GRACE_PERIOD_MS,
+	);
+	const active = settings.state === "active" && isCommercial && withinOfflineGrace;
+	const effectiveState = settings.state === "active" && isCommercial && !withinOfflineGrace
+		? "invalid"
+		: settings.state;
 	return {
 		plan: active ? settings.plan : "community",
-		state: settings.state,
-		features: parseFeatures(settings.features),
+		state: effectiveState,
+		features: active ? parseFeatures(settings.features) : [],
 		seatLimit: active && settings.plan === "pro" ? settings.seatLimit : null,
 		instanceId: settings.instanceId,
 		instanceUrl: settings.instanceUrl,
@@ -191,7 +212,11 @@ async function syncLicenseWithServer(
 	const result = await callLicenseApi(
 		action,
 		action === "deactivate"
-			? { productId: LICENSE_PRODUCT_IDS[expectedPlan], instanceId: settings.instanceId }
+			? {
+					productId: LICENSE_PRODUCT_IDS[expectedPlan],
+					instanceId: settings.instanceId,
+					...(settings.licenseKeyHash ? { licenseKeyHash: settings.licenseKeyHash } : {}),
+				}
 			: {
 					licenseKey,
 					productId: LICENSE_PRODUCT_IDS[expectedPlan],

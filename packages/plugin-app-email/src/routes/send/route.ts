@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getEnv } from "@mailflare/plugin-sdk/host/lib/cloudflare";
 import { requireUser } from "@mailflare/plugin-sdk/host/lib/auth/cookies";
+import { allowOutboundSendAttempt } from "@mailflare/plugin-sdk/host/lib/auth/rate-limit";
 import { sendEmailSchema } from "@mailflare/plugin-sdk/host/lib/validators";
 import { sendEmail } from "@mailflare/plugin-sdk/host/lib/email/send";
 import { SuppressedRecipientError, suppressedRecipientBody } from "@mailflare/plugin-sdk/host/lib/deliverability/suppression-utils";
@@ -21,6 +22,9 @@ import { appGate } from "@mailflare/plugin-sdk/host/lib/apps/gate";
 async function postHandler(request: Request) {
 	const env = getEnv();
 	const user = await requireUser(env, request);
+	if (!(await allowOutboundSendAttempt(env, user.id))) {
+		return NextResponse.json({ error: "Too many send requests. Try again shortly." }, { status: 429, headers: { "Retry-After": "60" } });
+	}
 	let input;
 	try {
 		const limit = requestBodyLimit(await getOutboundAttachmentMaxMb(env));

@@ -8,8 +8,10 @@ services:
     image: ghcr.io/juvini1s/quetzalmail:latest
     restart: unless-stopped
     ports:
-      - "3000:3000"   # web app and JMAP
-      - "25:25"       # inbound SMTP (point your domain's MX here)
+      # Bind HTTP to loopback so a reverse proxy (Nginx/Caddy) terminates TLS and
+      # prevents direct clients from bypassing TRUST_PROXY rate limits.
+      - "127.0.0.1:3000:3000"   # web app and JMAP
+      - "25:25"                 # inbound SMTP (point your domain's MX here)
     env_file: .env.docker
     volumes:
       - quetzalmail-data:/data
