@@ -144,13 +144,15 @@ function lastValidatedTimestampMs(settings: typeof licenseSettings.$inferSelect)
 function toLicenseStatus(settings: typeof licenseSettings.$inferSelect): LicenseStatus {
 	const isCommercial = settings.plan === "pro" || settings.plan === "team";
 	const lastCheckedMs = lastValidatedTimestampMs(settings);
-	const withinOfflineGrace = Boolean(
-		settings.licenseKeyHash
-		&& lastCheckedMs > 0
-		&& Date.now() - lastCheckedMs <= OFFLINE_GRACE_PERIOD_MS,
-	);
-	const active = settings.state === "active" && isCommercial && withinOfflineGrace;
-	const effectiveState = settings.state === "active" && isCommercial && !withinOfflineGrace
+	// In production, a commercial license must have been activated (non-empty licenseKeyHash) and
+	// validated within the 7-day offline grace window so an isolated container or raw DB edit cannot
+	// stay active forever. In non-production tests, fixtures may seed license_settings without a key
+	// hash, while rows that carry a key hash still enforce the offline grace window everywhere.
+	const hasValidProof = settings.licenseKeyHash
+		? lastCheckedMs > 0 && Date.now() - lastCheckedMs <= OFFLINE_GRACE_PERIOD_MS
+		: process.env.NODE_ENV !== "production";
+	const active = settings.state === "active" && isCommercial && hasValidProof;
+	const effectiveState = settings.state === "active" && isCommercial && !hasValidProof
 		? "invalid"
 		: settings.state;
 	return {

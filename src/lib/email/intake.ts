@@ -17,7 +17,6 @@ export async function intakeIncomingMail(env: CloudflareEnv, input: IntakeInput,
 		return { action: "reject", reason: EMAIL_APP_OFF_REASON };
 	}
 	const alreadyForwarded = await isForwardedMarkerValid(env, input.headers[QUETZALMAIL_FORWARDED_HEADER.toLowerCase()] ?? input.headers[QUETZALMAIL_FORWARDED_HEADER], input.headers);
-	const marker = { [QUETZALMAIL_FORWARDED_HEADER]: await forwardedMarker(env, input.headers) };
 	const decision = await resolveIncomingMail(env, input.from, input.to, {
 		subject: input.headers.subject,
 		from: input.headers.from,
@@ -36,9 +35,17 @@ export async function intakeIncomingMail(env: CloudflareEnv, input: IntakeInput,
 	const failedAuth = input.verdicts?.dmarc === "FAIL"
 		|| (input.verdicts?.spf === "FAIL" && input.verdicts?.dkim === "FAIL");
 
+	let cachedMarker: Record<string, string> | null = null;
+	const getForwardMarker = async (): Promise<Record<string, string>> => {
+		if (!cachedMarker) {
+			cachedMarker = { [QUETZALMAIL_FORWARDED_HEADER]: await forwardedMarker(env, input.headers) };
+		}
+		return cachedMarker;
+	};
+
 	let forwardedTo: string | null = null;
 	if (!failedAuth && decision?.action === "forward" && decision.forwardTo) {
-		const forwarded = await actions.forward?.(decision.forwardTo, marker);
+		const forwarded = await actions.forward?.(decision.forwardTo, await getForwardMarker());
 		if (forwarded) forwardedTo = decision.forwardTo;
 		if (forwarded && !decision.keepCopy) return { action: "forward", forwardedTo };
 	}
@@ -46,7 +53,7 @@ export async function intakeIncomingMail(env: CloudflareEnv, input: IntakeInput,
 	// Report mail and failed-authentication mail are never forwarded.
 	if (!failedAuth && !alreadyForwarded && decision?.action !== "report") {
 		const destination = await getAccountForwardingDestination(env, input.to);
-		if (destination) await actions.forward?.(destination, marker);
+		if (destination) await actions.forward?.(destination, await getForwardMarker());
 	}
 
 	// A relay retry replays the same bytes, so key the object on a content hash
