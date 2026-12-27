@@ -10,6 +10,7 @@ import {
 } from "react";
 import type { ReactNode } from "react";
 import {
+	ALL_MAILBOXES_STORAGE_VALUE,
 	clearMailboxesCache,
 	fetchMailboxOptions,
 	getSelectedMailboxStorageKey,
@@ -54,6 +55,9 @@ export type MailboxOption = {
 type MailboxContextValue = {
 	selectedMailbox: MailboxOption | null;
 	setSelectedMailbox: (mb: MailboxOption | null) => void;
+	/** True when the user chose Unified Inbox ("All inboxes") across all accessible mailboxes. */
+	allMailboxes: boolean;
+	setAllMailboxes: (enabled: boolean) => void;
 	mailboxes: MailboxOption[];
 	isLoading: boolean;
 };
@@ -69,6 +73,7 @@ export function useSelectedMailbox() {
 export function MailboxProvider({ children }: { children: ReactNode }) {
 	const [mailboxes, setMailboxes] = useState<MailboxOption[]>([]);
 	const [selectedMailbox, setSelectedMailboxState] = useState<MailboxOption | null>(null);
+	const [allMailboxes, setAllMailboxesState] = useState(false);
 	const [isLoading, setIsLoading] = useState(true);
 
 	const loadId = useRef(0);
@@ -85,6 +90,15 @@ export function MailboxProvider({ children }: { children: ReactNode }) {
 
 				const storageKey = getSelectedMailboxStorageKey();
 				const storedId = localStorage.getItem(storageKey);
+				const primary = items.find((mb) => mb.isPrimary) ?? items[0] ?? null;
+
+				if (storedId === ALL_MAILBOXES_STORAGE_VALUE && items.length > 1) {
+					setAllMailboxesState(true);
+					setSelectedMailboxState(primary);
+					return;
+				}
+
+				setAllMailboxesState(false);
 				if (storedId) {
 					const found = items.find((mb) => mb.id === storedId);
 					if (found) {
@@ -93,7 +107,6 @@ export function MailboxProvider({ children }: { children: ReactNode }) {
 					}
 				}
 
-				const primary = items.find((mb) => mb.isPrimary) ?? items[0] ?? null;
 				if (primary) {
 					setSelectedMailboxState(primary);
 					localStorage.setItem(storageKey, primary.id);
@@ -117,6 +130,7 @@ export function MailboxProvider({ children }: { children: ReactNode }) {
 		function resetMailboxState(event: Event) {
 			setMailboxes([]);
 			setSelectedMailboxState(null);
+			setAllMailboxesState(false);
 			setIsLoading(true);
 			// Signing out has no mailboxes to load.
 			if ((event as CustomEvent<AuthSessionChangedDetail>).detail?.authenticated === false) return;
@@ -161,6 +175,7 @@ export function MailboxProvider({ children }: { children: ReactNode }) {
 	}, []);
 
 	const setSelectedMailbox = useCallback((mb: MailboxOption | null) => {
+		setAllMailboxesState(false);
 		setSelectedMailboxState((current) => (current?.id === mb?.id ? current : mb));
 		const storageKey = getSelectedMailboxStorageKey();
 		if (mb) {
@@ -171,8 +186,19 @@ export function MailboxProvider({ children }: { children: ReactNode }) {
 		}
 	}, []);
 
+	const setAllMailboxes = useCallback((enabled: boolean) => {
+		const storageKey = getSelectedMailboxStorageKey();
+		if (enabled && mailboxes.length > 1) {
+			setAllMailboxesState(true);
+			localStorage.setItem(storageKey, ALL_MAILBOXES_STORAGE_VALUE);
+		} else {
+			setAllMailboxesState(false);
+			if (selectedMailbox) localStorage.setItem(storageKey, selectedMailbox.id);
+		}
+	}, [mailboxes.length, selectedMailbox]);
+
 	return (
-		<MailboxContext.Provider value={{ selectedMailbox, setSelectedMailbox, mailboxes, isLoading }}>
+		<MailboxContext.Provider value={{ selectedMailbox, setSelectedMailbox, allMailboxes, setAllMailboxes, mailboxes, isLoading }}>
 			{children}
 		</MailboxContext.Provider>
 	);

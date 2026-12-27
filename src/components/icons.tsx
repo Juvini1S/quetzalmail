@@ -36,6 +36,7 @@ import {
 	CaretUpIcon,
 	CaretUpDownIcon,
 	CheckIcon,
+	ChecksIcon,
 	CheckCircleIcon,
 	CheckSquareIcon,
 	ClockIcon,
@@ -108,6 +109,7 @@ import {
 	PlugsConnectedIcon,
 	PlusIcon,
 	PresentationIcon,
+	PrinterIcon,
 	ProhibitIcon,
 	PulseIcon,
 	QuestionIcon,
@@ -125,6 +127,7 @@ import {
 	SparkleIcon,
 	SpinnerGapIcon,
 	SquareIcon,
+	SquaresFourIcon,
 	StarIcon,
 	TagIcon,
 	TextAaIcon,
@@ -205,6 +208,7 @@ export const CalendarDays = createIcon(CalendarDotsIcon, "CalendarDays");
 export const CalendarPlus2 = createIcon(CalendarPlusIcon, "CalendarPlus2");
 export const Camera = createIcon(CameraIcon, "Camera");
 export const Check = createIcon(CheckIcon, "Check");
+export const CheckCheck = createIcon(ChecksIcon, "CheckCheck");
 export const CheckCircle2 = createIcon(CheckCircleIcon, "CheckCircle2");
 export const CheckSquare2 = createIcon(CheckSquareIcon, "CheckSquare2");
 export const ChevronDown = createIcon(CaretDownIcon, "ChevronDown");
@@ -255,6 +259,7 @@ export const KeyRound = createIcon(KeyIcon, "KeyRound");
 export const Puzzle = createIcon(PuzzlePieceIcon, "Puzzle");
 export const Video = createIcon(VideoCameraIcon, "Video");
 export const Keyboard = createIcon(KeyboardIcon, "Keyboard");
+export const LayoutGrid = createIcon(SquaresFourIcon, "LayoutGrid");
 export const Link2 = createIcon(LinkSimpleIcon, "Link2");
 export const List = createIcon(ListBulletsIcon, "List");
 export const ListChecks = createIcon(ListChecksIcon, "ListChecks");
@@ -291,6 +296,7 @@ export const Pencil = createIcon(PencilIcon, "Pencil");
 export const Play = createIcon(PlayIcon, "Play");
 export const Plus = createIcon(PlusIcon, "Plus");
 export const Presentation = createIcon(PresentationIcon, "Presentation");
+export const Printer = createIcon(PrinterIcon, "Printer");
 export const Quote = createIcon(QuotesIcon, "Quote");
 export const RefreshCw = createIcon(ArrowsClockwiseIcon, "RefreshCw");
 export const Refresh01 = createIcon(ArrowClockwiseIcon, "Refresh01");

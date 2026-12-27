@@ -2,6 +2,8 @@
 
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { parseAccountIndexFromPath, withAccountPrefix } from "@mailflare/plugin-sdk/host/lib/auth/account-path";
 import { useAssistantAvailability } from "@mailflare/plugin-sdk/host/app/(dashboard)/use-assistant-availability";
 import { authFetch } from "@mailflare/plugin-sdk/host/lib/auth/client";
 import { useLanguage } from "@mailflare/plugin-sdk/host/components/language-provider";
@@ -54,6 +56,8 @@ function greetingKeyForHour(hour: number) {
  */
 export default function LauncherPage() {
 	const { t } = useLanguage();
+	const pathname = usePathname();
+	const accountIndex = parseAccountIndexFromPath(pathname);
 	const user = useCurrentUser();
 	const apps = useVisibleApps();
 	const badges = useBadges();
@@ -80,7 +84,7 @@ export default function LauncherPage() {
 				<ul key={apps ? "apps" : "loading"} className="launcher-grid grid grid-cols-3 gap-4 sm:grid-cols-3 md:grid-cols-4">
 						{apps?.filter((app) => app.menu).map((app) => (
 							<li key={app.id}>
-								<Link href={app.href} className="group flex flex-col items-center gap-1 rounded-2xl p-2 text-center text-sm font-medium text-fg-body focus-visible:outline-2 focus-visible:outline-focus">
+								<Link href={withAccountPrefix(app.href, accountIndex)} className="group flex flex-col items-center gap-1 rounded-2xl p-2 text-center text-sm font-medium text-fg-body focus-visible:outline-2 focus-visible:outline-focus">
 									<span className="relative transition-transform duration-200 group-hover:scale-125 group-focus-visible:scale-125 motion-reduce:transition-none">
 										<AppIcon src={app.icon} />
 										{badges[app.id] > 0 && <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-danger px-1.5 text-center text-xs font-semibold leading-5 text-white">{badges[app.id] > 99 ? "99+" : badges[app.id]}</span>}

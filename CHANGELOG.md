@@ -3,6 +3,26 @@
 Todos los cambios relevantes de **QuetzalMail** se documentan en este archivo.
 El versionado es independiente del proyecto upstream y sigue Semantic Versioning.
 
+## [1.4.0] - 2026-12-26
+
+### Agregado
+- **Bandeja unificada (*Todas las bandejas*):** nueva opción en el selector de cuenta cuando tienes varias bandejas accesibles. Muestra todos los correos combinados con una etiqueta de color por bandeja (coincidente con su avatar), conteos unificados, navegación anterior/siguiente y desactivación segura de *Vaciar papelera/spam* en modo unificado. Al responder un mensaje se usa automáticamente la bandeja a la que llegó.
+- **Imprimir o guardar correo como PDF:** nueva acción *Imprimir* en la barra del mensaje, en mensajes individuales del hilo y en el menú contextual de clic derecho (`src/lib/email/print-message.ts`), generando una hoja A4 limpia con fondo blanco, metadatos completos, HTML saneado con DOMPurify y lista de adjuntos.
+- **Marcar todo como leído por carpeta:** botón de doble check (`CheckCheck`) en la barra superior de las carpetas con correos sin leer y diálogo de confirmación in-app, respaldado por `POST /api/messages/mark-all-read` (compatible con bandeja individual, modo unificado, carpetas personalizadas y etiquetas).
+- **Chips de filtro rápido en un clic:** barra compacta sobre la lista de correos con *No leídos*, *Con adjuntos*, *Destacados* y *Limpiar*, sincronizada bidireccionalmente con la barra de búsqueda.
+- **Indicador de adjuntos en la lista de correos:** icono discreto de clip (`Paperclip`) junto a la fecha en vista dividida y ancho completo para mensajes/hilos con adjuntos reales (ignorando imágenes embebidas `inline` y adjuntos eliminados).
+- **Densidad de lista configurable:** selector visual (*Compacta*, *Estándar* y *Cómoda*) en *Configuración → Apariencia* con persistencia por navegador.
+- **Medidor discreto de almacenamiento en correo:** nuevo indicador en el pie de la barra lateral de Correo (`GET /api/messages/storage`) que muestra espacio usado o barra de progreso cuando existe cuota configurada.
+
+### Mejorado
+- **Rediseño del menú de cuenta (`MailboxSelector`) y menú de apps (`AppsMenu`):** nuevo encabezado centrado con anillo esmeralda, correo directo debajo de la bandeja activa, botón *Administrar cuenta*, lista colapsable de bandejas con conteo total, barra inferior dividida (*Administración* | *Cerrar sesión*), resaltado de app activa y enlace directo a *Todas las apps* y *Guías y soporte* (oculto automáticamente con marca personalizada Pro/Team).
+- **Equilibrio óptico de iconos de marca:** reescalado de `Email` y `Drive` (claro y oscuro) y ajuste de tamaño en `AppsMenu` (`44×44`) para mantener proporción uniforme con Calendar, Booking, Contacts y Calls.
+- **Estado vacío editorial en el panel de lectura (`EmptyMessagePane`):** diseño con emblema contextual por carpeta, botón directo *Redactar* y atajos de teclado.
+- **Estandarización de atajos a `Ctrl+`:** eliminados todos los símbolos `⌘` de Apple en la interfaz, ayuda de atajos, documentación y los 34 catálogos de idioma.
+
+### Corregido
+- **Prefijo multi-cuenta en el Launcher:** los enlaces del Launcher ahora preservan el prefijo `/u/N` de la cuenta activa al abrir cada aplicación.
+
 ## [1.3.1] - 2026-12-26
 
 ### Agregado

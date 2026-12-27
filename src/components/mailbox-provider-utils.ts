@@ -6,6 +6,7 @@ import type { MailboxOptionsCache } from "./mailbox-provider-types";
 
 const mailboxOptions = new Map<string, MailboxOptionsCache>();
 export const SELECTED_MAILBOX_STORAGE_KEY = "selected-mailbox-id";
+export const ALL_MAILBOXES_STORAGE_VALUE = "__all__";
 export const MAILBOX_OPTIONS_CHANGED_EVENT = "mailflare:mailbox-options-changed";
 
 export function getSelectedMailboxStorageKey(): string {

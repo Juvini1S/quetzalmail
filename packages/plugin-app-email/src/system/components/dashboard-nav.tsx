@@ -58,6 +58,7 @@ import { SidebarHeader } from "@mailflare/plugin-sdk/host/components/sidebar-hea
 import { SidebarScaffold } from "@mailflare/plugin-sdk/host/components/sidebar-scaffold";
 import { useSidebar } from "@mailflare/plugin-sdk/host/components/sidebar-state";
 import { stripAccountPrefix } from "@mailflare/plugin-sdk/host/lib/auth/account-path";
+import { MailStorageMeter } from "./mail-storage-meter";
 
 const links = [
   { href: "/compose", labelKey: "navigation.compose", icon: MailPlus, primary: true },
@@ -115,8 +116,9 @@ export function DashboardNav({ className }: { className?: string }) {
   const moreOpen = moreOpenChoice ?? (hydrated && readStorage(MORE_OPEN_KEY, false));
   const foldersOpen = foldersOpenChoice ?? (hydrated && readStorage(FOLDERS_OPEN_KEY, false));
   const [foldersSectionOpen, toggleFoldersSection] = useSectionOpen("quetzalmail:nav:folders-section-open");
-  const { selectedMailbox, isLoading } = useSelectedMailbox();
-  const { counts } = useMessageCounts(selectedMailbox?.id, !isLoading);
+  const { selectedMailbox, allMailboxes = false, isLoading } = useSelectedMailbox();
+  const effectiveMailboxId = allMailboxes ? undefined : selectedMailbox?.id;
+  const { counts } = useMessageCounts(effectiveMailboxId, !isLoading);
   const [folders, setFolders] = useState<CustomFolder[]>([]);
   const [foldersMailboxId, setFoldersMailboxId] = useState(selectedMailbox?.id);
   if (foldersMailboxId !== selectedMailbox?.id) {
@@ -270,7 +272,16 @@ export function DashboardNav({ className }: { className?: string }) {
   }
 
   return (
-    <SidebarScaffold className={className} header={<SidebarHeader href="/inbox" />} footer={<SidebarFooter />}>
+    <SidebarScaffold
+      className={className}
+      header={<SidebarHeader href="/inbox" />}
+      footer={(
+        <>
+          <MailStorageMeter />
+          <SidebarFooter />
+        </>
+      )}
+    >
       {composeLink && !mobile && <NavItem labelClassName="font-medium" link={composeLink} />}
       {minimal && <hr className="mx-6 my-2 border-neutral-200/70" />}
       <ReorderableList

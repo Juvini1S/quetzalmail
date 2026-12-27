@@ -16,6 +16,11 @@ export function MailSearchInput({ mobileEnd }: { mobileEnd?: boolean }) {
 	const { t } = useLanguage();
 	const { query, setQuery } = useMailSearch();
 	const [input, setInput] = useState(query);
+	const [prevQuery, setPrevQuery] = useState(query);
+	if (query !== prevQuery) {
+		setPrevQuery(query);
+		setInput(query);
+	}
 	const [filtersOpen, setFiltersOpen] = useState(false);
 	const filterButtonRef = useRef<HTMLButtonElement>(null);
 	const { openCommandPalette, shortcutsEnabled, shortcutsPreferenceLoading } = useShortcuts();
@@ -64,7 +69,7 @@ export function MailSearchInput({ mobileEnd }: { mobileEnd?: boolean }) {
 							className="hidden sm:flex items-center gap-1 px-2 py-0.5 text-xs font-medium text-neutral-500 bg-white/70 hover:bg-white border border-neutral-200/80 rounded-md shadow-2xs transition-colors"
 							title={t("search.openPalette")}
 						>
-							<span className="text-[11px] font-mono">⌘K</span>
+							<span className="text-[11px] font-mono">Ctrl+K</span>
 						</button>
 					) : null}
 					<Tooltip label={t("search.filters.open")}>

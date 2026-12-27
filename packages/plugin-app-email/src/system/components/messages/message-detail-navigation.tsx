@@ -33,10 +33,10 @@ export function MessageDetailNavigationProvider({ children, config, currentMessa
 	const pathname = usePathname();
 	const accountIndex = parseAccountIndexFromPath(pathname);
 	const resolvedHrefPrefix = withAccountPrefix(config.hrefPrefix, accountIndex);
-	const { selectedMailbox, isLoading: mailboxesLoading } = useSelectedMailbox();
+	const { selectedMailbox, allMailboxes = false, isLoading: mailboxesLoading } = useSelectedMailbox();
 	const [conversationView] = useConversationView();
 	const grouped = conversationView && config.folder !== "drafts";
-	const mailboxId = selectedMailbox?.id;
+	const mailboxId = allMailboxes ? undefined : selectedMailbox?.id;
 	const key = `${config.folder}:${config.folderId ?? ""}:${config.labelId ?? ""}:${mailboxId ?? "all"}:${grouped}`;
 	const [snapshot, setSnapshot] = useState<MessageDetailNavigationSnapshot>({ key: "", entries: [] });
 	const [openedUnread, setOpenedUnread] = useState<OpenedUnreadMessages>({ key: "", ids: new Set() });

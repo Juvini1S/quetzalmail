@@ -1,8 +1,11 @@
 "use client";
 
 import { createElement, useState } from "react";
-import { Ban, FileCode2, Forward, Mail, MailOpen, MoreVertical, Note, Reply, ReplyAll, Star } from "@mailflare/plugin-sdk/host/components/icons";
+import { Ban, FileCode2, Forward, Mail, MailOpen, MoreVertical, Note, Printer, Reply, ReplyAll, Star } from "@mailflare/plugin-sdk/host/components/icons";
+import { useBranding } from "@mailflare/plugin-sdk/host/components/branding-provider";
 import { useCompose } from "@mailflare/plugin-sdk/host/components/compose/compose-context";
+import { printMessage } from "@mailflare/plugin-sdk/host/lib/email/print-message";
+import { formatUserDate } from "@mailflare/plugin-sdk/host/lib/time/utils";
 import { MessageSourceDialog } from "./message-source-dialog";
 import { getOwnAddressForMessage } from "../../lib/email/reader/utils";
 import { useLanguage } from "@mailflare/plugin-sdk/host/components/language-provider";
@@ -33,6 +36,7 @@ export function ThreadMessageActions({
 	starOnly = false,
 }: ThreadMessageActionsProps) {
 	const { t } = useLanguage();
+	const branding = useBranding();
 	const { openPreparedDraft } = useCompose();
 	const notes = useConversationNotes();
 	const noteCount = notes?.notes.filter((note) => note.messageId === message.id).length ?? 0;
@@ -102,6 +106,29 @@ export function ThreadMessageActions({
 		} catch (nextError) {
 			setError(nextError instanceof Error ? nextError.message : t("message.error.forward"));
 		}
+	}
+
+	function onPrint() {
+		const attachments = message.attachments ?? [];
+		printMessage({
+			appName: branding.appName,
+			subject: message.subject,
+			from: message.fromAddr,
+			to: message.toAddr ?? null,
+			cc: message.ccAddr ?? null,
+			date: message.createdAt ? formatUserDate(message.createdAt, { month: "short", day: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : null,
+			bodyHtml: message.htmlBody ?? null,
+			bodyText: message.textBody ?? null,
+			attachments: attachments.map((item) => ({ filename: item.filename, size: item.size })),
+			labels: {
+				from: t("compose.from"),
+				to: t("compose.to"),
+				cc: t("message.cc"),
+				date: t("message.date"),
+				attachments: t("message.attachments", { count: attachments.length }),
+				noSubject: t("list.noSubject"),
+			},
+		});
 	}
 
 	async function onMessageAction(action: Parameters<typeof runSingleMessageAction>[1]) {
@@ -182,6 +209,9 @@ export function ThreadMessageActions({
 							)}
 							<DropdownMenuItem icon={<Forward className="h-4 w-4" />} onSelect={() => void onForward()}>
 								{t("message.forward")}
+							</DropdownMenuItem>
+							<DropdownMenuItem icon={<Printer className="h-4 w-4" />} onSelect={onPrint}>
+								{t("message.print")}
 							</DropdownMenuItem>
 							<DropdownMenuItem icon={<FileCode2 className="h-4 w-4" />} onSelect={() => setSourceOpen(true)}>
 								{t("message.showOriginal")}

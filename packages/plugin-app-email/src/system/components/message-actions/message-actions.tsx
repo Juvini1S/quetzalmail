@@ -4,10 +4,14 @@ import { createElement, useCallback, useMemo, useState } from "react";
 import { confirmDestructive, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, Toolbar, ToolbarOverflow, type ToolbarAction } from "@mailflare/plugin-sdk/host/design-system";
 import { usePathname, useRouter } from "next/navigation";
 import { parseAccountIndexFromPath, withAccountPrefix } from "@mailflare/plugin-sdk/host/lib/auth/account-path";
-import { Archive, ArchiveRestore, Ban, BellOff, Clock, FileCode2, Forward, Inbox, Note, Reply, ReplyAll, ShieldAlert, ShieldCheck, Tag, Trash2 } from "@mailflare/plugin-sdk/host/components/icons";
+import { Archive, ArchiveRestore, Ban, BellOff, Clock, FileCode2, Forward, Inbox, Note, Printer, Reply, ReplyAll, ShieldAlert, ShieldCheck, Tag, Trash2 } from "@mailflare/plugin-sdk/host/components/icons";
+import { useBranding } from "@mailflare/plugin-sdk/host/components/branding-provider";
 import { useLanguage } from "@mailflare/plugin-sdk/host/components/language-provider";
 import { useSelectedMailbox } from "@mailflare/plugin-sdk/host/components/mailbox-provider";
 import { useMessageCounts } from "@mailflare/plugin-sdk/host/hooks/use-message-counts";
+import { printMessage } from "@mailflare/plugin-sdk/host/lib/email/print-message";
+import { getCachedMessageDetail } from "@mailflare/plugin-sdk/host/lib/messages/detail-cache";
+import { formatUserDate } from "@mailflare/plugin-sdk/host/lib/time/utils";
 import { moveMessagesToCategory } from "../../lib/promotions/move-client";
 import { canMoveCategory, moveLeavesFolder, moveTargetFor, readerFolderOf } from "@mailflare/plugin-sdk/host/lib/promotions/move-utils";
 import { useCompose } from "@mailflare/plugin-sdk/host/components/compose/compose-context";
@@ -56,6 +60,7 @@ export function MessageActions({
 	senderKey,
 }: MessageActionsProps) {
 	const { t } = useLanguage();
+	const branding = useBranding();
 	const router = useRouter();
 	const { showNotice } = useCompose();
 	const { backHref: listHref } = useMessageListVisibility();
@@ -285,6 +290,32 @@ export function MessageActions({
 		}
 	}
 
+	function onPrint() {
+		const cached = getCachedMessageDetail(messageId);
+		const detailMsg = cached?.message;
+		const attachments = cached?.attachments ?? [];
+		const createdAt = detailMsg?.createdAt ?? messageMeta?.createdAt;
+		printMessage({
+			appName: branding.appName,
+			subject: subject ?? detailMsg?.subject,
+			from: detailMsg?.fromAddr ?? message?.fromAddr ?? senderAddress,
+			to: detailMsg?.toAddr ?? message?.toAddr ?? null,
+			cc: detailMsg?.ccAddr ?? message?.ccAddr ?? null,
+			date: createdAt ? formatUserDate(createdAt, { month: "short", day: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : null,
+			bodyHtml: bodyHtml ?? cached?.body?.htmlBody ?? null,
+			bodyText: bodyText ?? cached?.body?.textBody ?? null,
+			attachments: attachments.map((item) => ({ filename: item.filename, size: item.size })),
+			labels: {
+				from: t("compose.from"),
+				to: t("compose.to"),
+				cc: t("message.cc"),
+				date: t("message.date"),
+				attachments: t("message.attachments", { count: attachments.length }),
+				noSubject: t("list.noSubject"),
+			},
+		});
+	}
+
 	const disabled = pendingAction !== null || replyPending;
 	const markAction: BulkMessageAction = read ? "unread" : "read";
 	const moveActions = getMoveMessageActions(status, direction);
@@ -432,6 +463,9 @@ export function MessageActions({
 						<DropdownMenuSeparator />
 					</>
 				)}
+				<DropdownMenuItem icon={<Printer size={iconSize} />} onSelect={onPrint}>
+					{t("message.print")}
+				</DropdownMenuItem>
 				<DropdownMenuItem icon={<FileCode2 size={iconSize} />} onSelect={() => setSourceOpen(true)}>
 					{t("message.showOriginal")}
 				</DropdownMenuItem>

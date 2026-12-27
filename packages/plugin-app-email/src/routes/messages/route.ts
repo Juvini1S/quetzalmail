@@ -233,13 +233,21 @@ async function getHandler(request: Request) {
 				),
 			] as const),
 		),
-		// A conversation row shows the invitation of any message it stands for.
+		// A conversation row shows the invitation or attachments of any message it stands for.
 		selectInBatches(rows.flatMap((row) => threadMessageIds.get(row.threadId ?? row.id) ?? [row.id]), (batch) => db
-			.select({ messageId: messageAttachments.messageId, type: messageAttachments.contentType, filename: messageAttachments.filename })
+			.select({
+				messageId: messageAttachments.messageId,
+				type: messageAttachments.contentType,
+				filename: messageAttachments.filename,
+				disposition: messageAttachments.disposition,
+			})
 			.from(messageAttachments)
-			.where(inArray(messageAttachments.messageId, batch))),
+			.where(and(inArray(messageAttachments.messageId, batch), isNull(messageAttachments.trashedAt)))),
 	]);
 	const inviteMessageIds = new Set(attachmentRows.filter(isInviteAttachment).map((row) => row.messageId));
+	const attachmentMessageIds = new Set(
+		attachmentRows.filter((row) => row.disposition !== "inline").map((row) => row.messageId),
+	);
 	const threadCounts = new Map<string, { total: number; unread: number }>();
 	for (const row of countRows) {
 		if (row.threadId) threadCounts.set(row.threadId, { total: row.total, unread: Number(row.unread ?? 0) });
@@ -266,11 +274,13 @@ async function getHandler(request: Request) {
 		const contactMap = contactMapsByUserId.get(message.userId);
 		const accountName = message.mailboxId ? mailboxNameMap.get(message.mailboxId) : null;
 		const firstTo = getFirstEmailAddressEntry(message.toAddr);
+		const rowAndThreadIds = threadMessageIds.get(message.threadId ?? message.id) ?? [message.id];
 		return {
 			...message,
 			snippet: message.snippet,
 			...(scheduledAtByMessageId.has(message.id) ? { scheduledAt: scheduledAtByMessageId.get(message.id) } : {}),
-			...((threadMessageIds.get(message.threadId ?? message.id) ?? [message.id]).some((id) => inviteMessageIds.has(id)) ? { hasInvite: true } : {}),
+			...(rowAndThreadIds.some((id) => inviteMessageIds.has(id)) ? { hasInvite: true } : {}),
+			...(rowAndThreadIds.some((id) => attachmentMessageIds.has(id)) ? { hasAttachments: true } : {}),
 			...(decorations.has(message.id) ? { plugins: decorations.get(message.id) } : {}),
 			...(noteSummaries.has(message.id) ? { noteCount: noteSummaries.get(message.id)!.count, notePreview: noteSummaries.get(message.id)!.preview } : {}),
 			...(rowLabels.has(message.id) ? { labels: rowLabels.get(message.id) } : {}),

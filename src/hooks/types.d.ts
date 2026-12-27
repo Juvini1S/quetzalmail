@@ -43,6 +43,8 @@ export type Message = {
 	/** Notes on the conversation, with the text of the latest ones; absent when it has none. */
 	/** Carries a calendar invitation; set by the message list only. */
 	hasInvite?: boolean;
+	/** Carries at least one non-inline file attachment; set by the message list only. */
+	hasAttachments?: boolean;
 	noteCount?: number;
 	notePreview?: string;
 	/** Labels on this conversation. Absent when it has none. */

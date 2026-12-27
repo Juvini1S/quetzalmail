@@ -1,20 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { confirmDestructive, alertDialog } from "@mailflare/plugin-sdk/host/components/ui/confirm-dialog";
+import { confirmDialog, confirmDestructive, alertDialog } from "@mailflare/plugin-sdk/host/components/ui/confirm-dialog";
 import { usePathname, useRouter } from "next/navigation";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { MouseEvent } from "react";
-import { Archive, Calendar04, ChevronLeft, ChevronRight, ListFilter, Mail, MailOpen, Star, Trash2 } from "@mailflare/plugin-sdk/host/components/icons";
+import { Archive, Calendar04, CheckCheck, ChevronLeft, ChevronRight, ListFilter, Mail, MailOpen, Paperclip, Star, Trash2, X } from "@mailflare/plugin-sdk/host/components/icons";
 import { useLanguage } from "@mailflare/plugin-sdk/host/components/language-provider";
 import { Button } from "@mailflare/plugin-sdk/host/components/ui/button";
 import { Checkbox } from "@mailflare/plugin-sdk/host/components/ui/checkbox";
 import { Tooltip } from "@mailflare/plugin-sdk/host/components/ui/tooltip";
 import { useMailSearch } from "@mailflare/plugin-sdk/host/components/mail-search/mail-search-context";
 import { useSelectedMailbox } from "@mailflare/plugin-sdk/host/components/mailbox-provider";
-import { getSelectedMailboxStorageKey } from "@mailflare/plugin-sdk/host/components/mailbox-provider-utils";
+import { ALL_MAILBOXES_STORAGE_VALUE, getSelectedMailboxStorageKey } from "@mailflare/plugin-sdk/host/components/mailbox-provider-utils";
 import { parseAccountIndexFromPath, withAccountPrefix } from "@mailflare/plugin-sdk/host/lib/auth/account-path";
-import { fetchMessageList, getMessageQueryParams } from "@mailflare/plugin-sdk/host/hooks/utils";
+import { authFetch } from "@mailflare/plugin-sdk/host/lib/auth/client";
+import { getAvatarColorStyle } from "@mailflare/plugin-sdk/host/lib/avatar-colors";
+import { clearMessageCountsCache, clearMessageListCache, fetchMessageList, getMessageQueryParams } from "@mailflare/plugin-sdk/host/hooks/utils";
+import { dispatchMessagesChanged } from "@mailflare/plugin-sdk/host/lib/messages/change-events";
 import { usePageLoading } from "@mailflare/plugin-sdk/host/components/page-loading";
 import { formatScheduledSendTime } from "@mailflare/plugin-sdk/host/components/messages/scheduled-send-utils";
 import { useHasHover, useIsMobile } from "@mailflare/plugin-sdk/host/components/sidebar-mobile-utils";
@@ -37,6 +40,8 @@ import { dispatchMessageCountsDelta, toggleMessageStar } from "./message-list-ro
 import { useMessageNavigation } from "./message-navigation";
 import { rememberOpenedUnreadMessage } from "./message-detail-navigation-utils";
 import { useConversationView } from "@mailflare/plugin-sdk/host/components/messages/use-conversation-view";
+import { useListDensity } from "@mailflare/plugin-sdk/host/components/messages/use-list-density";
+import { buildMailSearchQuery, parseMailSearchFilters } from "../mail-search/mail-search-filter-utils";
 import { PluginListIndicators } from "../../plugins/list-indicators";
 import { MessageNotesPopover, NoteBadge } from "./message-notes-popover";
 import { LabelChips } from "../labels/label-chips";
@@ -125,6 +130,7 @@ function MessageListRowComponent({
 	active = false,
 	opening = false,
 	compact = false,
+	density = "default",
 	currentAccountName,
 	onSelectedChange,
 	onMessageAction,
@@ -136,6 +142,7 @@ function MessageListRowComponent({
 	todayKey,
 	promotionMode,
 	canMovePromotions = false,
+	mailboxBadge = null,
 }: MessageListRowProps) {
 	const { t } = useLanguage();
 	const [read, setRead] = useState(message.read);
@@ -197,6 +204,15 @@ function MessageListRowComponent({
 	const promotionChip = showsPromotionChip({ folder: config.folder, folderId: config.folderId, mode: promotionMode, category: message.category })
 		? <span className="ms-2 inline-flex shrink-0 items-center rounded-md bg-amber-50 px-1.5 text-[11px] font-medium leading-5 text-amber-800 ring-1 ring-inset ring-amber-200">{t("promotions.chip")}</span>
 		: null;
+	const mailboxPill = mailboxBadge ? (
+		<span
+			className="inline-flex max-w-[104px] shrink-0 items-center rounded-md px-1.5 py-0.5 text-[10px] font-semibold leading-3.5"
+			style={getAvatarColorStyle(mailboxBadge.colorSeed)}
+			title={mailboxBadge.colorSeed}
+		>
+			<span className="truncate">{mailboxBadge.label}</span>
+		</span>
+	) : null;
 
 	const swipeable = compact && (config.folder === "inbox" || config.folder === "snoozed") && message.direction === "inbound";
 
@@ -219,12 +235,23 @@ function MessageListRowComponent({
 		navigation.onNavigate(event, !read);
 	}
 
+	const compactDensityClass = density === "compact"
+		? "gap-2.5 py-2"
+		: density === "comfortable"
+			? "gap-3.5 py-4"
+			: "gap-3 py-3";
+	const desktopDensityClass = density === "compact"
+		? "min-h-8 py-0.5 text-[13px]"
+		: density === "comfortable"
+			? "min-h-13 py-1.5 text-sm"
+			: "min-h-10 text-sm";
+
 	if (compact) {
 		const compactRow = (
 			<div
 				role={swipeable ? undefined : "listitem"}
 				onContextMenu={(event) => onContextMenu?.(event, rowMessage, href, party)}
-				className={`group relative grid grid-cols-[20px_minmax(0,1fr)] gap-3 border-l-2 px-4 py-3 bg-(--row-bg) transition-colors ${active || opening
+				className={`group relative grid grid-cols-[20px_minmax(0,1fr)] border-l-2 px-4 bg-(--row-bg) transition-colors ${compactDensityClass} ${active || opening
 					? "border-l-emerald-600 [--row-bg:var(--color-emerald-50)]"
 					: selected
 						? "border-l-transparent [--row-bg:var(--color-neutral-50)]"
@@ -264,9 +291,10 @@ function MessageListRowComponent({
 							<NoteBadge count={message.noteCount} className="ml-2" />
 							{promotionChip}
 						</span>
-						<span className={clsx(unread ? "font-medium" : "text-neutral-500", "shrink-0 text-[11px]", "flex flex-row items-center gap-2")}>
+						<span className={clsx(unread ? "font-medium" : "text-neutral-500", "shrink-0 text-[11px]", "flex flex-row items-center gap-1.5")}>
 							{starred && <Star role="img" aria-label={t("list.starred")} weight="fill" className="h-3 w-3 text-amber-400" />}
 							<PluginListIndicators plugins={message.plugins} />
+							{message.hasAttachments && <Paperclip role="img" aria-label={t("search.filters.hasAttachment")} className="h-3 w-3 shrink-0 text-fg-muted" />}
 							{message.hasInvite && <Calendar04 role="img" aria-label={t("list.hasInvite")} className="inline-block align-text-bottom" size={12} />}
 							{message.scheduledAt ? formatScheduledSendTime(message.scheduledAt, t) : formatMessageListTimestamp(message.createdAt, todayKey)}
 						</span>
@@ -275,7 +303,8 @@ function MessageListRowComponent({
 						className={`mt-1 block truncate text-sm ${unread ? "font-semibold text-neutral-900" : "text-neutral-700"
 							}`}
 					>
-						<span className="inline-flex min-w-0 items-center gap-1">
+						<span className="inline-flex min-w-0 max-w-full items-center gap-1.5">
+							{mailboxPill}
 							<LabelChips labels={message.labels} />
 							<span className="truncate">{message.subject ?? t("list.noSubject")}</span>
 						</span>
@@ -321,7 +350,7 @@ function MessageListRowComponent({
 	}
 
 	const className =
-		`group relative grid min-h-10 w-full grid-cols-[24px_32px_minmax(160px,80px)_1fr_auto] items-center gap-3 px-6 text-left text-sm hover:z-10 hover:bg-neutral-100 hover:shadow-sm has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-inset has-[a:focus-visible]:ring-emerald-600 ${active || selected || opening ? "bg-emerald-50" : ""
+		`group relative grid w-full grid-cols-[24px_32px_minmax(160px,80px)_1fr_auto] items-center gap-3 px-6 text-left hover:z-10 hover:bg-neutral-100 hover:shadow-sm has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-inset has-[a:focus-visible]:ring-emerald-600 ${desktopDensityClass} ${active || selected || opening ? "bg-emerald-50" : ""
 		} ${draggable ? "cursor-grab active:cursor-grabbing" : ""}`;
 	const content = (
 		<>
@@ -364,7 +393,8 @@ function MessageListRowComponent({
 					aria-current={active ? "true" : undefined}
 					className="min-w-0 truncate focus-visible:outline-none after:absolute after:inset-0"
 				>
-					<span className={`inline-flex min-w-0 items-center gap-1 ${unread ? "font-semibold text-neutral-900" : ""}`}>
+					<span className={`inline-flex min-w-0 items-center gap-1.5 ${unread ? "font-semibold text-neutral-900" : ""}`}>
+						{mailboxPill}
 						<LabelChips labels={rowMessage.labels} />
 						<span className="truncate">{rowMessage.subject ?? t("list.noSubject")}</span>
 					</span>
@@ -378,6 +408,7 @@ function MessageListRowComponent({
 					}`}
 			>
 				<PluginListIndicators plugins={message.plugins} />
+				{message.hasAttachments && <Paperclip role="img" aria-label={t("search.filters.hasAttachment")} className="mr-1 inline-block h-3.5 w-3.5 align-text-bottom text-fg-muted" />}
 				{message.hasInvite && <Calendar04 role="img" aria-label={t("list.hasInvite")} className="mr-1 inline-block h-3.5 w-3.5 align-text-bottom" />}
 				{message.scheduledAt ? formatScheduledSendTime(message.scheduledAt, t) : formatMessageListTimestamp(message.createdAt, todayKey)}
 			</time>
@@ -440,7 +471,8 @@ export function MessageFolderPage({
 }: MessageFolderPageProps) {
 	const { t } = useLanguage();
 	const title = config.titleKey ? t(config.titleKey) : config.title;
-	const { selectedMailbox, isLoading: mailboxesLoading } = useSelectedMailbox();
+	const { selectedMailbox, mailboxes: accessibleMailboxes, allMailboxes = false, isLoading: mailboxesLoading } = useSelectedMailbox();
+	const effectiveMailboxId = allMailboxes ? undefined : selectedMailbox?.id;
 	const { query, setQuery } = useMailSearch();
 	const pathname = usePathname();
 	const accountIndex = parseAccountIndexFromPath(pathname);
@@ -466,10 +498,12 @@ export function MessageFolderPage({
 	const [internalUnreadOnly, setInternalUnreadOnly] = useState(false);
 	const [pendingBulkAction, setPendingBulkAction] = useState(false);
 	const [emptyingFolder, setEmptyingFolder] = useState(false);
+	const [markingAllRead, setMarkingAllRead] = useState(false);
 	const [actionError, setActionError] = useState<string | null>(null);
 	const [openingMessageId, setOpeningMessageId] = useState<string | null>(null);
 	const openingTimer = useRef<number | null>(null);
 	const [conversationView] = useConversationView();
+	const [listDensity] = useListDensity();
 	const visibleOpeningMessageId = openingMessageId === selectedMessageId ? null : openingMessageId;
 	const todayKey = getTodayKey();
 
@@ -489,6 +523,44 @@ export function MessageFolderPage({
 	const setSelectedMessages = listState?.setSelectedMessages ?? setInternalSelectedMessages;
 	const unreadOnly = listState?.unreadOnly ?? internalUnreadOnly;
 	const setUnreadOnly = listState?.setUnreadOnly ?? setInternalUnreadOnly;
+	const parsedSearch = useMemo(() => parseMailSearchFilters(query), [query]);
+	const quickFiltersVisible = !["drafts", "trash", "spam", "scheduled"].includes(config.folder);
+	const showUnreadChip = config.folder !== "sent";
+	const showStarredChip = config.folder !== "starred";
+	const isUnreadQuickActive = config.folder === "inbox" ? unreadOnly || parsedSearch.read === "unread" : parsedSearch.read === "unread";
+	const hasAnyQuickFilter = isUnreadQuickActive || parsedSearch.hasAttachment || (showStarredChip && parsedSearch.starred);
+
+	function toggleUnreadQuickFilter() {
+		if (config.folder === "inbox") {
+			if (parsedSearch.read === "unread") {
+				setQuery(buildMailSearchQuery({ ...parsedSearch, read: "any" }));
+				setUnreadOnly(false);
+			} else {
+				setUnreadOnly((current) => !current);
+			}
+			return;
+		}
+		setQuery(buildMailSearchQuery({ ...parsedSearch, read: parsedSearch.read === "unread" ? "any" : "unread" }));
+	}
+
+	function toggleAttachmentQuickFilter() {
+		setQuery(buildMailSearchQuery({ ...parsedSearch, hasAttachment: !parsedSearch.hasAttachment }));
+	}
+
+	function toggleStarredQuickFilter() {
+		setQuery(buildMailSearchQuery({ ...parsedSearch, starred: !parsedSearch.starred }));
+	}
+
+	function clearQuickFilters() {
+		if (config.folder === "inbox" && unreadOnly) setUnreadOnly(false);
+		const next = buildMailSearchQuery({
+			...parsedSearch,
+			read: parsedSearch.read === "unread" ? "any" : parsedSearch.read,
+			hasAttachment: false,
+			starred: showStarredChip ? false : parsedSearch.starred,
+		});
+		if (next !== query) setQuery(next);
+	}
 	// The split-view list scrolls continuously; the full-width list is paged.
 	const lazy = compact;
 	const listFilters = {
@@ -503,7 +575,8 @@ export function MessageFolderPage({
 		if (!mailboxesLoading || config.folder !== "inbox" || config.folderId) return;
 		const rememberedMailbox = localStorage.getItem(getSelectedMailboxStorageKey());
 		if (!rememberedMailbox) return;
-		const params = getMessageQueryParams(config.folder, rememberedMailbox, {
+		const preloadMailboxId = rememberedMailbox === ALL_MAILBOXES_STORAGE_VALUE ? undefined : rememberedMailbox;
+		const params = getMessageQueryParams(config.folder, preloadMailboxId, {
 			query,
 			limit: pageSize,
 			offset: lazy ? 0 : offset,
@@ -513,8 +586,8 @@ export function MessageFolderPage({
 		});
 		void fetchMessageList(params).catch(() => {});
 	}, [config.folder, config.folderId, config.labelId, grouped, lazy, mailboxesLoading, offset, query, unreadOnly]);
-	const { messages: firstPage, isLoading, total, messageTotal, limit, updateMessages: updateFirstPage } = useMessages(config.folder, selectedMailbox?.id, listFilters, !mailboxesLoading, config.folderId);
-	const viewKey = [query, selectedMailbox?.id ?? "", config.folder, config.folderId ?? "", config.labelId ?? "", grouped, unreadOnly].join("\u0000");
+	const { messages: firstPage, isLoading, total, messageTotal, limit, updateMessages: updateFirstPage } = useMessages(config.folder, effectiveMailboxId, listFilters, !mailboxesLoading, config.folderId);
+	const viewKey = [query, effectiveMailboxId ?? "__all__", config.folder, config.folderId ?? "", config.labelId ?? "", grouped, unreadOnly].join("\u0000");
 	const [loadedPages, setLoadedPages] = useState<{ key: string; pages: Record<number, MessageListPageData> }>({ key: viewKey, pages: {} });
 	const pages = useMemo(() => lazy && loadedPages.key === viewKey ? loadedPages.pages : {}, [lazy, loadedPages, viewKey]);
 	const setPageData = useCallback((index: number, data: MessageListPageData | null) => {
@@ -539,8 +612,7 @@ export function MessageFolderPage({
 	useEffect(() => {
 		resetScrollTop(scrollElement);
 	}, [viewKey, scrollElement]);
-	const { counts, isLoading: countsLoading } = useMessageCounts(selectedMailbox?.id, !mailboxesLoading);
-	const { mailboxes: accessibleMailboxes } = useSelectedMailbox();
+	const { counts, isLoading: countsLoading } = useMessageCounts(effectiveMailboxId, !mailboxesLoading);
 	const getPromotionMode = useCallback((message: Message): "show" | "separate" | undefined => counts.promotionModes?.[message.mailboxId ?? ""], [counts.promotionModes]);
 	// Only received mail in Inbox or Promotions moves between them, in mailboxes with Promotions on that the user manages.
 	const canMovePromotions = useCallback((message: Message) => (config.folder === "promotions" || (config.folder === "inbox" && !config.folderId)) && canMoveCategory({
@@ -560,8 +632,18 @@ export function MessageFolderPage({
 		: counts.folders[config.folder];
 	const titleTotal = folderCount?.total ?? total;
 	const titleUnread = folderCount?.unread ?? 0;
-	const mailboxAddress = getMailboxAddress(selectedMailbox);
-	const currentAccountName = selectedMailbox?.displayName ?? selectedMailbox?.localPart;
+	const mailboxAddress = allMailboxes ? null : getMailboxAddress(selectedMailbox);
+	const currentAccountName = allMailboxes ? undefined : (selectedMailbox?.displayName ?? selectedMailbox?.localPart);
+	const mailboxBadgeMap = useMemo(() => {
+		if (!allMailboxes || accessibleMailboxes.length <= 1) return null;
+		const map = new Map<string, { label: string; colorSeed: string }>();
+		for (const mailbox of accessibleMailboxes) {
+			const address = `${mailbox.localPart}@${mailbox.hostname}`;
+			const label = mailbox.displayName?.trim() || mailbox.localPart;
+			map.set(mailbox.id, { label, colorSeed: address });
+		}
+		return map;
+	}, [accessibleMailboxes, allMailboxes]);
 	const selectedIds = useMemo(
 		() => selectedMessages.map((message) => message.id),
 		[selectedMessages],
@@ -584,7 +666,7 @@ export function MessageFolderPage({
 		if (usesSharedListState) return;
 		setOffset(0);
 		setSelectedMessages([]);
-	}, [usesSharedListState, query, selectedMailbox?.id, config.folder, config.folderId, unreadOnly, grouped, setOffset, setSelectedMessages]);
+	}, [usesSharedListState, query, effectiveMailboxId, config.folder, config.folderId, unreadOnly, grouped, setOffset, setSelectedMessages]);
 
 	const previousOffset = useRef(offset);
 	useEffect(() => {
@@ -675,7 +757,7 @@ export function MessageFolderPage({
 		});
 	}
 
-	const permanentDeleteFolder = !config.folderId && supportsPermanentDelete(config.folder) ? config.folder : null;
+	const permanentDeleteFolder = !allMailboxes && !config.folderId && supportsPermanentDelete(config.folder) ? config.folder : null;
 	async function emptyFolder() {
 		if (!permanentDeleteFolder || !selectedMailbox?.id) return;
 		if (!await confirmDestructive(getEmptyFolderConfirmText(permanentDeleteFolder, titleTotal, t))) return;
@@ -688,6 +770,56 @@ export function MessageFolderPage({
 			void alertDialog(t("list.emptyFailed", { folder: getPermanentDeleteFolderLabel(permanentDeleteFolder, t) }));
 		} finally {
 			setEmptyingFolder(false);
+		}
+	}
+
+	const supportsMarkAllRead = !["drafts", "sent", "scheduled"].includes(config.folder);
+	const visibleUnreadCount = useMemo(
+		() => messages.reduce((sum, message) => sum + (isMessageListRowUnread(message) ? Math.max(1, message.threadUnread ?? 1) : 0), 0),
+		[messages],
+	);
+	const markableUnreadCount = Math.max(titleUnread, visibleUnreadCount);
+	const showMarkAllRead = supportsMarkAllRead && !isLoading && markableUnreadCount > 0;
+
+	async function markAllRead() {
+		if (!showMarkAllRead || markingAllRead) return;
+		const confirmed = await confirmDialog({
+			title: t("list.markAllRead"),
+			message: t("list.markAllReadConfirm", { count: markableUnreadCount }),
+			confirmLabel: t("list.markAllRead"),
+		});
+		if (!confirmed) return;
+
+		setMarkingAllRead(true);
+		setActionError(null);
+		try {
+			const response = await authFetch("/api/messages/mark-all-read", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					folder: config.folder,
+					mailboxId: effectiveMailboxId ?? null,
+					folderId: config.folderId ?? null,
+					labelId: config.labelId ?? null,
+				}),
+			});
+			if (!response.ok) throw new Error("Failed to mark all as read");
+			updateMessages((current) =>
+				current.map((message) => ({
+					...message,
+					read: true,
+					...(message.threadMessageIds ? { threadUnread: 0 } : {}),
+				})),
+			);
+			clearMessageListCache();
+			clearMessageCountsCache();
+			dispatchMessagesChanged();
+			window.dispatchEvent(new Event("quetzalmail:message-counts-changed"));
+		} catch (error) {
+			console.error(error);
+			setActionError(t("list.markAllReadFailed"));
+		} finally {
+			setMarkingAllRead(false);
 		}
 	}
 
@@ -834,6 +966,7 @@ export function MessageFolderPage({
 			opening={message.id === visibleOpeningMessageId}
 			onOpening={markMessageOpening}
 			compact={compact || isMobile}
+			density={listDensity}
 			currentAccountName={currentAccountName}
 			onSelectedChange={updateSelectedMessage}
 			onMessageAction={handleMessageAction}
@@ -844,6 +977,7 @@ export function MessageFolderPage({
 			todayKey={todayKey}
 			promotionMode={getPromotionMode(message)}
 			canMovePromotions={canMovePromotions(message)}
+			mailboxBadge={mailboxBadgeMap && message.mailboxId ? mailboxBadgeMap.get(message.mailboxId) ?? null : null}
 		/>
 	);
 
@@ -926,6 +1060,20 @@ export function MessageFolderPage({
 								</Button>
 							</Tooltip>
 						)}
+						{showMarkAllRead && (
+							<Tooltip label={t("list.markAllRead")}>
+								<Button
+									type="button"
+									variant="round"
+									size="round"
+									aria-label={t("list.markAllRead")}
+									disabled={markingAllRead}
+									onClick={() => void markAllRead()}
+								>
+									<CheckCheck className="h-4 w-4" />
+								</Button>
+							</Tooltip>
+						)}
 						{permanentDeleteFolder && (
 							<Tooltip label={getEmptyFolderLabel(permanentDeleteFolder, t)}>
 								<Button
@@ -949,6 +1097,74 @@ export function MessageFolderPage({
 				)}
 			</div>
 
+			{quickFiltersVisible && (
+				<div
+					role="group"
+					aria-label={t("list.showUnreadOnly")}
+					className={clsx(
+						"flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-line-subtle bg-surface-subtle/60 py-1.5",
+						compact ? "px-4" : "px-4.5 md:px-6",
+					)}
+				>
+					{showUnreadChip && (
+						<button
+							type="button"
+							aria-pressed={isUnreadQuickActive}
+							onClick={toggleUnreadQuickFilter}
+							className={clsx(
+								"inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors duration-200",
+								isUnreadQuickActive
+									? "border-accent-selected bg-accent-surface text-accent-strong"
+									: "border-line bg-surface text-fg-secondary hover:bg-surface-muted hover:text-fg",
+							)}
+						>
+							<Mail size={13} aria-hidden="true" />
+							{t("list.unread")}
+						</button>
+					)}
+					<button
+						type="button"
+						aria-pressed={parsedSearch.hasAttachment}
+						onClick={toggleAttachmentQuickFilter}
+						className={clsx(
+							"inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors duration-200",
+							parsedSearch.hasAttachment
+								? "border-accent-selected bg-accent-surface text-accent-strong"
+								: "border-line bg-surface text-fg-secondary hover:bg-surface-muted hover:text-fg",
+						)}
+					>
+						<Paperclip size={13} aria-hidden="true" />
+						{t("search.filters.hasAttachment")}
+					</button>
+					{showStarredChip && (
+						<button
+							type="button"
+							aria-pressed={parsedSearch.starred}
+							onClick={toggleStarredQuickFilter}
+							className={clsx(
+								"inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors duration-200",
+								parsedSearch.starred
+									? "border-accent-selected bg-accent-surface text-accent-strong"
+									: "border-line bg-surface text-fg-secondary hover:bg-surface-muted hover:text-fg",
+							)}
+						>
+							<Star size={13} weight={parsedSearch.starred ? "fill" : undefined} aria-hidden="true" />
+							{t("list.starred")}
+						</button>
+					)}
+					{hasAnyQuickFilter && (
+						<button
+							type="button"
+							onClick={clearQuickFilters}
+							className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-xs font-medium text-fg-muted transition-colors duration-200 hover:bg-surface-muted hover:text-fg"
+						>
+							<X size={12} aria-hidden="true" />
+							{t("search.filters.clear")}
+						</button>
+					)}
+				</div>
+			)}
+
 			{actionError && (
 				<p role="alert" className="shrink-0 border-b border-red-100 bg-red-50 px-6 py-2 text-sm font-medium text-red-700">
 					{actionError}
@@ -956,12 +1172,12 @@ export function MessageFolderPage({
 			)}
 
 			<div ref={setScrollElement} className="min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-gutter-stable">
-				{config.folder === "inbox" && !config.folderId && !config.labelId && (lazy || offset === 0) && !mailboxesLoading && <DueFollowUps mailboxId={selectedMailbox?.id} />}
+				{config.folder === "inbox" && !config.folderId && !config.labelId && (lazy || offset === 0) && !mailboxesLoading && <DueFollowUps mailboxId={effectiveMailboxId} />}
 				<div role="list" aria-label={title} className="divide-y divide-neutral-100">
 					{lazy ? (
 						<MessageListPages
 							key={viewKey}
-							query={{ folder: config.folder, mailboxId: selectedMailbox?.id, folderId: config.folderId, filters: listFilters, enabled: !mailboxesLoading }}
+							query={{ folder: config.folder, mailboxId: effectiveMailboxId, folderId: config.folderId, filters: listFilters, enabled: !mailboxesLoading }}
 							pageSize={pageSize}
 							total={total}
 							firstPage={firstPage}

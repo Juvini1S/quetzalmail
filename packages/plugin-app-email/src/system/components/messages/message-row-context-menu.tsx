@@ -15,6 +15,7 @@ import {
 	Inbox,
 	Mail,
 	MailOpen,
+	Printer,
 	Reply,
 	ReplyAll,
 	Search,
@@ -25,6 +26,7 @@ import {
 	Trash2,
 	Undo2,
 } from "@mailflare/plugin-sdk/host/components/icons";
+import { useBranding } from "@mailflare/plugin-sdk/host/components/branding-provider";
 import { useLanguage } from "@mailflare/plugin-sdk/host/components/language-provider";
 import { useOptionalCompose } from "@mailflare/plugin-sdk/host/components/compose/compose-context";
 import { useSelectedMailbox } from "@mailflare/plugin-sdk/host/components/mailbox-provider";
@@ -41,7 +43,9 @@ import {
 	zLayer,
 } from "@mailflare/plugin-sdk/host/design-system";
 import { getEmailAddress } from "@mailflare/plugin-sdk/host/lib/email/address";
+import { printMessage } from "@mailflare/plugin-sdk/host/lib/email/print-message";
 import { fetchCachedMessageDetail } from "@mailflare/plugin-sdk/host/lib/messages/detail-cache";
+import { formatUserDate, getUserTimeZone } from "@mailflare/plugin-sdk/host/lib/time/utils";
 import {
 	getReplyRecipients,
 	getReplyThreading,
@@ -49,7 +53,6 @@ import {
 	prepareReplyDraft,
 } from "@mailflare/plugin-sdk/host/components/message-actions/utils";
 import { getMailboxAddress } from "@mailflare/plugin-sdk/host/components/messages/utils";
-import { getUserTimeZone } from "@mailflare/plugin-sdk/host/lib/time/utils";
 import { cn } from "@mailflare/plugin-sdk/host/lib/utils";
 import type { BulkMessageAction } from "@mailflare/plugin-sdk/host/app/api/messages/bulk/types";
 import type { Message } from "@mailflare/plugin-sdk/host/hooks/types";
@@ -146,6 +149,7 @@ export function MessageRowContextMenu({
 	onSearchSender,
 }: MessageRowContextMenuProps) {
 	const { t } = useLanguage();
+	const branding = useBranding();
 	const compose = useOptionalCompose();
 	const openPreparedDraft = compose?.openPreparedDraft;
 	const { selectedMailbox, mailboxes } = useSelectedMailbox();
@@ -636,6 +640,39 @@ export function MessageRowContextMenu({
 									{t("contextMenu.searchFrom", { sender: senderLabel || senderEmail })}
 								</MenuItem>
 							)}
+							<MenuItem
+								icon={<Printer className="h-4 w-4" />}
+								onClick={() => {
+									onClose();
+									void fetchCachedMessageDetail(message.id, true)
+										.then((detail) => {
+											const full = detail?.message ?? message;
+											const attachments = detail?.attachments ?? [];
+											printMessage({
+												appName: branding.appName,
+												subject: full.subject,
+												from: full.fromAddr,
+												to: full.toAddr ?? null,
+												cc: full.ccAddr ?? null,
+												date: full.createdAt ? formatUserDate(full.createdAt, { month: "short", day: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : null,
+												bodyHtml: detail?.body?.htmlBody ?? null,
+												bodyText: detail?.body?.textBody ?? null,
+												attachments: attachments.map((item) => ({ filename: item.filename, size: item.size })),
+												labels: {
+													from: t("compose.from"),
+													to: t("compose.to"),
+													cc: t("message.cc"),
+													date: t("message.date"),
+													attachments: t("message.attachments", { count: attachments.length }),
+													noSubject: t("list.noSubject"),
+												},
+											});
+										})
+										.catch(() => {});
+								}}
+							>
+								{t("message.print")}
+							</MenuItem>
 							<MenuItem
 								icon={<ExternalLink className="h-4 w-4" />}
 								onClick={() => {

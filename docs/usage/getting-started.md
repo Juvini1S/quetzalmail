@@ -26,7 +26,7 @@ Set up your workspace after deploying QuetzalMail: admin account, domain and fir
 | Mailbox selector | Switch inbox |
 | Account menu | Settings, Admin, add another account, sign out |
 | Search (press `/`) | Find mail |
-| Command palette (`⌘K`) | Jump to actions |
+| Command palette (`Ctrl+K`) | Jump to actions |
 
 ## Make it yours
 

@@ -43,7 +43,9 @@ import * as r40 from "./routes/messages/actions/route";
 import * as r41 from "./routes/messages/bulk/route";
 import * as r42 from "./routes/messages/counts/route";
 import * as r43 from "./routes/messages/empty/route";
+import * as r43b from "./routes/messages/mark-all-read/route";
 import * as r44 from "./routes/messages/navigation/route";
+import * as r44b from "./routes/messages/storage/route";
 import * as r45 from "./routes/send/route";
 import * as r46 from "./routes/subscriptions/route";
 import * as r47 from "./routes/subscriptions/preference/route";
@@ -98,7 +100,9 @@ export default {
 	"messages/bulk": r41,
 	"messages/counts": r42,
 	"messages/empty": r43,
+	"messages/mark-all-read": r43b,
 	"messages/navigation": r44,
+	"messages/storage": r44b,
 	"send": r45,
 	"subscriptions": r46,
 	"subscriptions/preference": r47,

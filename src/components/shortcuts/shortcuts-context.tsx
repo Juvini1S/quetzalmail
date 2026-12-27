@@ -48,6 +48,10 @@ export function useShortcuts() {
   return ctx;
 }
 
+export function useOptionalShortcuts() {
+  return useContext(ShortcutsContext);
+}
+
 export function ShortcutsProvider({
   children,
   extraShortcuts = [],

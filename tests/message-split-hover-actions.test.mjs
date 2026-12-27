@@ -50,6 +50,10 @@ export function DialogTitle({ children }) { return React.createElement("h2", nul
 export function Input(props) { return React.createElement("input", props); }
 export function Skeleton(props) { return React.createElement("div", props); }
 export function Checkbox({ className, ...props }) { return React.createElement("input", { type: "checkbox", className, ...props }); }
+export async function confirmDialog(input) {
+  globalThis.__confirmations?.push(typeof input === "string" ? input : input?.message);
+  return globalThis.__confirmDestructive === true;
+}
 export async function confirmDestructive(message) {
   globalThis.__confirmations?.push(message);
   return globalThis.__confirmDestructive === true;
@@ -64,6 +68,7 @@ export const Archive = Icon;
 export const ArchiveRestore = Icon;
 export const CalendarClock = Icon;
 export const Calendar04 = Icon;
+export const CheckCheck = Icon;
 export const ChevronLeft = Icon;
 export const ChevronRight = Icon;
 export const Clock = Icon;
@@ -73,6 +78,7 @@ export const Mail = Icon;
 export const MailOpen = Icon;
 export const MailCheck = Icon;
 export const MoreVertical = Icon;
+export const Paperclip = Icon;
 export const Send = Icon;
 export const ShieldAlert = Icon;
 export const ShieldCheck = Icon;
@@ -81,6 +87,7 @@ export const Trash2 = Icon;
 export const Tag = Icon;
 export const Inbox = Icon;
 export const Undo2 = Icon;
+export const X = Icon;
 `;
 
 const rowActionsUtilsStub = `

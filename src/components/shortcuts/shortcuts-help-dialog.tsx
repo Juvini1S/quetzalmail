@@ -49,12 +49,11 @@ function ShortcutsHelpDialogContent({
   const formatKey = (shortcut: ShortcutDefinition) => {
     const parts: string[] = [];
     if (shortcut.modifiers) {
-      shortcut.modifiers.forEach((m) => {
-        if (m === "ctrl") parts.push(t("shortcutsHelp.ctrl"));
-        if (m === "meta") parts.push("⌘");
-        if (m === "alt") parts.push("Alt");
-        if (m === "shift") parts.push("Shift");
-      });
+      if (shortcut.modifiers.includes("ctrl") || shortcut.modifiers.includes("meta")) {
+        parts.push(t("shortcutsHelp.ctrl"));
+      }
+      if (shortcut.modifiers.includes("alt")) parts.push("Alt");
+      if (shortcut.modifiers.includes("shift")) parts.push("Shift");
     }
     parts.push(shortcut.key.toUpperCase());
     return parts.join(" + ");

@@ -1,16 +1,17 @@
 "use client";
-import { alertDialog, confirmDestructive } from "@/components/ui/confirm-dialog";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Check, ChevronDown, ExternalLink, LogOut, ShieldCheck, UserPlus, UserRound, UsersRound } from "@/components/icons";
+import { Check, ChevronDown, ExternalLink, Inbox, LogOut, Settings, ShieldCheck, UserPlus, UserRound, UsersRound } from "@/components/icons";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { alertDialog, confirmDestructive, Skeleton, Tooltip, zLayer } from "@/design-system";
 import { useDismissible } from "@/components/use-dismissible";
 import { AppsMenu } from "@/components/apps-menu";
 import { useLanguage } from "@/components/language-provider";
 import { useSelectedMailbox } from "@/components/mailbox-provider";
 import { ProgressiveAvatarImage } from "@/components/progressive-avatar-image";
 import { isIdentityMailbox } from "@/components/mailbox-provider-utils";
+import { getSettingsHref } from "@/components/settings/settings-modal-utils";
 import { useMessageCounts } from "@/hooks/use-message-counts";
 import { clearCurrentUserCache, fetchCurrentUser } from "@/hooks/use-current-user";
 import { getAvatarColorStyle } from "@/lib/avatar-colors";
@@ -26,8 +27,7 @@ import { PROFILE_NAME_CHANGED_EVENT } from "@/lib/profile/name-client";
 import type { ProfileAvatarChangedDetail, ProfileNameChangedDetail } from "@/lib/profile/types";
 import { MAILBOX_AVATAR_CHANGED_EVENT } from "@/lib/mailboxes/avatar-client";
 import type { MailboxAvatarChangedDetail } from "@/lib/mailboxes/avatar-client-types";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Tooltip } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 import type {
 	AccountAvatarProps,
 	MailboxAccountRowProps,
@@ -71,7 +71,7 @@ function AccountAvatar({
 			<ProgressiveAvatarImage
 				src={avatarUrl}
 				alt={t("account.profilePicture", { name })}
-				className={`${sizeClass} shrink-0 rounded-full border border-neutral-200 object-cover`}
+				className={`${sizeClass} shrink-0 rounded-full border border-line object-cover`}
 				skipPreview={size === "small"}
 				onError={() => {
 					setImageFailed(true);
@@ -86,7 +86,7 @@ function AccountAvatar({
 	if (placeholder) {
 		return (
 			<div
-				className={`${sizeClass} flex shrink-0 items-center justify-center rounded-full bg-neutral-200 text-neutral-500`}
+				className={`${sizeClass} flex shrink-0 items-center justify-center rounded-full bg-surface-strong text-fg-muted`}
 				aria-hidden="true"
 			>
 				<UserRound className={iconClass} />
@@ -96,7 +96,7 @@ function AccountAvatar({
 
 	return (
 		<div
-			className={`${sizeClass} flex shrink-0 items-center justify-center rounded-full bg-emerald-600 font-semibold text-white`}
+			className={`${sizeClass} flex shrink-0 items-center justify-center rounded-full bg-primary font-semibold text-on-fill`}
 			style={getAvatarColorStyle(colorSeed)}
 			aria-hidden="true"
 		>
@@ -113,7 +113,7 @@ function MailboxAccountRow({ mailbox, unread, avatarUrl, onSelect }: MailboxAcco
 		<button
 			type="button"
 			onClick={onSelect}
-			className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-emerald-50 active:bg-emerald-50"
+			className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors duration-200 hover:bg-accent-surface active:bg-accent-surface"
 		>
 			<AccountAvatar
 				name={name}
@@ -123,19 +123,19 @@ function MailboxAccountRow({ mailbox, unread, avatarUrl, onSelect }: MailboxAcco
 			/>
 			<div className="min-w-0 flex-1">
 				<div className="flex items-center gap-1.5">
-					<p className="truncate text-sm font-semibold text-neutral-900">{name}</p>
+					<p className="truncate text-sm font-semibold text-fg">{name}</p>
 					{mailbox.type === "shared" && (
 						<Tooltip label={t("account.sharedInbox")}>
-							<span title={t("account.sharedInbox")} aria-label={t("account.sharedInbox")} className="shrink-0 text-emerald-600">
+							<span title={t("account.sharedInbox")} aria-label={t("account.sharedInbox")} className="shrink-0 text-accent">
 								<UsersRound className="h-3.5 w-3.5" />
 							</span>
 						</Tooltip>
 					)}
 				</div>
-				<p className="truncate text-xs text-neutral-500">{getMailboxAddress(mailbox)}</p>
+				<p className="truncate text-xs text-fg-muted">{getMailboxAddress(mailbox)}</p>
 			</div>
 			{unread > 0 && (
-				<span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+				<span className="rounded-full bg-accent-selected px-2 py-0.5 text-xs font-semibold tabular-nums text-accent-strong">
 					{unread > 99 ? "99+" : unread}
 				</span>
 			)}
@@ -145,7 +145,7 @@ function MailboxAccountRow({ mailbox, unread, avatarUrl, onSelect }: MailboxAcco
 
 export function MailboxSelector({ initialUser, hideApps }: MailboxSelectorProps = {}) {
 	const { t } = useLanguage();
-	const { selectedMailbox, setSelectedMailbox, mailboxes, isLoading } = useSelectedMailbox();
+	const { selectedMailbox, setSelectedMailbox, allMailboxes = false, setAllMailboxes, mailboxes, isLoading } = useSelectedMailbox();
 	const pathname = usePathname();
 	const accountIndex = parseAccountIndexFromPath(pathname);
 	const basePathname = stripAccountPrefix(pathname);
@@ -267,22 +267,49 @@ export function MailboxSelector({ initialUser, hideApps }: MailboxSelectorProps 
 		return <Skeleton className="h-10 w-10 rounded-full" />;
 	}
 
-	const selectedName = selectedMailbox ? getMailboxName(selectedMailbox) : user?.name ?? t("account.fallbackName");
-	const selectedEmail = selectedMailbox ? getMailboxAddress(selectedMailbox) : user?.email ?? "";
-	const selectedMailboxAvatarUrl = selectedMailbox
+	const selectedName = allMailboxes
+		? t("account.allInboxes")
+		: selectedMailbox
+			? getMailboxName(selectedMailbox)
+			: user?.name ?? t("account.fallbackName");
+	const selectedEmail = allMailboxes
+		? user?.email ?? (selectedMailbox ? getMailboxAddress(selectedMailbox) : "")
+		: selectedMailbox
+			? getMailboxAddress(selectedMailbox)
+			: user?.email ?? "";
+	const selectedMailboxAvatarUrl = !allMailboxes && selectedMailbox
 		? mailboxAvatarUrls[selectedMailbox.id]
 		: undefined;
-	const selectedHasAvatar = selectedMailbox
+	const selectedHasAvatar = !allMailboxes && selectedMailbox
 		? !!selectedMailbox.hasAvatar || !!selectedMailboxAvatarUrl
 		: hasAvatar;
-	const selectedAvatarUrl = selectedMailbox
+	const selectedAvatarUrl = !allMailboxes && selectedMailbox
 		? selectedMailboxAvatarUrl ?? `/api/mailboxes/${selectedMailbox.id}/avatar`
 		: avatarUrl;
 	const identityPending = isLoading && !selectedMailbox;
-	const otherMailboxes = mailboxes.filter((mailbox) => mailbox.id !== selectedMailbox?.id);
+	const otherMailboxes = allMailboxes ? mailboxes : mailboxes.filter((mailbox) => mailbox.id !== selectedMailbox?.id);
+	const totalAllMailboxesUnread = mailboxes.reduce(
+		(total, mailbox) => total + (counts.mailboxes.find((entry) => entry.mailboxId === mailbox.id)?.unread ?? 0),
+		0,
+	);
+	const otherMailboxesUnread = otherMailboxes.reduce(
+		(total, mailbox) => total + (counts.mailboxes.find((entry) => entry.mailboxId === mailbox.id)?.unread ?? 0),
+		0,
+	);
+	const showMailboxDrawer = mailboxes.length > 1;
 	const adminActive = isAdminPath(basePathname);
 	const inboxHref = withAccountPrefix("/inbox", accountIndex);
 	const adminHref = withAccountPrefix("/admin", accountIndex);
+
+	function openAccountSettings() {
+		setOpen(false);
+		if (basePathname === "/") {
+			router.push(withAccountPrefix("/settings/account", accountIndex));
+			return;
+		}
+		const search = typeof window !== "undefined" ? window.location.search : "";
+		router.push(getSettingsHref(pathname, search, "account"), { scroll: false });
+	}
 
 	async function logout() {
 		const switched = await logoutClientSession();
@@ -339,147 +366,247 @@ export function MailboxSelector({ initialUser, hideApps }: MailboxSelectorProps 
 			)}
 
 			{open && (
-				<div className="absolute right-0 top-14 w-[360px] overflow-hidden rounded-[28px] border border-line bg-surface-muted p-3 shadow-2xl shadow-black/20 max-h-[82vh] overflow-y-auto z-90">
-					<div className="rounded-[22px] bg-surface px-2 py-2">
+				<div className={cn(zLayer.menuRaised, "absolute right-0 top-14 max-h-[82vh] w-[356px] max-w-[calc(100vw-1rem)] overflow-y-auto overscroll-contain rounded-3xl border border-line bg-surface-muted p-3 shadow-2xl")}>
+					{/* Centered identity hero card */}
+					<div className="relative rounded-2xl border border-line-subtle bg-surface px-4 pb-3 pt-5 text-center">
+						{user?.role === "admin" && (
+							<span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-accent-surface px-2.5 py-0.5 text-xs font-medium text-accent-strong">
+								<span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
+								{t("account.admin")}
+							</span>
+						)}
+
 						<Link
 							href={inboxHref}
 							onClick={() => setOpen(false)}
-							className="flex items-center gap-4 rounded-2xl px-3 py-3 transition-colors hover:bg-accent-surface active:bg-accent-surface"
+							className="group mx-auto flex flex-col items-center rounded-2xl px-2 py-1 transition-colors duration-200 hover:bg-surface-subtle"
 						>
-							<AccountAvatar
-								name={selectedName}
-								colorSeed={selectedEmail || selectedName}
-								hasAvatar={selectedHasAvatar}
-								avatarUrl={selectedAvatarUrl}
-								size="large"
-								placeholder={identityPending}
-								onAvatarError={() => {
-									if (!selectedMailbox) setHasAvatar(false);
-								}}
-							/>
-							<div className="min-w-0 flex-1">
-								<div className="flex items-center gap-2">
-									<p className="truncate text-lg font-semibold text-neutral-900">{selectedName}</p>
-									{selectedMailbox?.type === "shared" && (
-										<Tooltip label={t("account.sharedInbox")}>
-											<span title={t("account.sharedInbox")} aria-label={t("account.sharedInbox")} className="shrink-0 text-emerald-600">
-												<UsersRound className="h-4 w-4" />
-											</span>
-										</Tooltip>
-									)}
+							<div className="relative">
+								<div className="rounded-full ring-2 ring-accent ring-offset-2 ring-offset-surface">
+									<AccountAvatar
+										name={selectedName}
+										colorSeed={selectedEmail || selectedName}
+										hasAvatar={selectedHasAvatar}
+										avatarUrl={selectedAvatarUrl}
+										size="large"
+										placeholder={identityPending}
+										onAvatarError={() => {
+											if (!selectedMailbox) setHasAvatar(false);
+										}}
+									/>
 								</div>
-								<p className="truncate text-sm text-neutral-500">
+								<span
+									className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-surface bg-primary text-on-fill"
+									aria-hidden="true"
+								>
+									<Check className="h-3 w-3" />
+								</span>
+							</div>
+
+							<div className="mt-3 flex max-w-full items-center justify-center gap-1.5">
+								<p className="truncate text-lg font-semibold leading-tight text-fg">{selectedName}</p>
+								{selectedMailbox?.type === "shared" && (
+									<Tooltip label={t("account.sharedInbox")}>
+										<span title={t("account.sharedInbox")} aria-label={t("account.sharedInbox")} className="shrink-0 text-accent">
+											<UsersRound className="h-4 w-4" />
+										</span>
+									</Tooltip>
+								)}
+							</div>
+
+							{allMailboxes ? (
+								<p className="mt-0.5 text-xs font-medium text-accent-strong">
+									{t("account.allInboxesCount", { count: mailboxes.length })}
+								</p>
+							) : selectedMailbox ? (
+								<p className="mt-0.5 text-xs font-medium text-fg-muted">
+									{t(selectedMailbox.type === "shared" ? "account.activeMailboxShared" : "account.activeMailboxPersonal")}
+								</p>
+							) : null}
+							{selectedEmail && (
+								<p className="mt-0.5 max-w-full truncate text-xs text-fg-secondary">
 									{selectedEmail}
 								</p>
-							</div>
-							<Check className="h-5 w-5 shrink-0 text-emerald-600" />
+							)}
 						</Link>
-						{otherMailboxes.length > 0 && (
-							<div className="mt-3 border-t border-neutral-100 pt-2">
+
+						<button
+							type="button"
+							onClick={openAccountSettings}
+							className="mt-3.5 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-1.5 text-xs font-medium text-fg transition-colors duration-200 hover:bg-surface-muted"
+						>
+							<Settings className="h-3.5 w-3.5 text-fg-secondary" />
+							{t("account.manageAccount")}
+						</button>
+
+						{showMailboxDrawer && (
+							<div className="mt-4 border-t border-line-subtle pt-2 text-left">
 								<button
 									type="button"
 									onClick={() => setInboxesOpen((value) => !value)}
 									aria-expanded={inboxesOpen}
-									className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold uppercase tracking-wide text-neutral-500 hover:bg-neutral-100"
+									className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-xs font-semibold text-fg-muted transition-colors duration-200 hover:bg-surface-muted"
 								>
-									{t("account.inboxes", { count: otherMailboxes.length })}
-									<ChevronDown size={16} className={`transition-transform ${inboxesOpen ? "rotate-180" : ""}`} />
+									<span className="flex items-center gap-2 uppercase tracking-wide">
+										{t("account.inboxes", { count: allMailboxes ? mailboxes.length : otherMailboxes.length })}
+										{otherMailboxesUnread > 0 && (
+											<span className="rounded-full bg-accent-selected px-2 py-0.5 text-xs font-semibold normal-case tracking-normal tabular-nums text-accent-strong">
+												{otherMailboxesUnread > 99 ? "99+" : otherMailboxesUnread}
+											</span>
+										)}
+									</span>
+									<ChevronDown size={16} className={`transition-transform duration-200 ${inboxesOpen ? "rotate-180" : ""}`} />
 								</button>
-								{inboxesOpen && otherMailboxes.map((mailbox) => {
-									const mailboxCount = counts.mailboxes.find((count) => count.mailboxId === mailbox.id);
-									return (
-										<MailboxAccountRow
-											key={mailbox.id}
-											mailbox={mailbox}
-											unread={mailboxCount?.unread ?? 0}
-											avatarUrl={mailboxAvatarUrls[mailbox.id]}
-											onSelect={() => {
-												setSelectedMailbox(mailbox);
-												setOpen(false);
-												router.push(inboxHref);
-											}}
-										/>
-									);
-								})}
+								{inboxesOpen && (
+									<div className="mt-1 space-y-0.5">
+										{!allMailboxes && (
+											<button
+												type="button"
+												onClick={() => {
+													setAllMailboxes(true);
+													setOpen(false);
+													router.push(inboxHref);
+												}}
+												className="flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors duration-200 hover:bg-accent-surface active:bg-accent-surface"
+											>
+												<span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-surface text-accent">
+													<Inbox className="h-4 w-4" />
+												</span>
+												<div className="min-w-0 flex-1">
+													<p className="truncate text-sm font-semibold text-fg">{t("account.allInboxes")}</p>
+													<p className="truncate text-xs text-fg-muted">{t("account.allInboxesDescription")}</p>
+												</div>
+												{totalAllMailboxesUnread > 0 && (
+													<span className="rounded-full bg-accent-selected px-2 py-0.5 text-xs font-semibold tabular-nums text-accent-strong">
+														{totalAllMailboxesUnread > 99 ? "99+" : totalAllMailboxesUnread}
+													</span>
+												)}
+											</button>
+										)}
+										{otherMailboxes.map((mailbox) => {
+											const mailboxCount = counts.mailboxes.find((count) => count.mailboxId === mailbox.id);
+											return (
+												<MailboxAccountRow
+													key={mailbox.id}
+													mailbox={mailbox}
+													unread={mailboxCount?.unread ?? 0}
+													avatarUrl={mailboxAvatarUrls[mailbox.id]}
+													onSelect={() => {
+														setSelectedMailbox(mailbox);
+														setOpen(false);
+														router.push(inboxHref);
+													}}
+												/>
+											);
+										})}
+									</div>
+								)}
 							</div>
 						)}
 					</div>
 
-					<div className={`mt-2 rounded-[22px] ${otherAccounts.length > 0 ? "bg-white/55 p-1" : ""}`}>
+					{/* Other signed-in accounts + add account */}
+					<div className="mt-2 overflow-hidden rounded-2xl border border-line-subtle bg-surface">
 						{otherAccounts.length > 0 && (
-							<p className="px-4 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">
-								{t("account.otherAccounts")}
-							</p>
-						)}
-						<div className="divide-y divide-neutral-100 overflow-hidden rounded-[18px] bg-white">
-							{otherAccounts.map((account) => (
-								<div
-									key={account.userId}
-									className="group flex items-center transition-colors hover:bg-emerald-50 focus-within:bg-emerald-50"
-								>
-									<a
-										href={`/u/${account.index}/inbox`}
-										target="_blank"
-										rel="noopener noreferrer"
-										onClick={() => setOpen(false)}
-										className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left"
-									>
-										<AccountAvatar
-											name={account.name}
-											colorSeed={account.email}
-											hasAvatar={account.hasAvatar}
-											avatarUrl={`/api/auth/accounts/${account.userId}/avatar`}
-										/>
-										<div className="min-w-0 flex-1">
-											<p className="truncate text-sm font-semibold text-neutral-900">{account.name}</p>
-											<p className="truncate text-xs text-neutral-500">{account.email}</p>
-										</div>
-										<ExternalLink size={14} className="shrink-0 text-neutral-400 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />
-									</a>
-									<Tooltip label={t("account.signOut")}>
-										<button
-											type="button"
-											onClick={() => void signOutAccount(account)}
-											className="mr-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-neutral-500 opacity-0 transition-opacity hover:bg-white hover:text-neutral-900 focus-visible:opacity-100 group-hover:opacity-100"
-											aria-label={t("account.signOut")}
-										>
-											<LogOut size={16} />
-										</button>
-									</Tooltip>
+							<>
+								<div className="flex items-center justify-between px-4 pb-1.5 pt-3">
+									<p className="text-xs font-semibold uppercase tracking-wide text-fg-muted">
+										{t("account.otherAccounts")}
+									</p>
+									<span className="text-xs text-fg-subtle">
+										{t("account.opensInNewTab")}
+									</span>
 								</div>
-							))}
+								<div className="divide-y divide-line-subtle">
+									{otherAccounts.map((account) => (
+										<div
+											key={account.userId}
+											className="group flex items-center transition-colors duration-200 hover:bg-accent-surface focus-within:bg-accent-surface"
+										>
+											<a
+												href={`/u/${account.index}/inbox`}
+												target="_blank"
+												rel="noopener noreferrer"
+												onClick={() => setOpen(false)}
+												className="flex min-w-0 flex-1 items-center gap-3 px-4 py-2.5 text-left"
+											>
+												<AccountAvatar
+													name={account.name}
+													colorSeed={account.email}
+													hasAvatar={account.hasAvatar}
+													avatarUrl={`/api/auth/accounts/${account.userId}/avatar`}
+												/>
+												<div className="min-w-0 flex-1">
+													<p className="truncate text-sm font-semibold text-fg">{account.name}</p>
+													<p className="truncate text-xs text-fg-muted">{account.email}</p>
+												</div>
+												<ExternalLink size={14} className="shrink-0 text-fg-subtle transition-colors duration-200 group-hover:text-accent" aria-hidden="true" />
+											</a>
+											<Tooltip label={t("account.signOut")}>
+												<button
+													type="button"
+													onClick={() => void signOutAccount(account)}
+													className="mr-3 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-fg-muted opacity-0 transition-opacity duration-200 hover:bg-danger-tint hover:text-danger focus-visible:opacity-100 group-hover:opacity-100"
+													aria-label={t("account.signOut")}
+												>
+													<LogOut size={16} />
+												</button>
+											</Tooltip>
+										</div>
+									))}
+								</div>
+							</>
+						)}
+
+						<div className={otherAccounts.length > 0 ? "border-t border-line-subtle" : undefined}>
 							<Link
 								href="/login?add=1"
 								onClick={() => setOpen(false)}
-								className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-neutral-800 transition-colors hover:bg-emerald-50 active:bg-emerald-50"
+								className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-fg-body transition-colors duration-200 hover:bg-surface-muted active:bg-surface-muted"
 							>
-								<UserPlus size={18} className="text-neutral-600" />
+								<span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-muted text-fg-secondary" aria-hidden="true">
+									<UserPlus size={16} />
+								</span>
 								{t("account.addAnother")}
 							</Link>
 						</div>
 					</div>
 
-					<div className="mt-2 overflow-hidden rounded-[22px] bg-surface">
-						{user?.role === "admin" && (
+					{/* Bottom split pill bar */}
+					{user?.role === "admin" ? (
+						<div className="mt-2 grid grid-cols-2 gap-1.5">
 							<Link
 								href={adminHref}
 								onClick={() => setOpen(false)}
-								className={`flex items-center gap-3 px-5 py-4 text-sm font-medium text-fg hover:bg-surface-muted ${adminActive ? "bg-accent-surface" : ""}`}
+								className={cn(
+									"flex items-center justify-center gap-2 rounded-l-2xl rounded-r-lg border border-line-subtle bg-surface px-3 py-3 text-xs font-semibold transition-colors duration-200",
+									adminActive
+										? "bg-accent-surface text-accent-strong"
+										: "text-fg hover:bg-accent-surface",
+								)}
 							>
-								<ShieldCheck size={18} className="text-fg-secondary" />
-								{t("account.admin")}
-								{adminActive && <Check className="ml-auto h-4 w-4 text-accent" />}
+								<ShieldCheck size={16} className="shrink-0 text-accent" />
+								<span className="truncate">{t("account.admin")}</span>
 							</Link>
-						)}
+							<button
+								type="button"
+								onClick={logout}
+								className="flex items-center justify-center gap-2 rounded-l-lg rounded-r-2xl border border-line-subtle bg-surface px-3 py-3 text-xs font-semibold text-fg-body transition-colors duration-200 hover:bg-danger-tint hover:text-danger"
+							>
+								<LogOut size={16} className="shrink-0" />
+								<span className="truncate">{t("account.signOut")}</span>
+							</button>
+						</div>
+					) : (
 						<button
 							type="button"
 							onClick={logout}
-							className="flex w-full items-center gap-3 border-line-subtle px-5 py-4 text-left not-first:border-t text-sm font-medium text-fg hover:bg-surface-muted"
+							className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl border border-line-subtle bg-surface px-4 py-3 text-xs font-semibold text-fg-body transition-colors duration-200 hover:bg-danger-tint hover:text-danger"
 						>
-							<LogOut size={18} className="text-fg-secondary" />
+							<LogOut size={16} className="shrink-0" />
 							{t("account.signOut")}
 						</button>
-					</div>
+					)}
 				</div>
 			)}
 		</div>
