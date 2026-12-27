@@ -18,6 +18,7 @@ await build({
 			export { getSessionTokenFromRequest } from "./src/lib/realtime/utils.ts";
 			export { readerFolderOf } from "./src/lib/promotions/move-utils.ts";
 			export { getMailboxesBase } from "./src/app/(admin)/mailboxes/utils.ts";
+			export { getUserTimeZoneStorageKey, shouldReloadForTimeZoneStorageEvent } from "./src/lib/time/client.ts";
 		`,
 		resolveDir: root,
 		sourcefile: "account-path-entry.ts",
@@ -118,4 +119,56 @@ test("route helpers preserve /u/<index> prefixes cleanly", () => {
 	assert.equal(m.getMailboxesBase("/u/1/settings/mailboxes"), "/u/1/settings/mailboxes");
 	assert.equal(m.getMailboxesBase("/u/1/mailboxes/mb-1"), "/u/1/mailboxes");
 	assert.equal(m.getMailboxesBase("/settings/mailboxes"), "/settings/mailboxes");
+});
+
+test("cross-tab time zone storage events never reload another account tab", () => {
+	assert.equal(m.getUserTimeZoneStorageKey(0), "quetzalmail-user-time-zone:u:0");
+	assert.equal(m.getUserTimeZoneStorageKey(1), "quetzalmail-user-time-zone:u:1");
+	// Another account writing its slot must not reload slot 0.
+	assert.equal(
+		m.shouldReloadForTimeZoneStorageEvent(
+			{
+				key: "quetzalmail-user-time-zone:u:1",
+				oldValue: JSON.stringify({ userId: "u2", timeZone: "UTC" }),
+				newValue: JSON.stringify({ userId: "u2", timeZone: "America/Guatemala" }),
+			},
+			0,
+		),
+		false,
+	);
+	// Initial population or cross-user write on the same key must not reload.
+	assert.equal(
+		m.shouldReloadForTimeZoneStorageEvent(
+			{
+				key: "quetzalmail-user-time-zone:u:0",
+				oldValue: null,
+				newValue: JSON.stringify({ userId: "u1", timeZone: "America/Guatemala" }),
+			},
+			0,
+		),
+		false,
+	);
+	assert.equal(
+		m.shouldReloadForTimeZoneStorageEvent(
+			{
+				key: "quetzalmail-user-time-zone",
+				oldValue: JSON.stringify({ userId: "u1", timeZone: "America/Guatemala" }),
+				newValue: JSON.stringify({ userId: "u2", timeZone: "UTC" }),
+			},
+			null,
+		),
+		false,
+	);
+	// Actual time zone change for the same user in the same slot DOES reload.
+	assert.equal(
+		m.shouldReloadForTimeZoneStorageEvent(
+			{
+				key: "quetzalmail-user-time-zone:u:0",
+				oldValue: JSON.stringify({ userId: "u1", timeZone: "America/Guatemala" }),
+				newValue: JSON.stringify({ userId: "u1", timeZone: "America/New_York" }),
+			},
+			0,
+		),
+		true,
+	);
 });

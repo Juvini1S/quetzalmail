@@ -1,3 +1,4 @@
+import { getAccountScopedStorageKey } from "@/lib/auth/account-path";
 import type { ZonedDay } from "./types";
 
 const fieldFormatters = new Map<string, Intl.DateTimeFormat>();
@@ -58,7 +59,10 @@ export function getUserTimeZone(): string {
 	if (resolvedUserTimeZone) return resolvedUserTimeZone;
 	let zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 	try {
-		const saved = JSON.parse(window.localStorage.getItem("quetzalmail-user-time-zone") ?? "null") as { timeZone?: unknown } | null;
+		const scopedKey = getAccountScopedStorageKey("quetzalmail-user-time-zone");
+		const raw = window.localStorage.getItem(scopedKey)
+			?? (scopedKey !== "quetzalmail-user-time-zone" ? window.localStorage.getItem("quetzalmail-user-time-zone") : null);
+		const saved = JSON.parse(raw ?? "null") as { timeZone?: unknown } | null;
 		if (typeof saved?.timeZone === "string" && isValidTimeZone(saved.timeZone)) zone = normalizeTimeZone(saved.timeZone);
 	} catch { /* Device time remains available without storage. */ }
 	resolvedUserTimeZone = zone;

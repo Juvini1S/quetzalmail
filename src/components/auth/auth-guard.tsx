@@ -6,7 +6,7 @@ import { fetchSessionInfo, peekSessionInfo } from "@/hooks/use-current-user";
 import { parseAccountIndexFromPath, stripAccountPrefix, withAccountPrefix } from "@/lib/auth/account-path";
 import type { AuthGuardProps } from "./auth-guard-types";
 import { LoadingTransition } from "@/components/loading-transition";
-import { saveUserTimeZonePreference } from "@/lib/time/client";
+import { saveUserTimeZonePreference, shouldReloadForTimeZoneStorageEvent } from "@/lib/time/client";
 
 export function AuthGuard({ children, mode = "protected", requireMailbox, requireRole, requirePrimary, requireFeature, allowAuthenticated }: AuthGuardProps) {
 	const rawPathname = usePathname();
@@ -85,11 +85,11 @@ export function AuthGuard({ children, mode = "protected", requireMailbox, requir
 
 	useEffect(() => {
 		const refreshTimeZone = (event: StorageEvent) => {
-			if (event.key === "quetzalmail-user-time-zone") window.location.reload();
+			if (shouldReloadForTimeZoneStorageEvent(event, accountIndex)) window.location.reload();
 		};
 		window.addEventListener("storage", refreshTimeZone);
 		return () => window.removeEventListener("storage", refreshTimeZone);
-	}, []);
+	}, [accountIndex]);
 
 	if (mode === "public") return <>{children}</>;
 	return <LoadingTransition ready={authorized}>{children}</LoadingTransition>;

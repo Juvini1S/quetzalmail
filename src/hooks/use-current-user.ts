@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ACCOUNT_INDEX_HEADER, getBrowserAccountIndex } from "@/lib/auth/account-path";
 import { AUTH_SESSION_CHANGED_EVENT, authFetch } from "@/lib/auth/client";
 
 export type CurrentUser = {
@@ -51,7 +52,9 @@ export function peekSessionInfo(): SessionInfo | null {
 }
 
 async function requestSessionInfo(): Promise<SessionInfo> {
-	const cookieResponse = await fetch("/api/auth/me", { cache: "no-store", signal: AbortSignal.timeout(5_000) });
+	const accountIndex = getBrowserAccountIndex();
+	const headers = accountIndex !== null ? { [ACCOUNT_INDEX_HEADER]: String(accountIndex) } : undefined;
+	const cookieResponse = await fetch("/api/auth/me", { cache: "no-store", headers, signal: AbortSignal.timeout(5_000) });
 	const response = cookieResponse.ok || cookieResponse.status !== 401
 		? cookieResponse
 		: await authFetch("/api/auth/me", { redirectOnUnauthorized: false, signal: AbortSignal.timeout(5_000) });
