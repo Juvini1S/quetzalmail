@@ -6,6 +6,7 @@ export type AuthSessionResponse = {
 	ok?: boolean;
 	token?: string;
 	redirect?: string;
+	accountIndex?: number;
 	error?: string;
 };
 

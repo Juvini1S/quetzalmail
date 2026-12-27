@@ -65,6 +65,10 @@ export function useCompose() {
 	return ctx;
 }
 
+export function useOptionalCompose() {
+	return useContext(ComposeContext);
+}
+
 export function ComposeProvider({ children }: { children: ReactNode }) {
 	const [open, setOpen] = useState(false);
 	const [draftId, setDraftId] = useState<string | null>(null);

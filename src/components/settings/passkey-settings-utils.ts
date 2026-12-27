@@ -114,14 +114,21 @@ export async function addPasskey(name: string, stepUpToken: string, prefetched?:
 	await finishPasskeyAdd({ ceremonyToken: options.ceremonyToken as string, response, name, stepUpToken });
 }
 
-/** Asks the browser to present one saved passkey so the list can identify it. */
-export async function checkPasskey(): Promise<string> {
+export async function requestPasskeyCheckOptions(): Promise<PasskeyOptionsResponse> {
 	const optionsRes = await authFetch("/api/settings/passkeys/check/options", {
 		method: "POST",
 		redirectOnUnauthorized: false,
 	});
 	const options = (await optionsRes.json()) as PasskeyOptionsResponse;
 	if (!optionsRes.ok || !options.options || !options.ceremonyToken) throw requestError(options, "Could not start the passkey check");
+	return options;
+}
+
+/** Asks the browser to present one saved passkey so the list can identify it. Uses pre-fetched options when available to preserve iOS Safari user activation. */
+export async function checkPasskey(prefetched?: PasskeyOptionsResponse | null): Promise<string> {
+	const options = prefetched?.options && prefetched.ceremonyToken
+		? prefetched
+		: await requestPasskeyCheckOptions();
 	const response = await startAuthentication({ optionsJSON: options.options as Parameters<typeof startAuthentication>[0]["optionsJSON"] });
 	const res = await authFetch("/api/settings/passkeys/check/verify", {
 		method: "POST",

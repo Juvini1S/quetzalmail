@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { stripAccountPrefix } from "@/lib/auth/account-path";
 import { Skeleton, SkeletonRows } from "@/components/ui/skeleton";
 
 function HeaderBar({ tabs = 0 }: { tabs?: number }) {
@@ -87,7 +88,7 @@ const MAIL_PREFIXES = ["/inbox", "/promotions", "/sent", "/drafts", "/starred", 
 
 /** Placeholder shown while auth resolves, shaped like the page being opened so the layout does not jump. */
 export function RouteSkeleton() {
-	const pathname = usePathname() ?? "";
+	const pathname = stripAccountPrefix(usePathname() ?? "");
 	// The launcher shows nothing until it is ready.
 	if (pathname === "/launch") return null;
 	if (pathname === "/calendar" || pathname.startsWith("/calendar/")) return <CalendarSkeleton />;

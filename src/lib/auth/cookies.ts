@@ -1,4 +1,5 @@
-import { cookies } from "next/headers";
+import * as nextHeaders from "next/headers";
+import { ACCOUNTS_COOKIE, getAccountTokenAtIndex, parseAccountIndexFromRequest } from "@/lib/auth/account-path";
 import { SESSION_COOKIE, getUserFromSession } from "@/lib/auth/session";
 import { hasValidSessionMutationOrigin } from "./origin";
 import { UnauthorizedError } from "./unauthorized";
@@ -10,6 +11,16 @@ function getBearerToken(request?: Request): string | undefined {
 	if (!authorization?.startsWith("Bearer ")) return undefined;
 	const token = authorization.slice(7).trim();
 	return token || undefined;
+}
+
+async function readServerRequestHeaders(): Promise<{ get(name: string): string | null } | null> {
+	const headersFn = (nextHeaders as { headers?: () => Promise<{ get(name: string): string | null }> }).headers;
+	if (typeof headersFn !== "function") return null;
+	try {
+		return await headersFn();
+	} catch {
+		return null;
+	}
 }
 
 export async function getCurrentUser(env: CloudflareEnv, request?: Request) {
@@ -24,8 +35,12 @@ export async function getCurrentUser(env: CloudflareEnv, request?: Request) {
 	// Bearer tokens (handled above) are not sent automatically by browsers and are exempt.
 	if (request && MUTATING_METHODS.has(request.method.toUpperCase()) && !hasValidSessionMutationOrigin(request)) return null;
 
-	const jar = await cookies();
-	const token = jar.get(SESSION_COOKIE)?.value;
+	const jar = await nextHeaders.cookies();
+	const headerStore = request ? request.headers : await readServerRequestHeaders();
+	const accountIndex = parseAccountIndexFromRequest(request, headerStore);
+	const token = accountIndex !== null
+		? getAccountTokenAtIndex(jar.get(ACCOUNTS_COOKIE)?.value, jar.get(SESSION_COOKIE)?.value, accountIndex)
+		: jar.get(SESSION_COOKIE)?.value;
 	const user = await getUserFromSession(env, token);
 	return user?.disabled || user?.deletedAt ? null : user;
 }

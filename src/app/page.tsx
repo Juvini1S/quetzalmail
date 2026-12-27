@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
+import * as nextHeaders from "next/headers";
 import { BrandWordmark } from "@/components/brand-wordmark";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { heroMessages, sidebarItems } from "./utils";
 import { Inbox, Mail, Search, ShieldCheck } from "@/components/icons";
 import { getServerTranslator } from "@/lib/i18n/server";
+import { ACCOUNTS_COOKIE, getOrderedAccountTokens, parseAccountIndexFromRequest, withAccountPrefix } from "@/lib/auth/account-path";
 import { getCurrentUser } from "@/lib/auth/cookies";
+import { SESSION_COOKIE } from "@/lib/auth/session";
 import { getEnv } from "@/lib/cloudflare";
 import { getLandingPath } from "@/lib/apps/landing";
 import { LanguageSelector } from "@/components/language-selector";
@@ -26,6 +29,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
+  const headersFn = (nextHeaders as { headers?: () => Promise<{ get(name: string): string | null }> }).headers;
+  const headerStore = typeof headersFn === "function" ? await headersFn().catch(() => null) : null;
+  const accountIndex = parseAccountIndexFromRequest(undefined, headerStore);
   const [branding, t, sessionUser] = await Promise.all([
     getHomeBranding(),
     getServerTranslator(),
@@ -33,7 +39,17 @@ export default async function HomePage() {
     getCurrentUser(getEnv()).catch(() => null),
   ]);
   // Signed-in users skip the landing page; the inbox restores their last-used mailbox.
-  if (sessionUser && !sessionUser.disabled) redirect(await getLandingPath(getEnv(), sessionUser));
+  if (sessionUser && !sessionUser.disabled) {
+    let resolvedAccountIndex = accountIndex;
+    if (resolvedAccountIndex === null) {
+      const jar = await nextHeaders.cookies().catch(() => null);
+      const sessionToken = jar?.get(SESSION_COOKIE)?.value;
+      const ordered = getOrderedAccountTokens(jar?.get(ACCOUNTS_COOKIE)?.value, sessionToken);
+      const matched = sessionToken ? ordered.indexOf(sessionToken) : -1;
+      resolvedAccountIndex = matched >= 0 ? matched : 0;
+    }
+    redirect(withAccountPrefix(await getLandingPath(getEnv(), sessionUser), resolvedAccountIndex));
+  }
 
   // Render the signed-in account from the server response so the header does not
   // wait for hydration and an /api/auth/me round trip before showing it.

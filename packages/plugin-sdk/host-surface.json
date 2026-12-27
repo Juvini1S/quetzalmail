@@ -119,6 +119,7 @@
 	"lib/apps/gate",
 	"lib/apps/mail-app",
 	"lib/apps/registers",
+	"lib/auth/account-path",
 	"lib/auth/admin",
 	"lib/auth/app-passwords",
 	"lib/auth/client",

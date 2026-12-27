@@ -3411,5 +3411,10 @@
 	"search.filters.hasAttachment": "Hat Anhang",
 	"search.filters.starred": "Nur markierte",
 	"search.filters.clear": "Zurücksetzen",
-	"search.filters.apply": "Suchen"
+	"search.filters.apply": "Suchen",
+	"contextMenu.labelAs": "Label zuweisen",
+	"contextMenu.removeStar": "Markierung entfernen",
+	"contextMenu.searchFrom": "E-Mails von {sender} suchen",
+	"contextMenu.openInNewTab": "In neuem Tab öffnen",
+	"contextMenu.noLabels": "Noch keine Labels"
 }

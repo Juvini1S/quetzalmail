@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { ACCOUNTS_COOKIE, rememberLogin } from "@/lib/auth/accounts";
+import { ACCOUNTS_COOKIE, addAccountTokenWithIndex, cookieOptions } from "@/lib/auth/accounts";
 import { createSession, SESSION_COOKIE } from "@/lib/auth/session";
 import { recordAuthActivity } from "@/lib/auth/activity";
 import type { AuthActivityAction } from "@/lib/auth/activity-types";
@@ -17,11 +17,28 @@ export async function completeLogin(
 ): Promise<NextResponse> {
 	const token = await createSession(env, userId);
 	await recordAuthActivity(env, { action: options.activity ?? "auth.login", userId, request });
+	const accountsJar = await cookies();
+	let serializedAccounts: string | null = null;
+	let accountIndex: number | null = null;
+	try {
+		const added = await addAccountTokenWithIndex(
+			env,
+			accountsJar.get(ACCOUNTS_COOKIE)?.value,
+			token,
+			accountsJar.get(SESSION_COOKIE)?.value,
+		);
+		serializedAccounts = added.serialized;
+		accountIndex = added.index;
+	} catch (error) {
+		console.error("Could not record signed-in account", error);
+	}
+
 	const response = NextResponse.json({
 		ok: true,
 		token,
 		// "/" lands on the inbox, or on the first app when Email is off.
 		redirect: "/",
+		...(accountIndex !== null ? { accountIndex } : {}),
 		...options.body,
 	});
 	response.headers.set("Cache-Control", "no-store");
@@ -32,7 +49,8 @@ export async function completeLogin(
 		path: "/",
 		maxAge: 60 * 60 * 24 * 30,
 	});
-	const accountsJar = await cookies();
-	await rememberLogin(env, response, accountsJar.get(ACCOUNTS_COOKIE)?.value, token, accountsJar.get(SESSION_COOKIE)?.value);
+	if (serializedAccounts !== null) {
+		response.cookies.set(ACCOUNTS_COOKIE, serializedAccounts, cookieOptions());
+	}
 	return response;
 }

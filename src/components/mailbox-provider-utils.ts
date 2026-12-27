@@ -1,4 +1,5 @@
 import { authFetch, getClientSessionToken } from "@/lib/auth/client";
+import { getAccountScopedStorageKey, getBrowserAccountIndex } from "@/lib/auth/account-path";
 import type { MailboxOption } from "./mailbox-provider";
 
 import type { MailboxOptionsCache } from "./mailbox-provider-types";
@@ -6,6 +7,10 @@ import type { MailboxOptionsCache } from "./mailbox-provider-types";
 const mailboxOptions = new Map<string, MailboxOptionsCache>();
 export const SELECTED_MAILBOX_STORAGE_KEY = "selected-mailbox-id";
 export const MAILBOX_OPTIONS_CHANGED_EVENT = "mailflare:mailbox-options-changed";
+
+export function getSelectedMailboxStorageKey(): string {
+	return getAccountScopedStorageKey(SELECTED_MAILBOX_STORAGE_KEY);
+}
 
 /**
  * The primary mailbox is the one at the account address; it is the only mailbox
@@ -23,12 +28,14 @@ export function clearMailboxesCache() {
 export function clearMailboxClientState() {
 	clearMailboxesCache();
 	if (typeof window !== "undefined") {
-		localStorage.removeItem(SELECTED_MAILBOX_STORAGE_KEY);
+		localStorage.removeItem(getSelectedMailboxStorageKey());
 	}
 }
 
 export async function fetchMailboxOptions(force = false, selectionOnly = false): Promise<MailboxOption[]> {
-	const key = JSON.stringify([getClientSessionToken(), selectionOnly]);
+	const accountIndex = getBrowserAccountIndex();
+	const scopeKey = accountIndex !== null ? `u:${accountIndex}` : getClientSessionToken();
+	const key = JSON.stringify([scopeKey, selectionOnly]);
 	const options: MailboxOptionsCache = mailboxOptions.get(key) ?? {};
 	if (options.request) return options.request;
 	if (!force && options.cached) return options.cached;

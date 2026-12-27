@@ -5,24 +5,33 @@ import { isSameOriginRequest } from "@/lib/auth/origin";
 import {
 	ACCOUNTS_COOKIE,
 	cookieOptions,
+	getAccountTokenAtIndex,
+	getOrderedAccountTokens,
 	parseAccountTokens,
 	resolveAccounts,
 	serializeAccountTokens,
 } from "@/lib/auth/accounts";
+import { parseAccountIndexFromRequest } from "@/lib/auth/account-path";
 import { deleteSession, getSessionTokenFromRequestHeaders, SESSION_COOKIE } from "@/lib/auth/session";
 
 /** Accounts signed in on this browser. Tokens are never returned. */
 export async function GET(request: Request) {
 	const env = getEnv();
 	const jar = await cookies();
-	const active = getSessionTokenFromRequestHeaders(request);
+	const requestedIndex = parseAccountIndexFromRequest(request);
+	const active = requestedIndex !== null
+		? getAccountTokenAtIndex(jar.get(ACCOUNTS_COOKIE)?.value, jar.get(SESSION_COOKIE)?.value, requestedIndex)
+		: (getSessionTokenFromRequestHeaders(request) ?? jar.get(SESSION_COOKIE)?.value);
 	// Include the current session so accounts signed in before this cookie existed still list.
-	const accounts = await resolveAccounts(
-		env,
-		Array.from(new Set(parseAccountTokens(jar.get(ACCOUNTS_COOKIE)?.value).concat(active ?? []))),
-	);
+	const orderedTokens = getOrderedAccountTokens(jar.get(ACCOUNTS_COOKIE)?.value, jar.get(SESSION_COOKIE)?.value);
+	const withActive = active && !orderedTokens.includes(active) ? [...orderedTokens, active] : orderedTokens;
+	const accounts = await resolveAccounts(env, withActive);
 	const response = NextResponse.json({
-		accounts: accounts.map(({ token, avatarKey, ...account }) => ({ ...account, active: token === active })),
+		accounts: accounts.map(({ token, avatarKey, ...account }) => ({
+			...account,
+			index: withActive.indexOf(token),
+			active: token === active,
+		})),
 	});
 	response.headers.set("Cache-Control", "no-store");
 	return response;
@@ -35,7 +44,10 @@ export async function DELETE(request: Request) {
 	const body = (await request.json().catch(() => null)) as { userId?: unknown } | null;
 	const userId = typeof body?.userId === "string" ? body.userId : "";
 	const jar = await cookies();
-	const active = getSessionTokenFromRequestHeaders(request) ?? jar.get(SESSION_COOKIE)?.value;
+	const requestedIndex = parseAccountIndexFromRequest(request);
+	const active = requestedIndex !== null
+		? getAccountTokenAtIndex(jar.get(ACCOUNTS_COOKIE)?.value, jar.get(SESSION_COOKIE)?.value, requestedIndex)
+		: (getSessionTokenFromRequestHeaders(request) ?? jar.get(SESSION_COOKIE)?.value);
 	const accounts = await resolveAccounts(env, parseAccountTokens(jar.get(ACCOUNTS_COOKIE)?.value));
 	const target = accounts.find((account) => account.userId === userId);
 	if (!target) return NextResponse.json({ error: "Account not found" }, { status: 404 });

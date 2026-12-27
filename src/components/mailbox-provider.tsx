@@ -12,13 +12,19 @@ import type { ReactNode } from "react";
 import {
 	clearMailboxesCache,
 	fetchMailboxOptions,
+	getSelectedMailboxStorageKey,
 	isIdentityMailbox,
-	SELECTED_MAILBOX_STORAGE_KEY,
 } from "./mailbox-provider-utils";
 import {
 	AUTH_SESSION_CHANGED_EVENT,
 	getClientSessionToken,
 } from "@/lib/auth/client";
+import { getBrowserAccountIndex } from "@/lib/auth/account-path";
+
+function mailboxScopeKey(): string | null {
+	const accountIndex = getBrowserAccountIndex();
+	return accountIndex !== null ? `u:${accountIndex}` : getClientSessionToken();
+}
 import { PROFILE_NAME_CHANGED_EVENT } from "@/lib/profile/name-client";
 import { PROFILE_AVATAR_CHANGED_EVENT } from "@/lib/profile/avatar-client";
 import type { AuthSessionChangedDetail } from "@/lib/auth/client-types";
@@ -69,15 +75,16 @@ export function MailboxProvider({ children }: { children: ReactNode }) {
 
 	const loadMailboxes = useCallback(() => {
 		const id = ++loadId.current;
-		const sessionToken = getClientSessionToken();
-		const isCurrent = () => id === loadId.current && sessionToken === getClientSessionToken();
+		const sessionToken = mailboxScopeKey();
+		const isCurrent = () => id === loadId.current && sessionToken === mailboxScopeKey();
 
 		fetchMailboxOptions(false, true)
 			.then((items) => {
 				if (!isCurrent()) return;
 				setMailboxes(items);
 
-				const storedId = localStorage.getItem(SELECTED_MAILBOX_STORAGE_KEY);
+				const storageKey = getSelectedMailboxStorageKey();
+				const storedId = localStorage.getItem(storageKey);
 				if (storedId) {
 					const found = items.find((mb) => mb.id === storedId);
 					if (found) {
@@ -89,7 +96,7 @@ export function MailboxProvider({ children }: { children: ReactNode }) {
 				const primary = items.find((mb) => mb.isPrimary) ?? items[0] ?? null;
 				if (primary) {
 					setSelectedMailboxState(primary);
-					localStorage.setItem(SELECTED_MAILBOX_STORAGE_KEY, primary.id);
+					localStorage.setItem(storageKey, primary.id);
 				}
 			})
 			.catch(() => {})
@@ -155,11 +162,12 @@ export function MailboxProvider({ children }: { children: ReactNode }) {
 
 	const setSelectedMailbox = useCallback((mb: MailboxOption | null) => {
 		setSelectedMailboxState((current) => (current?.id === mb?.id ? current : mb));
+		const storageKey = getSelectedMailboxStorageKey();
 		if (mb) {
 			setMailboxes((items) => items.map((item) => (item.id === mb.id && item !== mb ? mb : item)));
-			localStorage.setItem(SELECTED_MAILBOX_STORAGE_KEY, mb.id);
+			localStorage.setItem(storageKey, mb.id);
 		} else {
-			localStorage.removeItem(SELECTED_MAILBOX_STORAGE_KEY);
+			localStorage.removeItem(storageKey);
 		}
 	}, []);
 

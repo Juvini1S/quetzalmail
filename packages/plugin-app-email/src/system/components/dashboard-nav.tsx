@@ -57,6 +57,7 @@ import { SidebarFooter } from "@mailflare/plugin-sdk/host/components/sidebar-foo
 import { SidebarHeader } from "@mailflare/plugin-sdk/host/components/sidebar-header";
 import { SidebarScaffold } from "@mailflare/plugin-sdk/host/components/sidebar-scaffold";
 import { useSidebar } from "@mailflare/plugin-sdk/host/components/sidebar-state";
+import { stripAccountPrefix } from "@mailflare/plugin-sdk/host/lib/auth/account-path";
 
 const links = [
   { href: "/compose", labelKey: "navigation.compose", icon: MailPlus, primary: true },
@@ -106,7 +107,7 @@ function NavToggle({ expanded, onClick, collapsedLabel, expandedLabel }: { expan
 export function DashboardNav({ className }: { className?: string }) {
   const { t } = useLanguage();
   const { minimal, mobile } = useSidebar();
-  const pathname = usePathname();
+  const pathname = stripAccountPrefix(usePathname());
   // Storage is read after hydration so the server and first client render agree.
   const hydrated = useSyncExternalStore(subscribeNothing, hydratedOnClient, hydratedOnServer);
   const [moreOpenChoice, setMoreOpen] = useState<boolean | null>(null);

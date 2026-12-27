@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import { alertDialog } from "@mailflare/plugin-sdk/host/components/ui/confirm-dialog";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { CalendarClock } from "@mailflare/plugin-sdk/host/components/icons";
 import { useLanguage } from "@mailflare/plugin-sdk/host/components/language-provider";
 import { useCompose } from "@mailflare/plugin-sdk/host/components/compose/compose-context";
 import { authFetch } from "@mailflare/plugin-sdk/host/lib/auth/client";
+import { parseAccountIndexFromPath, withAccountPrefix } from "@mailflare/plugin-sdk/host/lib/auth/account-path";
 import { clearMessageDetailCache } from "@mailflare/plugin-sdk/host/lib/messages/detail-cache";
 import { ScheduledSendReschedule } from "./scheduled-send-reschedule";
 import { formatScheduledSendTime } from "@mailflare/plugin-sdk/host/components/messages/scheduled-send-utils";
@@ -15,6 +16,7 @@ import { formatScheduledSendTime } from "@mailflare/plugin-sdk/host/components/m
  * cancelling returns it to Drafts. */
 export function ScheduledSendBanner({ messageId, scheduledAt, onRescheduled }: { messageId: string; scheduledAt: string; onRescheduled?: (scheduledAt: string) => void }) {
 	const { t } = useLanguage();
+	const pathname = usePathname();
 	const router = useRouter();
 	const { openDraftComposer } = useCompose();
 	const [cancelling, setCancelling] = useState(false);
@@ -27,7 +29,7 @@ export function ScheduledSendBanner({ messageId, scheduledAt, onRescheduled }: {
 			if (!response.ok) throw new Error("Unable to cancel");
 			clearMessageDetailCache();
 			window.dispatchEvent(new Event("quetzalmail:messages-changed"));
-			router.push("/drafts");
+			router.push(withAccountPrefix("/drafts", parseAccountIndexFromPath(pathname)));
 			if (edit) openDraftComposer(messageId);
 		} catch {
 			void alertDialog(t("schedule.cancelFailed"));

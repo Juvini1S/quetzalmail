@@ -2,6 +2,14 @@ import { and, eq, gt, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import { sessions, users } from "@/db/schema";
 import { hashSessionToken, SESSION_COOKIE } from "@/lib/auth/session";
+import {
+	ACCOUNTS_COOKIE,
+	getAccountTokenAtIndex,
+	getOrderedAccountTokens,
+	MAX_ACCOUNTS,
+	parseAccountTokens,
+	serializeAccountTokens,
+} from "./account-path";
 
 /**
  * Browser-wide set of signed-in accounts. Holds session tokens only; the
@@ -9,18 +17,15 @@ import { hashSessionToken, SESSION_COOKIE } from "@/lib/auth/session";
  * is useless unless it is already a live session in the database, so the
  * cookie needs no signature of its own.
  */
-export const ACCOUNTS_COOKIE = "ep_accounts";
-export const MAX_ACCOUNTS = 5;
+export {
+	ACCOUNTS_COOKIE,
+	getAccountTokenAtIndex,
+	getOrderedAccountTokens,
+	MAX_ACCOUNTS,
+	parseAccountTokens,
+	serializeAccountTokens,
+};
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
-
-export function parseAccountTokens(value: string | undefined): string[] {
-	if (!value) return [];
-	return Array.from(new Set(value.split(".").filter(Boolean))).slice(0, MAX_ACCOUNTS);
-}
-
-export function serializeAccountTokens(tokens: string[]): string {
-	return tokens.join(".");
-}
 
 export function cookieOptions(maxAge = COOKIE_MAX_AGE) {
 	return {
@@ -55,7 +60,7 @@ export async function resolveAccounts(env: CloudflareEnv, tokens: string[]): Pro
 	const accounts: AccountSummary[] = [];
 	for (let i = 0; i < tokens.length; i++) {
 		const user = byHash.get(hashes[i]);
-		if (!user || user.disabled) continue;
+		if (!user || user.disabled || user.deletedAt) continue;
 		accounts.push({
 			userId: user.id,
 			email: user.email,
@@ -68,18 +73,36 @@ export async function resolveAccounts(env: CloudflareEnv, tokens: string[]): Pro
 	return accounts;
 }
 
-/** Add `token` to the set, replacing older entries for the same user. */
+/** Add `token` to the set, replacing an older entry for the same user in-place so `/u/<index>` slots stay stable. */
+export async function addAccountTokenWithIndex(
+	env: CloudflareEnv,
+	existing: string | undefined,
+	token: string,
+	previousActive?: string,
+): Promise<{ serialized: string; index: number }> {
+	// The session being replaced may predate the accounts cookie; keep it.
+	const current = await resolveAccounts(env, parseAccountTokens(existing).concat(previousActive ?? []));
+	const [added] = await resolveAccounts(env, [token]);
+	const existingIndex = added ? current.findIndex((account) => account.userId === added.userId) : -1;
+	let nextTokens: string[];
+	let index: number;
+	if (existingIndex !== -1) {
+		nextTokens = current.map((account, i) => (i === existingIndex ? token : account.token));
+		index = existingIndex;
+	} else {
+		nextTokens = [...current.map((account) => account.token), token].slice(-MAX_ACCOUNTS);
+		index = nextTokens.length - 1;
+	}
+	return { serialized: serializeAccountTokens(nextTokens), index };
+}
+
 export async function addAccountToken(
 	env: CloudflareEnv,
 	existing: string | undefined,
 	token: string,
 	previousActive?: string,
 ): Promise<string> {
-	// The session being replaced may predate the accounts cookie; keep it.
-	const current = await resolveAccounts(env, parseAccountTokens(existing).concat(previousActive ?? []));
-	const [added] = await resolveAccounts(env, [token]);
-	const kept = current.filter((account) => account.userId !== added?.userId).map((account) => account.token);
-	return serializeAccountTokens([...kept, token].slice(-MAX_ACCOUNTS));
+	return (await addAccountTokenWithIndex(env, existing, token, previousActive)).serialized;
 }
 
 /**
@@ -92,11 +115,14 @@ export async function rememberLogin(
 	existing: string | undefined,
 	token: string,
 	previousActive?: string,
-): Promise<void> {
+): Promise<number | null> {
 	try {
-		response.cookies.set(ACCOUNTS_COOKIE, await addAccountToken(env, existing, token, previousActive), cookieOptions());
+		const { serialized, index } = await addAccountTokenWithIndex(env, existing, token, previousActive);
+		response.cookies.set(ACCOUNTS_COOKIE, serialized, cookieOptions());
+		return index;
 	} catch (error) {
 		console.error("Could not record signed-in account", error);
+		return null;
 	}
 }
 

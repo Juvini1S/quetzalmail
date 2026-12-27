@@ -3,6 +3,7 @@
 import { createElement, useCallback, useMemo, useState } from "react";
 import { confirmDestructive, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, Toolbar, ToolbarOverflow, type ToolbarAction } from "@mailflare/plugin-sdk/host/design-system";
 import { usePathname, useRouter } from "next/navigation";
+import { parseAccountIndexFromPath, withAccountPrefix } from "@mailflare/plugin-sdk/host/lib/auth/account-path";
 import { Archive, ArchiveRestore, Ban, BellOff, Clock, FileCode2, Forward, Inbox, Note, Reply, ReplyAll, ShieldAlert, ShieldCheck, Tag, Trash2 } from "@mailflare/plugin-sdk/host/components/icons";
 import { useLanguage } from "@mailflare/plugin-sdk/host/components/language-provider";
 import { useSelectedMailbox } from "@mailflare/plugin-sdk/host/components/mailbox-provider";
@@ -96,13 +97,13 @@ export function MessageActions({
 		setError(null);
 		try {
 			await runSingleMessageAction(messageId, "delete");
-			router.push(autoAdvance() ?? getMessageBackHref(direction, status));
+			router.push(autoAdvance() ?? withAccountPrefix(getMessageBackHref(direction, status), parseAccountIndexFromPath(pathname)));
 			router.refresh();
 		} catch (deleteError) {
 			setError(deleteError instanceof PartialDeleteError ? t("actions.error.deleteSkipped") : t("actions.error.delete"));
 			setPendingAction(null);
 		}
-	}, [messageId, direction, status, router, t, autoAdvance]);
+	}, [messageId, direction, status, pathname, router, t, autoAdvance]);
 	const onTrashClick = () => (canDeleteForever ? void deleteForever() : void runAction("trash"));
 	const trashLabel = canDeleteForever ? t("common.deleteForever") : t("actions.moveToTrash");
 

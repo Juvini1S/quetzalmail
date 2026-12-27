@@ -1,4 +1,5 @@
 import type { PluralKey, TranslationKey } from "@/lib/i18n/types";
+import { stripAccountPrefix } from "@/lib/auth/account-path";
 
 export type MoveTarget = "promotions" | "inbox";
 export type MoveSummary = { total: number; moved: number; failed: number; changed: number };
@@ -15,7 +16,7 @@ export function canMoveCategory(input: { mode: string | undefined; permission: s
 
 /** The list a reader page was opened from, by its path: only Inbox and Promotions offer a move, as their list rows do. */
 export function readerFolderOf(pathname: string): "inbox" | "promotions" | "other" {
-	const first = pathname.split("/")[1];
+	const first = stripAccountPrefix(pathname).split("/")[1];
 	return first === "inbox" || first === "promotions" ? first : "other";
 }
 

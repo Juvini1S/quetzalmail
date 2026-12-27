@@ -4,6 +4,7 @@ import "./style.css"
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { stripAccountPrefix } from "@/lib/auth/account-path";
 import { createPortal } from "react-dom";
 import { ArrowLeft, HelpCircle, ListChecks, Maximize2, MessageCircle, Minimize2, Pause, PauseCircle, Plus, Send, Server, Settings2, Sparkles, Square, Trash2, X } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
@@ -80,7 +81,7 @@ export function AgentPanel({ open, fullSize, onClose, onToggleFullSize, variant 
 	// An approval answered while a reply is still streaming resumes once it ends.
 	const resumeRef = useRef(false);
 	const mailboxId = selectedMailbox?.id;
-	const selectedMessageId = pathname.match(/^\/(?:inbox|sent|archived|spam|trash|starred|snoozed|folders\/[^/]+)\/([^/]+)/)?.[1] ?? null;
+	const selectedMessageId = stripAccountPrefix(pathname).match(/^\/(?:inbox|sent|archived|spam|trash|starred|snoozed|folders\/[^/]+)\/([^/]+)/)?.[1] ?? null;
 	const openEmailIdRef = useRef<string | null>(null);
 	const welcomePrompts = [
 		...(selectedMessageId ? [

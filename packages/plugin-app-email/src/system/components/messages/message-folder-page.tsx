@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { confirmDestructive, alertDialog } from "@mailflare/plugin-sdk/host/components/ui/confirm-dialog";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 import { Archive, Calendar04, ChevronLeft, ChevronRight, ListFilter, Mail, MailOpen, Star, Trash2 } from "@mailflare/plugin-sdk/host/components/icons";
@@ -12,7 +12,8 @@ import { Checkbox } from "@mailflare/plugin-sdk/host/components/ui/checkbox";
 import { Tooltip } from "@mailflare/plugin-sdk/host/components/ui/tooltip";
 import { useMailSearch } from "@mailflare/plugin-sdk/host/components/mail-search/mail-search-context";
 import { useSelectedMailbox } from "@mailflare/plugin-sdk/host/components/mailbox-provider";
-import { SELECTED_MAILBOX_STORAGE_KEY } from "@mailflare/plugin-sdk/host/components/mailbox-provider-utils";
+import { getSelectedMailboxStorageKey } from "@mailflare/plugin-sdk/host/components/mailbox-provider-utils";
+import { parseAccountIndexFromPath, withAccountPrefix } from "@mailflare/plugin-sdk/host/lib/auth/account-path";
 import { fetchMessageList, getMessageQueryParams } from "@mailflare/plugin-sdk/host/hooks/utils";
 import { usePageLoading } from "@mailflare/plugin-sdk/host/components/page-loading";
 import { formatScheduledSendTime } from "@mailflare/plugin-sdk/host/components/messages/scheduled-send-utils";
@@ -31,6 +32,7 @@ import type { MessageListPageData } from "./message-list-pages-types";
 import { getEmptyPageOffset } from "./page-offset";
 import { SwipeableRow } from "./swipeable-row";
 import { MessageListRowActions } from "./message-list-row-actions";
+import { MessageRowContextMenu, type RowContextMenuState } from "./message-row-context-menu";
 import { dispatchMessageCountsDelta, toggleMessageStar } from "./message-list-row-actions-utils";
 import { useMessageNavigation } from "./message-navigation";
 import { rememberOpenedUnreadMessage } from "./message-detail-navigation-utils";
@@ -80,6 +82,7 @@ function supportsRowActions(folder: MessageFolderConfig["folder"]): boolean {
 /** Whether the action takes the row out of the folder that is on screen. */
 function removesMessageFromFolder(config: MessageFolderConfig, action: RowMessageAction): boolean {
 	if (action === "archive" || action === "trash") return true;
+	if (action === "spam") return config.folder !== "spam";
 	if (action === "inbox") {
 		return config.folder === "archived" || config.folder === "spam" || config.folder === "trash" || !!config.folderId;
 	}
@@ -117,6 +120,7 @@ function getTodayKey(): string {
 function MessageListRowComponent({
 	message,
 	config,
+	hrefPrefix,
 	selected,
 	active = false,
 	opening = false,
@@ -124,6 +128,7 @@ function MessageListRowComponent({
 	currentAccountName,
 	onSelectedChange,
 	onMessageAction,
+	onContextMenu,
 	onOpening,
 	onSnoozeChange,
 	showCompactRowActions = false,
@@ -152,7 +157,7 @@ function MessageListRowComponent({
 	const draggable = config.folder === "inbox" && message.direction === "inbound";
 	const party = getMessageParty(rowMessage, config.folder, currentAccountName, t);
 	const preview = getMessagePreview(rowMessage, config.folder, t);
-	const href = `${config.hrefPrefix}/${message.id}`;
+	const href = `${hrefPrefix ?? config.hrefPrefix}/${message.id}`;
 	const navigation = useMessageNavigation(href, rowMessage);
 
 	// Which folder counts a read flip on this row moves; see unreadDeltas.
@@ -218,6 +223,7 @@ function MessageListRowComponent({
 		const compactRow = (
 			<div
 				role={swipeable ? undefined : "listitem"}
+				onContextMenu={(event) => onContextMenu?.(event, rowMessage, href, party)}
 				className={`group relative grid grid-cols-[20px_minmax(0,1fr)] gap-3 border-l-2 px-4 py-3 bg-(--row-bg) transition-colors ${active || opening
 					? "border-l-emerald-600 [--row-bg:var(--color-emerald-50)]"
 					: selected
@@ -380,7 +386,7 @@ function MessageListRowComponent({
 
 	if (config.folder === "drafts") {
 		return (
-			<div role="listitem" className={className}>
+			<div role="listitem" className={className} onContextMenu={(event) => onContextMenu?.(event, rowMessage, href, party)}>
 				<Checkbox
 					checked={selected}
 					onChange={(event) => onSelectedChange(message.id, event.target.checked)}
@@ -396,6 +402,7 @@ function MessageListRowComponent({
 		<div
 			role="listitem"
 			className={className}
+			onContextMenu={(event) => onContextMenu?.(event, rowMessage, href, party)}
 			draggable={draggable}
 			onDragStart={(event) => {
 				if (!draggable) return;
@@ -434,8 +441,12 @@ export function MessageFolderPage({
 	const { t } = useLanguage();
 	const title = config.titleKey ? t(config.titleKey) : config.title;
 	const { selectedMailbox, isLoading: mailboxesLoading } = useSelectedMailbox();
-	const { query } = useMailSearch();
+	const { query, setQuery } = useMailSearch();
+	const pathname = usePathname();
+	const accountIndex = parseAccountIndexFromPath(pathname);
+	const resolvedHrefPrefix = withAccountPrefix(config.hrefPrefix, accountIndex);
 	const router = useRouter();
+	const [contextMenu, setContextMenu] = useState<RowContextMenuState | null>(null);
 	const isMobile = useIsMobile();
 	const hasHover = useHasHover();
 	const compactRowActions = compact && hasHover;
@@ -490,7 +501,7 @@ export function MessageFolderPage({
 	};
 	useEffect(() => {
 		if (!mailboxesLoading || config.folder !== "inbox" || config.folderId) return;
-		const rememberedMailbox = localStorage.getItem(SELECTED_MAILBOX_STORAGE_KEY);
+		const rememberedMailbox = localStorage.getItem(getSelectedMailboxStorageKey());
 		if (!rememberedMailbox) return;
 		const params = getMessageQueryParams(config.folder, rememberedMailbox, {
 			query,
@@ -633,12 +644,12 @@ export function MessageFolderPage({
 			const currentSelectedMessageId = selectedMessageIdRef.current;
 			if (!currentSelectedMessageId || !removesMessageFromFolder(config, action)) return;
 			if (!affectedIds.includes(currentSelectedMessageId)) return;
-			if (isCurrentMessageRoute(config.hrefPrefix, currentSelectedMessageId)) router.push(config.hrefPrefix);
+			if (isCurrentMessageRoute(resolvedHrefPrefix, currentSelectedMessageId)) router.push(resolvedHrefPrefix);
 		}).catch((error) => {
 			setActionError(error instanceof PartialDeleteError ? t("actions.error.deleteSkipped") : t("actions.error.update"));
 			throw error;
 		});
-	}, [config, expandSelectedIds, router, t]);
+	}, [config, expandSelectedIds, resolvedHrefPrefix, router, t]);
 
 	const handleSnoozeChange = useCallback((messageId: string, snoozed: boolean) => {
 		const currentSelectedMessageId = selectedMessageIdRef.current;
@@ -646,8 +657,8 @@ export function MessageFolderPage({
 		const removesOpenMessage = snoozed
 			? config.folder === "inbox" && !config.folderId
 			: config.folder === "snoozed";
-		if (removesOpenMessage && isCurrentMessageRoute(config.hrefPrefix, currentSelectedMessageId)) router.push(config.hrefPrefix);
-	}, [config.folder, config.folderId, config.hrefPrefix, router]);
+		if (removesOpenMessage && isCurrentMessageRoute(resolvedHrefPrefix, currentSelectedMessageId)) router.push(resolvedHrefPrefix);
+	}, [config.folder, config.folderId, resolvedHrefPrefix, router]);
 
 	function toggleAllVisible(selected: boolean) {
 		const visibleIds = new Set(messages.map((message) => message.id));
@@ -770,11 +781,54 @@ export function MessageFolderPage({
 		/>
 	);
 
+	const handleRowContextMenu = useCallback(
+		(event: MouseEvent, message: Message, href: string, senderLabel: string) => {
+			event.preventDefault();
+			const bulkMode = selectedIdSet.has(message.id) && selectedIds.length > 1;
+			setContextMenu({
+				x: event.clientX,
+				y: event.clientY,
+				message,
+				href,
+				senderLabel,
+				bulkMode,
+				selectedCount: selectedIds.length,
+				hasUnreadSelection,
+				promotionTarget: canMovePromotions(message) ? moveTargetFor(message.category) : undefined,
+			});
+		},
+		[canMovePromotions, hasUnreadSelection, selectedIdSet, selectedIds.length],
+	);
+
+	const handleStarToggled = useCallback(
+		(messageId: string, starred: boolean) => {
+			updateMessages((current) => current.map((item) => (item.id === messageId ? { ...item, starred } : item)));
+		},
+		[updateMessages],
+	);
+
+	const handlePromotionMoveFromMenu = useCallback((message: Message, target: "promotions" | "inbox") => {
+		void moveMessagesToCategory({
+			messageIds: getRowMessageIds(message),
+			target,
+			mailboxId: message.mailboxId,
+			senderAddress: message.senderAddress,
+		});
+	}, []);
+
+	const handleSearchSender = useCallback(
+		(senderEmail: string) => {
+			setQuery(`from:${senderEmail}`);
+		},
+		[setQuery],
+	);
+
 	const renderRow = (message: Message) => (
 		<MessageListRow
 			key={message.id}
 			message={message}
 			config={config}
+			hrefPrefix={resolvedHrefPrefix}
 			selected={selectedIdSet.has(message.id)}
 			active={message.id === selectedMessageId}
 			opening={message.id === visibleOpeningMessageId}
@@ -783,6 +837,7 @@ export function MessageFolderPage({
 			currentAccountName={currentAccountName}
 			onSelectedChange={updateSelectedMessage}
 			onMessageAction={handleMessageAction}
+			onContextMenu={handleRowContextMenu}
 			onSnoozeChange={handleSnoozeChange}
 			showCompactRowActions={compactRowActions}
 			dragMessageIds={selectedIdSet.has(message.id) ? selectedDragIds : undefined}
@@ -933,6 +988,17 @@ export function MessageFolderPage({
 					</p>
 				)}
 			</div>
+			<MessageRowContextMenu
+				state={contextMenu}
+				config={config}
+				onClose={() => setContextMenu(null)}
+				onSingleAction={handleMessageAction}
+				onBulkAction={runSelectedActionReportingErrors}
+				onStarToggled={handleStarToggled}
+				onSnoozeChange={handleSnoozeChange}
+				onPromotionMove={handlePromotionMoveFromMenu}
+				onSearchSender={handleSearchSender}
+			/>
 		</div>
 	);
 }

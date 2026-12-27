@@ -3432,5 +3432,10 @@
 	"search.filters.hasAttachment": "Con archivos adjuntos",
 	"search.filters.starred": "Solo destacados",
 	"search.filters.clear": "Limpiar",
-	"search.filters.apply": "Buscar"
+	"search.filters.apply": "Buscar",
+	"contextMenu.labelAs": "Etiquetar como",
+	"contextMenu.removeStar": "Quitar destacado",
+	"contextMenu.searchFrom": "Buscar correos de {sender}",
+	"contextMenu.openInNewTab": "Abrir en una pestaña nueva",
+	"contextMenu.noLabels": "Sin etiquetas todavía"
 }

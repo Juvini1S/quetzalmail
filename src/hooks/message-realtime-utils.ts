@@ -1,5 +1,6 @@
 import type { NewMessageEvent } from "./message-realtime-types";
 import type { MessageCountsDelta } from "./types";
+import { ACCOUNT_INDEX_QUERY, getBrowserAccountIndex, withAccountPrefix } from "@/lib/auth/account-path";
 import { hasActivePushSubscription } from "@/lib/push/client";
 import { formatSenderLabel } from "@/lib/email/sender-label";
 
@@ -29,7 +30,9 @@ export function isRealtimeSocketAvailable(): boolean {
 
 export function getRealtimeWebSocketUrl(): string {
 	const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-	return `${protocol}//${window.location.host}/api/realtime`;
+	const accountIndex = getBrowserAccountIndex();
+	const query = accountIndex !== null ? `?${ACCOUNT_INDEX_QUERY}=${accountIndex}` : "";
+	return `${protocol}//${window.location.host}/api/realtime${query}`;
 }
 
 export function getReconnectDelay(attempt: number): number {
@@ -87,7 +90,7 @@ export async function showBrowserNewMessageNotification(event: NewMessageEvent):
 		});
 		notification.onclick = () => {
 			window.focus();
-			window.location.assign(`/inbox/${event.messageId}`);
+			window.location.assign(withAccountPrefix(`/inbox/${event.messageId}`, getBrowserAccountIndex()));
 			notification.close();
 		};
 	} catch {

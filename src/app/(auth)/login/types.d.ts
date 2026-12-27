@@ -8,6 +8,7 @@ export type PasskeyLoginOptions = {
 export type LoginResult = {
 	token?: string;
 	redirect?: string;
+	accountIndex?: number;
 	error?: string;
 	code?: string;
 	/** Password accepted; a second factor is still needed. */

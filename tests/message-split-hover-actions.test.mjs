@@ -450,7 +450,7 @@ export default function Link({ href, children, ...props }) {
 `],
 	["@/components/language-provider", languageStub],
 	["@/components/mail-search/mail-search-context", `
-export function useMailSearch() { return { query: "" }; }
+export function useMailSearch() { return { query: "", setQuery() {} }; }
 `],
 	["@/components/mailbox-provider", `
 export function useSelectedMailbox() {
@@ -533,6 +533,7 @@ export function useMessageNavigation() {
 }
 `],
 	["./packages/plugin-app-email/src/system/components/messages/message-detail-navigation-utils", `export function rememberOpenedUnreadMessage() {}`],
+	["./packages/plugin-app-email/src/system/components/messages/message-row-context-menu", `export function MessageRowContextMenu() { return null; }`],
 	["./packages/plugin-app-email/src/system/components/messages/swipeable-row", `
 export function SwipeableRow({ children }) { return children; }
 `],
@@ -546,6 +547,7 @@ const relativeMocks = new Map([
 	["./message-navigation", "./packages/plugin-app-email/src/system/components/messages/message-navigation"],
 	["./message-notes-popover", "./packages/plugin-app-email/src/system/components/messages/message-notes-popover"],
 	["./message-open-status", "@/components/messages/message-open-status"],
+	["./message-row-context-menu", "./packages/plugin-app-email/src/system/components/messages/message-row-context-menu"],
 	["./swipeable-row", "./packages/plugin-app-email/src/system/components/messages/swipeable-row"],
 	["./use-conversation-view", "@/components/messages/use-conversation-view"],
 ]);

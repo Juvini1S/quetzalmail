@@ -1,8 +1,9 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "@mailflare/plugin-sdk/host/components/icons";
+import { parseAccountIndexFromPath, withAccountPrefix } from "@mailflare/plugin-sdk/host/lib/auth/account-path";
 import { useLanguage } from "@mailflare/plugin-sdk/host/components/language-provider";
 import { Button } from "@mailflare/plugin-sdk/host/components/ui/button";
 import { Tooltip } from "@mailflare/plugin-sdk/host/components/ui/tooltip";
@@ -29,6 +30,9 @@ function warmMessageInvite(messageId: string, detail?: CachedMessageDetail) {
 }
 
 export function MessageDetailNavigationProvider({ children, config, currentMessageId }: MessageDetailNavigationProviderProps) {
+	const pathname = usePathname();
+	const accountIndex = parseAccountIndexFromPath(pathname);
+	const resolvedHrefPrefix = withAccountPrefix(config.hrefPrefix, accountIndex);
 	const { selectedMailbox, isLoading: mailboxesLoading } = useSelectedMailbox();
 	const [conversationView] = useConversationView();
 	const grouped = conversationView && config.folder !== "drafts";
@@ -100,7 +104,7 @@ export function MessageDetailNavigationProvider({ children, config, currentMessa
 			.filter((entry) => !droppedIds?.has(entry.id))
 			.map((entry) => ({ ...entry, unread: entry.unread || !!unreadIds?.has(entry.id) }))
 		: [];
-	return <NavigationContext.Provider value={{ entries, hrefPrefix: config.hrefPrefix, recordUnread, dropEntry }}>{children}</NavigationContext.Provider>;
+	return <NavigationContext.Provider value={{ entries, hrefPrefix: resolvedHrefPrefix, recordUnread, dropEntry }}>{children}</NavigationContext.Provider>;
 }
 
 /**

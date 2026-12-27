@@ -118,7 +118,7 @@ async function main() {
 			return;
 		}
 		const cookie = request.headers.cookie ?? "";
-		const token = getSessionTokenFromRequest(new Request("http://localhost/", { headers: { cookie } }));
+		const token = getSessionTokenFromRequest(new Request(`http://localhost${request.url ?? "/api/realtime"}`, { headers: { cookie } }));
 		void getUserAndSessionId(env, token).then((auth) => {
 			if (!auth || auth.user.disabled || auth.user.deletedAt) {
 				socket.write("HTTP/1.1 401 Unauthorized\r\n\r\n");

@@ -3,12 +3,15 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { fetchSessionInfo, peekSessionInfo } from "@/hooks/use-current-user";
+import { parseAccountIndexFromPath, stripAccountPrefix, withAccountPrefix } from "@/lib/auth/account-path";
 import type { AuthGuardProps } from "./auth-guard-types";
 import { LoadingTransition } from "@/components/loading-transition";
 import { saveUserTimeZonePreference } from "@/lib/time/client";
 
 export function AuthGuard({ children, mode = "protected", requireMailbox, requireRole, requirePrimary, requireFeature, allowAuthenticated }: AuthGuardProps) {
-	const pathname = usePathname();
+	const rawPathname = usePathname();
+	const accountIndex = parseAccountIndexFromPath(rawPathname);
+	const pathname = stripAccountPrefix(rawPathname);
 	const router = useRouter();
 	const [authorized, setAuthorized] = useState(mode === "public");
 
@@ -37,7 +40,7 @@ export function AuthGuard({ children, mode = "protected", requireMailbox, requir
 				const data = response;
 				if (data.user?.id) saveUserTimeZonePreference(data.user.id, data.user.timeZone ?? null);
 				if (mode === "public") {
-					if (!allowAuthenticated) router.replace("/");
+					if (!allowAuthenticated) router.replace(withAccountPrefix("/", accountIndex));
 					return;
 				}
 
@@ -47,23 +50,23 @@ export function AuthGuard({ children, mode = "protected", requireMailbox, requir
 				}
 
 				if (pathname === "/setup" && data.isSetup === true) {
-					router.replace("/");
+					router.replace(withAccountPrefix("/", accountIndex));
 					return;
 				}
 
 				if (requireRole && data.user?.role !== requireRole) {
-					router.replace("/");
+					router.replace(withAccountPrefix("/", accountIndex));
 					return;
 				}
 
 				if (requirePrimary && !data.user?.isPrimaryAdmin) {
-					router.replace("/admin");
+					router.replace(withAccountPrefix("/admin", accountIndex));
 					return;
 				}
 
 				if ((requireFeature === "calendar" && data.user?.calendarEnabled === false)
 					|| (requireFeature === "drive" && data.user?.driveEnabled === false)) {
-					router.replace("/");
+					router.replace(withAccountPrefix("/", accountIndex));
 					return;
 				}
 
@@ -78,7 +81,7 @@ export function AuthGuard({ children, mode = "protected", requireMailbox, requir
 		return () => {
 			cancelled = true;
 		};
-	}, [mode, pathname, requireMailbox, requireRole, requirePrimary, requireFeature, allowAuthenticated, router]);
+	}, [accountIndex, mode, pathname, requireMailbox, requireRole, requirePrimary, requireFeature, allowAuthenticated, router]);
 
 	useEffect(() => {
 		const refreshTimeZone = (event: StorageEvent) => {

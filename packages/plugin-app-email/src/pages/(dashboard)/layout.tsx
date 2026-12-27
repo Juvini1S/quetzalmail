@@ -23,6 +23,7 @@ import { SidebarResizeBoundary } from "@mailflare/plugin-sdk/host/components/sid
 import { ShortcutsProvider } from "@mailflare/plugin-sdk/host/components/shortcuts";
 import clsx from "clsx";
 import { usePathname } from "next/navigation";
+import { stripAccountPrefix } from "@mailflare/plugin-sdk/host/lib/auth/account-path";
 import { useDashboardState } from "@mailflare/plugin-sdk/host/app/(dashboard)/dashboard-state";
 import { useAssistantAvailability } from "@mailflare/plugin-sdk/host/app/(dashboard)/use-assistant-availability";
 import { RouteTitle } from "@mailflare/plugin-sdk/host/components/route-title";
@@ -38,7 +39,7 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const { t } = useLanguage();
-  const pathname = usePathname();
+  const pathname = stripAccountPrefix(usePathname());
   // Contacts is a list page like Mailboxes: gray page, white rows, no white panel.
   const listPage = pathname === "/contacts" || pathname.startsWith("/contacts/");
   const { assistantOpen, setAssistantOpen, assistantFullSize, setAssistantFullSize } = useDashboardState();

@@ -23,6 +23,7 @@ import { AdminNav } from "@/components/admin-nav";
 import { SidebarProvider } from "@/components/sidebar-state";
 import clsx from "clsx";
 import { usePathname } from "next/navigation";
+import { stripAccountPrefix } from "@/lib/auth/account-path";
 import { adminPageTitles } from "@/components/admin-page-titles";
 import { SidebarAside, MobileMenuButton } from "@/components/sidebar-aside";
 import { SidebarResizeBoundary } from "@/components/sidebar-resize-boundary";
@@ -51,7 +52,7 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const { t } = useLanguage();
-  const pathname = usePathname();
+  const pathname = stripAccountPrefix(usePathname());
   const [query, setQuery] = useState("");
   const assistant = useAssistantPanel();
   const requirePrimary = primaryOnlyPrefixes.some(

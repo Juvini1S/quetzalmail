@@ -3495,5 +3495,10 @@
 	"search.filters.hasAttachment": "Has attachment",
 	"search.filters.starred": "Starred only",
 	"search.filters.clear": "Clear",
-	"search.filters.apply": "Search"
+	"search.filters.apply": "Search",
+	"contextMenu.labelAs": "Label as",
+	"contextMenu.removeStar": "Remove star",
+	"contextMenu.searchFrom": "Find emails from {sender}",
+	"contextMenu.openInNewTab": "Open in new tab",
+	"contextMenu.noLabels": "No labels yet"
 }

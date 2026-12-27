@@ -7,6 +7,7 @@ export type BrowserAccount = {
 	email: string;
 	name: string;
 	hasAvatar: boolean;
+	index: number;
 	active: boolean;
 };
 

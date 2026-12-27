@@ -3,6 +3,12 @@ import {
 	AUTH_SESSION_CHANGED_EVENT,
 	getClientSessionToken,
 } from "@/lib/auth/client";
+import { getAccountScopedStorageKey, getBrowserAccountIndex } from "@/lib/auth/account-path";
+
+function realtimeAuthScopeKey(): string | null {
+	const accountIndex = getBrowserAccountIndex();
+	return accountIndex !== null ? `u:${accountIndex}` : getClientSessionToken();
+}
 import type {
 	MessageRealtimeState,
 	NewMessageEvent,
@@ -38,7 +44,8 @@ export function useMessagePolling(): MessageRealtimeState {
 		let hadConnection = false;
 		let lastForegroundRefreshAt = 0;
 		let leader = false;
-		let sessionToken = getClientSessionToken();
+		let sessionToken = realtimeAuthScopeKey();
+		const realtimeScope = getAccountScopedStorageKey("quetzalmail:realtime");
 		let stopped = false;
 
 		function dispatchMessagesChanged(detail?: Record<string, unknown>) {
@@ -106,7 +113,7 @@ export function useMessagePolling(): MessageRealtimeState {
 
 		function scheduleReconnect() {
 			setConnected(false);
-			if (stopped || !leader || !getClientSessionToken()) return;
+			if (stopped || !leader || !realtimeAuthScopeKey()) return;
 			const delay = getReconnectDelay(reconnectAttempt);
 			reconnectAttempt += 1;
 			reconnectTimer = window.setTimeout(connect, delay);
@@ -114,7 +121,7 @@ export function useMessagePolling(): MessageRealtimeState {
 
 		function connect() {
 			clearConnectionTimers();
-			if (stopped || !leader || !getClientSessionToken()) return;
+			if (stopped || !leader || !realtimeAuthScopeKey()) return;
 
 			socket = new WebSocket(getRealtimeWebSocketUrl());
 			socket.onopen = () => {
@@ -139,15 +146,15 @@ export function useMessagePolling(): MessageRealtimeState {
 		}
 
 		function requestLeadership() {
-			if (stopped || !getClientSessionToken() || !isRealtimeSocketAvailable()) return;
+			if (stopped || !realtimeAuthScopeKey() || !isRealtimeSocketAvailable()) return;
 			if (!channel || !navigator.locks) {
 				leader = true;
 				connect();
 				return;
 			}
 			lockAbort = new AbortController();
-			void navigator.locks.request("quetzalmail:realtime", { signal: lockAbort.signal }, async () => {
-				if (stopped || !getClientSessionToken()) return;
+			void navigator.locks.request(realtimeScope, { signal: lockAbort.signal }, async () => {
+				if (stopped || !realtimeAuthScopeKey()) return;
 				await new Promise<void>((resolve) => {
 					releaseLeader = resolve;
 					leader = true;
@@ -159,7 +166,7 @@ export function useMessagePolling(): MessageRealtimeState {
 		}
 
 		function restartForSessionChange() {
-			sessionToken = getClientSessionToken();
+			sessionToken = realtimeAuthScopeKey();
 			if (socket) {
 				socket.onclose = null;
 				socket.close(1000, "Session changed");
@@ -218,11 +225,11 @@ export function useMessagePolling(): MessageRealtimeState {
 		}
 
 		function onStorageChange() {
-			if (sessionToken !== getClientSessionToken()) restartForSessionChange();
+			if (sessionToken !== realtimeAuthScopeKey()) restartForSessionChange();
 		}
 
 		if (typeof BroadcastChannel !== "undefined") {
-			channel = new BroadcastChannel("quetzalmail:realtime");
+			channel = new BroadcastChannel(realtimeScope);
 			channel.onmessage = onChannelMessage;
 			channel.postMessage({ type: "status_request" } satisfies RealtimeChannelMessage);
 		}

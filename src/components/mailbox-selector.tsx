@@ -3,7 +3,7 @@ import { alertDialog, confirmDestructive } from "@/components/ui/confirm-dialog"
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Check, ChevronDown, LogOut, ShieldCheck, UserPlus, UserRound, UsersRound } from "@/components/icons";
+import { Check, ChevronDown, ExternalLink, LogOut, ShieldCheck, UserPlus, UserRound, UsersRound } from "@/components/icons";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useDismissible } from "@/components/use-dismissible";
 import { AppsMenu } from "@/components/apps-menu";
@@ -14,8 +14,10 @@ import { isIdentityMailbox } from "@/components/mailbox-provider-utils";
 import { useMessageCounts } from "@/hooks/use-message-counts";
 import { clearCurrentUserCache, fetchCurrentUser } from "@/hooks/use-current-user";
 import { getAvatarColorStyle } from "@/lib/avatar-colors";
+import { AUTH_SESSION_CHANGED_EVENT } from "@/lib/auth/client";
+import { parseAccountIndexFromPath, stripAccountPrefix, withAccountPrefix } from "@/lib/auth/account-path";
 import { logoutClientSession } from "@/lib/auth/logout";
-import { fetchBrowserAccounts, switchBrowserAccount, signOutBrowserAccount, type BrowserAccount } from "@/lib/auth/accounts-client";
+import { fetchBrowserAccounts, signOutBrowserAccount, type BrowserAccount } from "@/lib/auth/accounts-client";
 import {
 	PROFILE_AVATAR_CHANGED_EVENT,
 	getProfileAvatarUrl,
@@ -145,10 +147,18 @@ export function MailboxSelector({ initialUser, hideApps }: MailboxSelectorProps 
 	const { t } = useLanguage();
 	const { selectedMailbox, setSelectedMailbox, mailboxes, isLoading } = useSelectedMailbox();
 	const pathname = usePathname();
+	const accountIndex = parseAccountIndexFromPath(pathname);
+	const basePathname = stripAccountPrefix(pathname);
 	const router = useRouter();
 	const [open, setOpen] = useState(false);
 	const [user, setUser] = useState<MailboxSelectorUser | null>(initialUser ?? null);
 	const [hasAvatar, setHasAvatar] = useState(!!initialUser?.hasAvatar);
+	const [prevInitialUser, setPrevInitialUser] = useState(initialUser);
+	if (initialUser && initialUser !== prevInitialUser) {
+		setPrevInitialUser(initialUser);
+		setUser(initialUser);
+		setHasAvatar(!!initialUser.hasAvatar);
+	}
 	const [avatarUrl, setAvatarUrl] = useState("/api/profile/avatar");
 	const [mailboxAvatarUrls, setMailboxAvatarUrls] = useState<Record<string, string>>({});
 	const [inboxesOpen, setInboxesOpen] = useState(false);
@@ -164,8 +174,28 @@ export function MailboxSelector({ initialUser, hideApps }: MailboxSelectorProps 
 		return () => {
 			active = false;
 		};
-	}, [open]);
-	const otherAccounts = browserAccounts.filter((account) => !account.active && account.userId !== user?.id);
+	}, [open, accountIndex, user?.id]);
+
+	useEffect(() => {
+		function onSessionChanged() {
+			clearCurrentUserCache();
+			void fetchCurrentUser()
+				.then((nextUser) => {
+					setUser(nextUser);
+					setHasAvatar(!!nextUser?.hasAvatar);
+				})
+				.catch(() => setUser(null));
+			void fetchBrowserAccounts().then((accounts) => setBrowserAccounts(accounts));
+		}
+		window.addEventListener(AUTH_SESSION_CHANGED_EVENT, onSessionChanged);
+		return () => window.removeEventListener(AUTH_SESSION_CHANGED_EVENT, onSessionChanged);
+	}, []);
+
+	const activeAccount = browserAccounts.find((account) => account.active);
+	const activeUserId = activeAccount?.userId ?? user?.id;
+	const otherAccounts = browserAccounts.filter(
+		(account) => !account.active && account.userId !== activeUserId,
+	);
 	const ref = useRef<HTMLDivElement>(null);
 	const { counts } = useMessageCounts(null, open);
 
@@ -250,12 +280,14 @@ export function MailboxSelector({ initialUser, hideApps }: MailboxSelectorProps 
 		: avatarUrl;
 	const identityPending = isLoading && !selectedMailbox;
 	const otherMailboxes = mailboxes.filter((mailbox) => mailbox.id !== selectedMailbox?.id);
-	const adminActive = isAdminPath(pathname);
+	const adminActive = isAdminPath(basePathname);
+	const inboxHref = withAccountPrefix("/inbox", accountIndex);
+	const adminHref = withAccountPrefix("/admin", accountIndex);
 
 	async function logout() {
 		const switched = await logoutClientSession();
 		setOpen(false);
-		router.replace(switched ? "/inbox" : "/login");
+		router.replace(switched ? "/u/0/inbox" : "/login");
 		router.refresh();
 	}
 
@@ -267,17 +299,6 @@ export function MailboxSelector({ initialUser, hideApps }: MailboxSelectorProps 
 			return;
 		}
 		setBrowserAccounts((accounts) => accounts.filter((item) => item.userId !== account.userId));
-	}
-
-	async function switchAccount(userId: string) {
-		const error = await switchBrowserAccount(userId);
-		setOpen(false);
-		if (error) {
-			router.push("/login?add=1");
-			return;
-		}
-		router.replace("/inbox");
-		router.refresh();
 	}
 
 	const triggerAvatar = (
@@ -309,7 +330,7 @@ export function MailboxSelector({ initialUser, hideApps }: MailboxSelectorProps 
 				</button>
 			) : (
 				<Link
-					href="/inbox"
+					href={inboxHref}
 					className="inline-flex rounded-full p-1 transition-colors hover:bg-surface-strong"
 					aria-label={t("navigation.inbox")}
 				>
@@ -321,7 +342,7 @@ export function MailboxSelector({ initialUser, hideApps }: MailboxSelectorProps 
 				<div className="absolute right-0 top-14 w-[360px] overflow-hidden rounded-[28px] border border-line bg-surface-muted p-3 shadow-2xl shadow-black/20 max-h-[82vh] overflow-y-auto z-90">
 					<div className="rounded-[22px] bg-surface px-2 py-2">
 						<Link
-							href="/inbox"
+							href={inboxHref}
 							onClick={() => setOpen(false)}
 							className="flex items-center gap-4 rounded-2xl px-3 py-3 transition-colors hover:bg-accent-surface active:bg-accent-surface"
 						>
@@ -375,7 +396,7 @@ export function MailboxSelector({ initialUser, hideApps }: MailboxSelectorProps 
 											onSelect={() => {
 												setSelectedMailbox(mailbox);
 												setOpen(false);
-												router.push("/inbox");
+												router.push(inboxHref);
 											}}
 										/>
 									);
@@ -396,9 +417,11 @@ export function MailboxSelector({ initialUser, hideApps }: MailboxSelectorProps 
 									key={account.userId}
 									className="group flex items-center transition-colors hover:bg-emerald-50 focus-within:bg-emerald-50"
 								>
-									<button
-										type="button"
-										onClick={() => void switchAccount(account.userId)}
+									<a
+										href={`/u/${account.index}/inbox`}
+										target="_blank"
+										rel="noopener noreferrer"
+										onClick={() => setOpen(false)}
 										className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left"
 									>
 										<AccountAvatar
@@ -411,7 +434,8 @@ export function MailboxSelector({ initialUser, hideApps }: MailboxSelectorProps 
 											<p className="truncate text-sm font-semibold text-neutral-900">{account.name}</p>
 											<p className="truncate text-xs text-neutral-500">{account.email}</p>
 										</div>
-									</button>
+										<ExternalLink size={14} className="shrink-0 text-neutral-400 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />
+									</a>
 									<Tooltip label={t("account.signOut")}>
 										<button
 											type="button"
@@ -438,7 +462,7 @@ export function MailboxSelector({ initialUser, hideApps }: MailboxSelectorProps 
 					<div className="mt-2 overflow-hidden rounded-[22px] bg-surface">
 						{user?.role === "admin" && (
 							<Link
-								href="/admin"
+								href={adminHref}
 								onClick={() => setOpen(false)}
 								className={`flex items-center gap-3 px-5 py-4 text-sm font-medium text-fg hover:bg-surface-muted ${adminActive ? "bg-accent-surface" : ""}`}
 							>

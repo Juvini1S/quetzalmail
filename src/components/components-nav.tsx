@@ -3,6 +3,7 @@ import type { DragEvent } from "react";
 import { useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
+import { parseAccountIndexFromPath, stripAccountPrefix, withAccountPrefix } from "@/lib/auth/account-path";
 import { usePathname, useRouter } from "next/navigation";
 import { getMessageDragData } from "@/lib/messages/drag-utils";
 import { useMailSearch } from "@/components/mail-search/mail-search-context";
@@ -43,7 +44,10 @@ export function NavItem({ link, iconClassName, labelClassName, wrap, onEdit, edi
 
   const Icon = link.icon;
   if (!Icon) return null;
-  const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
+  const accountIndex = parseAccountIndexFromPath(pathname);
+  const basePathname = stripAccountPrefix(pathname);
+  const resolvedHref = withAccountPrefix(link.href, accountIndex);
+  const active = basePathname === link.href || basePathname.startsWith(`${link.href}/`);
   const classes = cn(
     "flex h-8 items-center gap-4 rounded-r-full text-[13.6px] text-neutral-700 transition-colors max-md:min-h-11 max-md:text-base",
     minimal && "relative mx-auto w-10 justify-center rounded-full px-0",
@@ -111,14 +115,14 @@ export function NavItem({ link, iconClassName, labelClassName, wrap, onEdit, edi
     const key = [link.href, selectedMailbox?.id ?? "", query, conversationView].join("\u0000");
     if (prefetchedKey.current === key) return;
     prefetchedKey.current = key;
-    router.prefetch(link.href, FULL_ROUTE_PREFETCH);
+    router.prefetch(resolvedHref, FULL_ROUTE_PREFETCH);
     void preloadMailboxPage(link.href, selectedMailbox?.id, { query, grouped: conversationView })
       .catch(() => { prefetchedKey.current = null; });
   }
 
   const navLink = (
     <Link
-      href={link.href}
+      href={resolvedHref}
       // The whole page ahead of the click: by default only an empty frame is fetched and the click waits for the rest.
       prefetch={true}
       onPointerEnter={prefetch}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { useLanguage } from "@/components/language-provider";
+import { parseAccountIndexFromPath, stripAccountPrefix, withAccountPrefix } from "@/lib/auth/account-path";
 import { cn } from "@/lib/utils";
 import { SectionNavSheet } from "../section-nav-sheet";
 import {
@@ -14,7 +15,9 @@ import {
 export function AccountSettingsNav() {
 	const { t } = useLanguage();
 	const { id } = useParams<{ id: string }>();
-	const pathname = usePathname();
+	const rawPathname = usePathname();
+	const accountIndex = parseAccountIndexFromPath(rawPathname);
+	const pathname = stripAccountPrefix(rawPathname);
 	const currentItem = accountSettingsNavItems.find((item) => isActiveAccountSettingsPath(pathname, getAccountSettingsHref(id, item.segment)));
 	const currentLabel = t(currentItem?.labelKey ?? "accountSettings.title");
 
@@ -31,7 +34,7 @@ export function AccountSettingsNav() {
 						return (
 							<Link
 								key={item.segment || "details"}
-								href={href}
+								href={withAccountPrefix(href, accountIndex)}
 								aria-current={active ? "page" : undefined}
 								className={cn(
 									"block rounded-full px-4 py-2.5 text-sm font-medium transition-colors",

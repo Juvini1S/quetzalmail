@@ -3,6 +3,16 @@
 Todos los cambios relevantes de **QuetzalMail** se documentan en este archivo.
 El versionado es independiente del proyecto upstream y sigue Semantic Versioning.
 
+## [1.3.1] - 2026-12-26
+
+### Agregado
+- **Multi-cuenta por pestaña (`/u/0`, `/u/1`, … estilo Gmail):** cada cuenta iniciada en el navegador tiene ahora su propio prefijo de ruta (`/u/0/inbox`, `/u/1/inbox`, etc.) resuelto mediante `src/proxy.ts` y la cabecera `X-QuetzalMail-Account-Index`. Hacer clic en otra cuenta dentro de **Otras cuentas** la abre directamente en una **pestaña nueva** totalmente independiente (peticiones API, WebSocket en tiempo real, bandejas seleccionadas, cachés de carpetas y cierre de sesión aislados por pestaña), manteniendo la compatibilidad con rutas sin prefijo.
+- **Menú contextual con clic derecho en la lista de correos:** clic derecho en cualquier fila de correo (vista completa o dividida) para **Responder**, **Responder a todos**, **Reenviar**, **Archivar / Restaurar / No es spam**, **Eliminar / Eliminar definitivamente**, **Marcar como leído / no leído**, **Destacar / Quitar destacado**, **Posponer / Quitar posponer**, **Mover a ▶**, **Etiquetar como ▶**, **Reportar spam**, **Buscar correos de `[Remitente]`** y **Abrir en una pestaña nueva** (conservando `/u/N`), con soporte automático de acciones masivas sobre múltiples correos seleccionados y traducción en los 34 idiomas.
+
+### Corregido
+- **Selector de cuentas (*Otras cuentas*):** corregida la desincronización de estado en `MailboxSelector` que podía ocultar temporalmente la sección *Otras cuentas* tras cambiar de cuenta, y estabilizado el índice de cada cuenta en `ep_accounts` al volver a iniciar sesión.
+- **Verificación de passkey en iPhone / iOS Safari:** añadida pre-carga de opciones WebAuthn en el botón *Verificar passkey* (`checkPasskey`) para preservar el gesto de usuario en WebKit al igual que en inicio de sesión, MFA y registro.
+
 ## [1.3.0] - 2026-12-17
 
 ### Agregado

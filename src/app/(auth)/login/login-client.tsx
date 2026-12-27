@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { TurnstileField } from "@/components/auth/turnstile";
 import { authErrorText } from "@/lib/auth/error-messages";
+import { withAccountPrefix } from "@/lib/auth/account-path";
 import { isPasskeyCancellation } from "@/lib/auth/webauthn/browser-errors";
 import {
 	finishPasskeyLogin,
@@ -45,8 +46,9 @@ export function LoginClient({ adding = false }: { adding?: boolean }) {
   const prefetchedLoginRef = useRef<{ data: PasskeyOptions; fetchedAt: number } | null>(null);
   const prefetchedMfaRef = useRef<{ token: string; data: PasskeyOptions; fetchedAt: number } | null>(null);
 
-  const finish = useCallback((redirect?: string) => {
-    router.replace(redirect ?? "/");
+  const finish = useCallback((redirect?: string, accountIndex?: number) => {
+    const target = withAccountPrefix(redirect ?? "/", accountIndex);
+    router.replace(target);
     router.refresh();
   }, [router]);
 
@@ -86,7 +88,7 @@ export function LoginClient({ adding = false }: { adding?: boolean }) {
         prefetchedLoginRef.current = null;
         setLoading(true);
         const { ok, data } = await finishPasskeyLogin(options, response);
-        if (ok) finish(data.redirect);
+        if (ok) finish(data.redirect, data.accountIndex);
       } catch {
         // No credential chosen, a cancelled prompt, or an explicit tap that
         // aborted conditional autofill is not an error on page load.
@@ -145,7 +147,7 @@ export function LoginClient({ adding = false }: { adding?: boolean }) {
         return;
       }
       succeeded = true;
-      finish(data.redirect);
+      finish(data.redirect, data.accountIndex);
     } catch (err) {
       setError(isPasskeyCancellation(err) ? t("authError.passkeyCancelled") : t("authError.passkeyUnavailable"));
     } finally {
@@ -176,7 +178,7 @@ export function LoginClient({ adding = false }: { adding?: boolean }) {
         return;
       }
       succeeded = true;
-      finish(data.redirect);
+      finish(data.redirect, data.accountIndex);
     } catch (err) {
       setError(isPasskeyCancellation(err) ? t("authError.passkeyCancelled") : t("authError.passkeyUnavailable"));
     } finally {
@@ -210,7 +212,7 @@ export function LoginClient({ adding = false }: { adding?: boolean }) {
         setMethods(data.methods ?? []);
         return;
       }
-      finish(data.redirect);
+      finish(data.redirect, data.accountIndex);
     } catch (error) {
       setError(
         error instanceof DOMException && error.name === "TimeoutError"
@@ -239,7 +241,7 @@ export function LoginClient({ adding = false }: { adding?: boolean }) {
         setError(authErrorText(data.code, t, "auth.codeMismatch"));
         return;
       }
-      finish(data.redirect);
+      finish(data.redirect, data.accountIndex);
     } catch {
       setError(t("auth.loginUnreachable"));
     } finally {

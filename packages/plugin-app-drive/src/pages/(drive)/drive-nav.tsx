@@ -14,6 +14,7 @@ import { Input } from "@mailflare/plugin-sdk/host/components/ui/input";
 import { PoweredBy } from "@mailflare/plugin-sdk/host/components/sidebar-footer";
 import { useSidebar } from "@mailflare/plugin-sdk/host/components/sidebar-state";
 import { authFetch } from "@mailflare/plugin-sdk/host/lib/auth/client";
+import { parseAccountIndexFromPath, stripAccountPrefix, withAccountPrefix } from "@mailflare/plugin-sdk/host/lib/auth/account-path";
 import { formatDriveSize } from "@mailflare/plugin-sdk/host/lib/drive/utils";
 import { DRIVE_FOLDERS_EVENT, DRIVE_NEW_FOLDER_EVENT, DRIVE_REFRESH_EVENT, DRIVE_STORAGE_EVENT, DRIVE_UPLOAD_EVENT } from "./drive-events";
 import type { DriveStorageDetail } from "./drive-events";
@@ -46,7 +47,9 @@ function flattenFolders(folders: FolderNode[]): (FolderNode & { depth: number })
 export function DriveNav({ onNavigate }: { onNavigate?: () => void }) {
 	const { t } = useLanguage();
 	const { minimal, mobile } = useSidebar();
-	const pathname = usePathname();
+	const rawPathname = usePathname();
+	const accountIndex = parseAccountIndexFromPath(rawPathname);
+	const pathname = stripAccountPrefix(rawPathname);
 	const params = useSearchParams();
 	const view = params.get("view") ?? "my";
 	const activeFolder = params.get("folder");
@@ -118,10 +121,10 @@ export function DriveNav({ onNavigate }: { onNavigate?: () => void }) {
 	const dropProps = (key: string, target: DriveDropTarget) => driveDropHandlers(target, () => canDropDrive(target, isInside), t, (over) => setDropKey((current) => (over ? key : current === key ? null : current)));
 	const dropHighlight = "bg-emerald-100 text-emerald-900 ring-2 ring-inset ring-emerald-500";
 	const links = [
-		{ key: "my", href: "/drive", label: t("drive.myDrive"), icon: Server },
-		{ key: "attachments", href: "/drive?view=attachments", label: t("drive.attachments"), icon: Paperclip },
-		{ key: "shared", href: "/drive?view=shared", label: t("drive.sharedWithMe"), icon: UsersRound },
-		{ key: "trash", href: "/drive?view=trash", label: t("drive.trash"), icon: Trash2 },
+		{ key: "my", href: withAccountPrefix("/drive", accountIndex), label: t("drive.myDrive"), icon: Server },
+		{ key: "attachments", href: withAccountPrefix("/drive?view=attachments", accountIndex), label: t("drive.attachments"), icon: Paperclip },
+		{ key: "shared", href: withAccountPrefix("/drive?view=shared", accountIndex), label: t("drive.sharedWithMe"), icon: UsersRound },
+		{ key: "trash", href: withAccountPrefix("/drive?view=trash", accountIndex), label: t("drive.trash"), icon: Trash2 },
 	];
 	const percent = storage?.limit ? Math.min(100, Math.round((storage.used / storage.limit) * 100)) : 0;
 
@@ -168,7 +171,7 @@ export function DriveNav({ onNavigate }: { onNavigate?: () => void }) {
 								{rows.length === 0 && <li className="px-4 py-1.5 text-xs text-neutral-500">{t("drive.noFolders")}</li>}
 								{rows.map((folder) => (
 									<li key={folder.id}>
-										<Link href={`/drive?folder=${encodeURIComponent(folder.id)}`} onClick={onNavigate} {...dropProps(folder.id, { kind: "folder", id: folder.id })} aria-current={activeFolder === folder.id ? "page" : undefined} style={{ paddingLeft: 16 + folder.depth * 14 }} className={clsx("flex h-8 items-center gap-2 rounded-full pr-3 text-sm", dropKey === folder.id ? dropHighlight : activeFolder === folder.id ? "bg-emerald-100 font-medium text-emerald-900" : "text-neutral-700 hover:bg-neutral-200/60")}>
+										<Link href={withAccountPrefix(`/drive?folder=${encodeURIComponent(folder.id)}`, accountIndex)} onClick={onNavigate} {...dropProps(folder.id, { kind: "folder", id: folder.id })} aria-current={activeFolder === folder.id ? "page" : undefined} style={{ paddingLeft: 16 + folder.depth * 14 }} className={clsx("flex h-8 items-center gap-2 rounded-full pr-3 text-sm", dropKey === folder.id ? dropHighlight : activeFolder === folder.id ? "bg-emerald-100 font-medium text-emerald-900" : "text-neutral-700 hover:bg-neutral-200/60")}>
 											<Folder size={14} className="shrink-0 text-amber-500" /><span className="truncate">{folder.name}</span>
 										</Link>
 									</li>

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Loader2, MailPlus } from "@/components/icons";
 import { usePathname, useRouter } from "next/navigation";
+import { parseAccountIndexFromPath, stripAccountPrefix, withAccountPrefix } from "@/lib/auth/account-path";
 import { ComposeForm } from "@/components/compose/compose-form";
 import { useCompose } from "@/components/compose/compose-context";
 import type { ComposeNotice, ComposeNoticeAction } from "@/components/compose/compose-context";
@@ -142,7 +143,7 @@ export function FloatingComposer({ showButton = false }: { showButton?: boolean 
 			{notice && <ComposeNoticeToast key={notice.id} notice={notice} />}
 			{open && <ComposeForm key={draftId ?? prepared?.key ?? "new"} mode="popup" draftIdToLoad={draftId} prepared={prepared} initialTo={initialTo} onClose={() => {
 				closeComposer();
-				if (/^\/drafts\/[^/]+\/?$/.test(pathname)) router.replace("/drafts");
+				if (/^\/drafts\/[^/]+\/?$/.test(stripAccountPrefix(pathname))) router.replace(withAccountPrefix("/drafts", parseAccountIndexFromPath(pathname)));
 			}} />}
 		</>
 	);

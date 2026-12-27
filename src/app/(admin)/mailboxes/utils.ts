@@ -1,3 +1,4 @@
+import { parseAccountIndexFromPath, stripAccountPrefix, withAccountPrefix } from "@/lib/auth/account-path";
 import type { Mailbox } from "./types";
 
 export function getMailboxAddress(mailbox: Pick<Mailbox, "localPart" | "hostname">): string {
@@ -9,5 +10,7 @@ export function getMailboxName(mailbox: Pick<Mailbox, "displayName" | "localPart
 }
 
 export function getMailboxesBase(pathname: string) {
-	return pathname.startsWith("/settings") ? "/settings/mailboxes" : "/mailboxes";
+	const accountIndex = parseAccountIndexFromPath(pathname);
+	const base = stripAccountPrefix(pathname).startsWith("/settings") ? "/settings/mailboxes" : "/mailboxes";
+	return withAccountPrefix(base, accountIndex);
 }

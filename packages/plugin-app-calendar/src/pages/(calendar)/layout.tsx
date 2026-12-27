@@ -26,6 +26,7 @@ import { CalendarMobileUpcoming } from "./calendar-mobile-upcoming";
 import { useDashboardState } from "@mailflare/plugin-sdk/host/app/(dashboard)/dashboard-state";
 import { useAssistantAvailability } from "@mailflare/plugin-sdk/host/app/(dashboard)/use-assistant-availability";
 import { RouteTitle } from "@mailflare/plugin-sdk/host/components/route-title";
+import { stripAccountPrefix } from "@mailflare/plugin-sdk/host/lib/auth/account-path";
 
 export default function CalendarLayout({ children }: { children: React.ReactNode }) {
   const { t } = useLanguage();
@@ -71,7 +72,7 @@ export default function CalendarLayout({ children }: { children: React.ReactNode
                   <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
                     <AssistantOpenContext.Provider value={assistantVisible}>
                       <main id="main-content" tabIndex={-1} className="focus:outline-none min-h-0 min-w-0 flex-1 overflow-hidden bg-canvas overscroll-contain scrollbar-gutter-stable" aria-hidden={assistantVisible && assistantFullSize} inert={assistantVisible && assistantFullSize}>
-                        <div key={pathname} className="page-transition-enter h-full min-h-0"><AppPageGate app={pathname?.startsWith("/booking") ? "app-booking" : "app-calendar"}>{children}</AppPageGate></div>
+                        <div key={pathname} className="page-transition-enter h-full min-h-0"><AppPageGate app={stripAccountPrefix(pathname).startsWith("/booking") ? "app-booking" : "app-calendar"}>{children}</AppPageGate></div>
                       </main>
                     </AssistantOpenContext.Provider>
                     <aside className={clsx(assistantFullSize ? "pl-0" : "pl-4", "min-h-0 min-w-0 shrink-0 overflow-hidden pb-2 pr-2 max-md:p-0 transition-[width] duration-300 ease-in-out motion-reduce:transition-none", assistantVisible ? "" : "opacity-0")} style={{ width: assistantVisible ? assistantFullSize ? "100%" : "min(390px, 100%)" : "0px" }} aria-hidden={!assistantVisible} inert={!assistantVisible}>

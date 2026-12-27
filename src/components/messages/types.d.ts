@@ -24,6 +24,8 @@ export type MessageFolderConfig = {
 export type MessageListRowProps = {
 	message: Message;
 	config: MessageFolderConfig;
+	/** Account-prefixed route base (e.g. `/u/1/inbox` or `/inbox`). Defaults to `config.hrefPrefix`. */
+	hrefPrefix?: string;
 	selected: boolean;
 	active?: boolean;
 	opening?: boolean;
@@ -31,6 +33,7 @@ export type MessageListRowProps = {
 	currentAccountName?: string;
 	onSelectedChange: (messageId: string, selected: boolean) => void;
 	onMessageAction: (messageId: string, action: RowMessageAction) => Promise<void>;
+	onContextMenu?: (event: import("react").MouseEvent, message: Message, href: string, senderLabel: string) => void;
 	onOpening?: (messageId: string) => void;
 	onSnoozeChange?: (messageId: string, snoozed: boolean) => void;
 	showCompactRowActions?: boolean;
@@ -42,7 +45,7 @@ export type MessageListRowProps = {
 	canMovePromotions?: boolean;
 };
 
-export type RowMessageAction = "archive" | "trash" | "read" | "unread" | "inbox" | "delete";
+export type RowMessageAction = "archive" | "trash" | "read" | "unread" | "inbox" | "delete" | "spam";
 
 export type MessageListRowActionsProps = {
 	message: Message;

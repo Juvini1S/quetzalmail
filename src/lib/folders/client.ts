@@ -1,6 +1,12 @@
 "use client";
 
 import { AUTH_SESSION_CHANGED_EVENT, authFetch, getClientSessionToken } from "@/lib/auth/client";
+import { getBrowserAccountIndex } from "@/lib/auth/account-path";
+
+function folderScopeKey(): string | null {
+	const accountIndex = getBrowserAccountIndex();
+	return accountIndex !== null ? `u:${accountIndex}` : getClientSessionToken();
+}
 
 const CACHE_TTL_MS = 15_000;
 const MAX_CACHE_ENTRIES = 32;
@@ -40,11 +46,11 @@ export async function getMailboxFolders<T extends FolderListResponse = FolderLis
 	mailboxId: string,
 ): Promise<T> {
 	installInvalidationListeners();
-	const sessionToken = getClientSessionToken();
+	const sessionToken = folderScopeKey();
 	const requestSessionEpoch = sessionEpoch;
 	const key = `${sessionToken ?? ""}\u0000${mailboxId}`;
 	for (let retries = 0; ; retries++) {
-		if (sessionEpoch !== requestSessionEpoch || sessionToken !== getClientSessionToken()) {
+		if (sessionEpoch !== requestSessionEpoch || sessionToken !== folderScopeKey()) {
 			throw new Error("Folder request was invalidated");
 		}
 		const now = Date.now();
@@ -65,7 +71,7 @@ export async function getMailboxFolders<T extends FolderListResponse = FolderLis
 				const data = (await response.json()) as FolderListResponse;
 				if (!response.ok) throw new Error(data.error ?? "Unable to load folders");
 				if (requestEpoch !== epoch || sessionEpoch !== requestSessionEpoch ||
-					sessionToken !== getClientSessionToken() || requests.get(key) !== request) {
+					sessionToken !== folderScopeKey() || requests.get(key) !== request) {
 					throw new Error("Folder request was invalidated");
 				}
 				cache.set(key, { data, expiresAt: Date.now() + CACHE_TTL_MS });
@@ -76,7 +82,7 @@ export async function getMailboxFolders<T extends FolderListResponse = FolderLis
 		}
 		try {
 			const data = await request;
-			if (sessionEpoch !== requestSessionEpoch || sessionToken !== getClientSessionToken()) {
+			if (sessionEpoch !== requestSessionEpoch || sessionToken !== folderScopeKey()) {
 				throw new Error("Folder request was invalidated");
 			}
 			if (requestEpoch !== epoch) {
@@ -85,7 +91,7 @@ export async function getMailboxFolders<T extends FolderListResponse = FolderLis
 			}
 			return data as T;
 		} catch (error) {
-			if (sessionEpoch !== requestSessionEpoch || sessionToken !== getClientSessionToken()) {
+			if (sessionEpoch !== requestSessionEpoch || sessionToken !== folderScopeKey()) {
 				throw new Error("Folder request was invalidated");
 			}
 			if (requestEpoch === epoch || retries >= MAX_INVALIDATION_RETRIES) throw error;

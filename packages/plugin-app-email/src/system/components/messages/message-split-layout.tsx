@@ -18,6 +18,7 @@ import { MessageListStateContext } from "./message-list-state";
 import { MessageListVisibilityContext } from "./message-list-visibility";
 import { useConversationView } from "@mailflare/plugin-sdk/host/components/messages/use-conversation-view";
 import { useTwoColumnReading } from "@mailflare/plugin-sdk/host/components/messages/use-two-column-reading";
+import { parseAccountIndexFromPath, stripAccountPrefix, withAccountPrefix } from "@mailflare/plugin-sdk/host/lib/auth/account-path";
 import type { MessageListStateControl, MessageSplitLayoutProps, SelectedMessage } from "@mailflare/plugin-sdk/host/components/messages/types";
 
 /** Below this width there is no room for both columns. */
@@ -43,10 +44,17 @@ export function MessageSplitLayout({
 	const resizedWidth = useRef(listWidth);
 	const { t } = useLanguage();
 	const { userId, setForcedMinimal } = useSidebar();
+	const accountIndex = parseAccountIndexFromPath(pathname);
+	const basePathname = stripAccountPrefix(pathname);
 	const detailPrefix = `${config.hrefPrefix}/`;
-	const selectedMessageId = pathname.startsWith(detailPrefix)
-		? pathname.slice(detailPrefix.length).split("/")[0]
+	const selectedMessageId = basePathname.startsWith(detailPrefix)
+		? basePathname.slice(detailPrefix.length).split("/")[0]
 		: undefined;
+	const resolvedHrefPrefix = withAccountPrefix(config.hrefPrefix, accountIndex);
+	const resolvedConfig = useMemo(
+		() => (resolvedHrefPrefix === config.hrefPrefix ? config : { ...config, hrefPrefix: resolvedHrefPrefix }),
+		[config, resolvedHrefPrefix],
+	);
 	const twoColumns = twoColumnReading && !narrowViewport && containerWidth >= TWO_COLUMN_MIN_WIDTH;
 	const renderedListWidth = Math.max(250, Math.min(listWidth, (containerWidth || 1000) - READER_MIN_WIDTH));
 	const hasSelectedMessage = Boolean(selectedMessageId);
@@ -145,8 +153,8 @@ export function MessageSplitLayout({
 					)}
 				</div>
 				{(selectedMessageId || twoColumns) && (
-					<MessageListVisibilityContext.Provider value={{ visible: twoColumns, singleColumn: !twoColumns, backHref: config.hrefPrefix, backLabel: config.titleKey ? t(config.titleKey) : config.title }}>
-						<MessageDetailNavigationProvider config={config} currentMessageId={selectedMessageId}>
+					<MessageListVisibilityContext.Provider value={{ visible: twoColumns, singleColumn: !twoColumns, backHref: resolvedHrefPrefix, backLabel: config.titleKey ? t(config.titleKey) : config.title }}>
+						<MessageDetailNavigationProvider config={resolvedConfig} currentMessageId={selectedMessageId}>
 							{/* Where the reader's text starts: under the avatar beside the list, past it when alone on a wide screen. */}
 							<section className={`min-h-0 min-w-0 overflow-hidden bg-white flex flex-col h-full [--reader-indent:30px] ${twoColumns ? "" : "lg:[--reader-indent:78px]"}`}>
 								{showBulkBar && (

@@ -3,6 +3,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ConfirmDialogHost } from "@/components/ui/confirm-dialog";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { parseAccountIndexFromPath, setBrowserTabAccountIndex } from "@/lib/auth/account-path";
 import { clearMailboxClientState } from "@/components/mailbox-provider-utils";
 import { BrandingProvider } from "@/components/branding-provider";
 import type { Branding } from "@/lib/branding/types";
@@ -17,7 +19,15 @@ import { AUTH_SESSION_CHANGED_EVENT } from "@/lib/auth/client";
 import type { AuthSessionChangedDetail } from "@/lib/auth/client-types";
 
 export function Providers({ children, initialBranding }: { children: React.ReactNode; initialBranding?: Branding }) {
+	const pathname = usePathname();
 	const realtime = useMessagePolling();
+
+	useEffect(() => {
+		const accountIndex = parseAccountIndexFromPath(pathname);
+		if (accountIndex !== null) {
+			setBrowserTabAccountIndex(accountIndex);
+		}
+	}, [pathname]);
 
 	const [client] = useState(
 		() =>

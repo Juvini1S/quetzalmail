@@ -3,12 +3,15 @@
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { authFetch } from "@mailflare/plugin-sdk/host/lib/auth/client";
+import { parseAccountIndexFromPath, stripAccountPrefix, withAccountPrefix } from "@mailflare/plugin-sdk/host/lib/auth/account-path";
 import { clearMessageDetailCache } from "@mailflare/plugin-sdk/host/lib/messages/detail-cache";
 import { resolveSendViewRoute } from "./send-view-utils";
 
 /** Keep a scheduled reader on the delivered message, or close it after Undo. */
 export function useSendViewStatus(messageId: string, scheduledAt?: string | null) {
-	const pathname = usePathname();
+	const rawPathname = usePathname();
+	const accountIndex = parseAccountIndexFromPath(rawPathname);
+	const pathname = stripAccountPrefix(rawPathname);
 	const router = useRouter();
 	useEffect(() => {
 		const scheduled = pathname === `/scheduled/${messageId}`;
@@ -31,7 +34,7 @@ export function useSendViewStatus(messageId: string, scheduledAt?: string | null
 				moved = true;
 				clearMessageDetailCache();
 				window.dispatchEvent(new Event("quetzalmail:messages-changed"));
-				router.replace(destination);
+				router.replace(withAccountPrefix(destination, accountIndex));
 			} catch {
 				// Transient failures wait for the next change event or fallback check.
 			} finally {
@@ -67,5 +70,5 @@ export function useSendViewStatus(messageId: string, scheduledAt?: string | null
 			if (fallbackTimer !== undefined) window.clearInterval(fallbackTimer);
 			window.removeEventListener("quetzalmail:messages-changed", onChange);
 		};
-	}, [messageId, pathname, router, scheduledAt]);
+	}, [accountIndex, messageId, pathname, router, scheduledAt]);
 }

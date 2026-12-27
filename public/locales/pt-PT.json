@@ -3432,5 +3432,10 @@
 	"search.filters.hasAttachment": "Tem anexo",
 	"search.filters.starred": "Apenas com estrela",
 	"search.filters.clear": "Limpar",
-	"search.filters.apply": "Pesquisar"
+	"search.filters.apply": "Pesquisar",
+	"contextMenu.labelAs": "Etiquetar como",
+	"contextMenu.removeStar": "Remover estrela",
+	"contextMenu.searchFrom": "Procurar e-mails de {sender}",
+	"contextMenu.openInNewTab": "Abrir num novo separador",
+	"contextMenu.noLabels": "Sem etiquetas ainda"
 }

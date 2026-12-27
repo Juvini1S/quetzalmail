@@ -1,7 +1,7 @@
 "use client";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { browserSupportsWebAuthn, startRegistration } from "@simplewebauthn/browser";
 import { AlertTriangle, CheckCircle2, KeyRound, Pencil, Plus, ShieldCheck, ShieldOff, Trash2 } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { PasskeyOptionsResponse, PasskeySummary } from "./passkey-settings-types";
-import { checkPasskey, finishPasskeyAdd, passkeyProvider, removePasskey, renamePasskey, removePassword, requestPasskeyAddOptions, setSecondFactorRequirement } from "./passkey-settings-utils";
+import { checkPasskey, finishPasskeyAdd, passkeyProvider, removePasskey, renamePasskey, removePassword, requestPasskeyAddOptions, requestPasskeyCheckOptions, setSecondFactorRequirement } from "./passkey-settings-utils";
 import { PasskeyFirstChoice, type PasskeyPolicyChoice } from "./passkey-first-choice";
 import { disableMfa } from "./utils";
 import { refreshSecurityStatus, useSecurityStatus } from "./security-status-store";
@@ -54,6 +54,22 @@ export function PasskeySettings() {
 	const [checkError, setCheckError] = useState<string | null>(null);
 	const [choiceOpen, setChoiceOpen] = useState(false);
 	const [notice, setNotice] = useState<string | null>(null);
+	const prefetchedCheckRef = useRef<{ data: PasskeyOptionsResponse; fetchedAt: number } | null>(null);
+	const passkeyCount = status?.passkeys.length ?? 0;
+
+	useEffect(() => {
+		if (passkeyCount === 0 || !browserSupportsWebAuthn()) {
+			prefetchedCheckRef.current = null;
+			return;
+		}
+		let cancelled = false;
+		void requestPasskeyCheckOptions()
+			.then((data) => {
+				if (!cancelled) prefetchedCheckRef.current = { data, fetchedAt: Date.now() };
+			})
+			.catch(() => {});
+		return () => { cancelled = true; };
+	}, [passkeyCount]);
 
 	// Keep the recognition badge long enough to notice, then return the list to
 	// its resting state without another click.
@@ -73,11 +89,14 @@ export function PasskeySettings() {
 			setCheckError(t("passkey.browserUnsupported"));
 			return;
 		}
+		const cached = prefetchedCheckRef.current;
+		const prefetched = cached && Date.now() - cached.fetchedAt < 8 * 60 * 1000 ? cached.data : null;
+		prefetchedCheckRef.current = null;
 		setChecking(true);
 		setCheckError(null);
 		setCheckedId(null);
 		try {
-			const id = await checkPasskey();
+			const id = await checkPasskey(prefetched);
 			setCheckedId(id);
 			await refreshSecurityStatus(true);
 		} catch (error) {
@@ -86,6 +105,11 @@ export function PasskeySettings() {
 			else setCheckError(authErrorText(error instanceof ClientRequestError ? error.code : undefined, t, "passkey.verifyFailed"));
 		} finally {
 			setChecking(false);
+			if (passkeyCount > 0 && browserSupportsWebAuthn()) {
+				void requestPasskeyCheckOptions()
+					.then((data) => { prefetchedCheckRef.current = { data, fetchedAt: Date.now() }; })
+					.catch(() => {});
+			}
 		}
 	}
 

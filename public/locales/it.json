@@ -3432,5 +3432,10 @@
 	"search.filters.hasAttachment": "Contiene allegati",
 	"search.filters.starred": "Solo speciali",
 	"search.filters.clear": "Cancella",
-	"search.filters.apply": "Cerca"
+	"search.filters.apply": "Cerca",
+	"contextMenu.labelAs": "Etichetta come",
+	"contextMenu.removeStar": "Rimuovi stella",
+	"contextMenu.searchFrom": "Cerca email da {sender}",
+	"contextMenu.openInNewTab": "Apri in una nuova scheda",
+	"contextMenu.noLabels": "Nessuna etichetta"
 }

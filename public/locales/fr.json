@@ -3432,5 +3432,10 @@
 	"search.filters.hasAttachment": "Contient une pièce jointe",
 	"search.filters.starred": "Suivis uniquement",
 	"search.filters.clear": "Effacer",
-	"search.filters.apply": "Rechercher"
+	"search.filters.apply": "Rechercher",
+	"contextMenu.labelAs": "Libeller comme",
+	"contextMenu.removeStar": "Retirer le suivi",
+	"contextMenu.searchFrom": "Rechercher les e-mails de {sender}",
+	"contextMenu.openInNewTab": "Ouvrir dans un nouvel onglet",
+	"contextMenu.noLabels": "Aucun libellé"
 }

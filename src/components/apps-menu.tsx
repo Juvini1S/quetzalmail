@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import { ArrowRight, HelpCircle, More01 } from "@/components/icons";
+import { parseAccountIndexFromPath, withAccountPrefix } from "@/lib/auth/account-path";
 import { useLanguage } from "@/components/language-provider";
 import { useDismissible } from "@/components/use-dismissible";
 import { headerButtonClass } from "@/components/page-header-utils";
@@ -23,6 +25,8 @@ const FIRST_APPS: MenuApp[] = [
 
 export function AppsMenu({ user }: AppsMenuProps) {
 	const { t } = useLanguage();
+	const pathname = usePathname();
+	const accountIndex = parseAccountIndexFromPath(pathname);
 	const [open, setOpen] = useState(false);
 	const ref = useRef<HTMLDivElement>(null);
 	useDismissible(open, () => setOpen(false), ref);
@@ -41,7 +45,7 @@ export function AppsMenu({ user }: AppsMenuProps) {
 						{items.filter((app) => app.menu).map(({ href, labelKey, icon }) => (
 							<Link
 								key={href}
-								href={href}
+								href={withAccountPrefix(href, accountIndex)}
 								onClick={() => setOpen(false)}
 								className="group flex flex-col items-center gap-1.5 rounded-xl px-2 py-3 text-center text-xs font-medium text-fg-body transition-colors hover:bg-surface-muted"
 							>

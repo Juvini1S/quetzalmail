@@ -1,25 +1,36 @@
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { mailboxAccess, mailboxes } from "@/db/schema";
+import { ACCOUNTS_COOKIE, getAccountTokenAtIndex, parseAccountIndexFromRequest } from "@/lib/auth/account-path";
 import { isTeamMailboxSharingEnabled } from "@/lib/mailboxes/access-utils";
 import { getUserMailRevision } from "./revision";
 import type { NewMessageNotification, AgentDraftNotification, RevisionNotification } from "./types";
 import { sendPushNotifications } from "@/lib/push/server";
 import { sendNativePush } from "@/lib/push/native";
 
-export function getSessionTokenFromRequest(request: Request): string | undefined {
-	const cookie = request.headers.get("Cookie");
-	if (!cookie) return undefined;
-
-	for (const part of cookie.split(";")) {
+function readCookieValue(cookieHeader: string, cookieName: string): string | undefined {
+	for (const part of cookieHeader.split(";")) {
 		const [name, ...valueParts] = part.trim().split("=");
-		if (name === "ep_session") {
+		if (name === cookieName) {
 			const value = valueParts.join("=");
 			return value ? decodeURIComponent(value) : undefined;
 		}
 	}
-
 	return undefined;
+}
+
+export function getSessionTokenFromRequest(request: Request): string | undefined {
+	const cookie = request.headers.get("Cookie");
+	if (!cookie) return undefined;
+
+	const sessionCookie = readCookieValue(cookie, "ep_session");
+	const accountIndex = parseAccountIndexFromRequest(request);
+	if (accountIndex !== null) {
+		const accountsCookie = readCookieValue(cookie, ACCOUNTS_COOKIE);
+		return getAccountTokenAtIndex(accountsCookie, sessionCookie, accountIndex);
+	}
+
+	return sessionCookie;
 }
 
 export async function getMailboxNotificationUserIds(
