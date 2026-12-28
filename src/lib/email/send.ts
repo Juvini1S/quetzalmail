@@ -13,7 +13,7 @@ import { createAuditLog } from "@/lib/mailboxes/audit";
 import { hydrateOutboundAttachmentContents, loadMessageAttachmentRefs, storeMessageAttachments, validateAttachments } from "@/lib/email/attachments";
 import type { AttachmentContent } from "@/lib/email/attachment-types";
 import { getOutboundAttachmentMaxMb } from "@/lib/email/attachment-policy";
-import { getOutboundProviderConfig, sendThroughProvider } from "@/lib/email/outbound-provider";
+import { getOutboundProviderChain, sendThroughProviderChain } from "@/lib/email/outbound-provider";
 import { prepareOutboundAttachments } from "@/lib/email/cloud-attachment-utils";
 import { emitAfterDeliver, transformOutgoingHtml } from "@/lib/plugins/host";
 import { sendPluginOptions, type SendPluginOptions } from "@/lib/plugins/send-options";
@@ -251,11 +251,11 @@ async function deliverEmail(env: CloudflareEnv, delivery: PreparedDelivery): Pro
 			if (to.length === 0) throw new Error("All recipients are on the suppression list");
 		}
 		const toAddr = joinEmailAddressList(to);
-		const provider = await getOutboundProviderConfig(env, from);
+		const chain = await getOutboundProviderChain(env, from);
 		// Files past the provider and Gmail-safe encoded budget go out as download cards; the admin's
 		// outgoing limit still applies. Only files that can still be attached are read into memory.
 		const hydrated = await hydrateOutboundAttachmentContents(env, attachments);
-		const prepared = await prepareOutboundAttachments(env, provider.provider, hydrated, {
+		const prepared = await prepareOutboundAttachments(env, chain.primaryProvider, hydrated, {
 			subject: input.subject,
 			html: input.html,
 			text: input.text,
@@ -276,9 +276,9 @@ async function deliverEmail(env: CloudflareEnv, delivery: PreparedDelivery): Pro
 			publicOrigin: isNodeRuntime(env) ? undefined : input.publicOrigin,
 			options: sendPluginOptions(input),
 		});
-		const response = await sendThroughProvider(
+		const response = await sendThroughProviderChain(
 			env,
-			provider,
+			chain,
 			{
 				from,
 				to,
@@ -332,12 +332,31 @@ async function deliverEmail(env: CloudflareEnv, delivery: PreparedDelivery): Pro
 			to: toAddr,
 			cc: cc.length ? joinEmailAddressList(cc) : undefined,
 		});
+		if (response.usedFallback) {
+			await createAuditLog(env, {
+				actorUserId: input.userId,
+				mailboxId,
+				messageId,
+				action: "email.send_failover",
+				metadata: {
+					primaryProvider: chain.primaryProvider,
+					deliveredBy: response.deliveredBy,
+					deliveredProvider: response.deliveredProvider,
+					failedAttempts: response.attempts.filter((a) => a.error).map((a) => `${a.label}: ${a.error}`).join(" | "),
+				},
+			});
+		}
 		await createAuditLog(env, {
 			actorUserId: input.userId,
 			mailboxId,
 			messageId,
 			action: "email.send",
-			metadata: { to: toAddr, cc: cc.length ? joinEmailAddressList(cc) : undefined, subject: input.subject },
+			metadata: {
+				to: toAddr,
+				cc: cc.length ? joinEmailAddressList(cc) : undefined,
+				subject: input.subject,
+				deliveredBy: response.deliveredBy,
+			},
 		});
 	} catch (err) {
 		if (accepted) {

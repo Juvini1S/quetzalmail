@@ -74,9 +74,9 @@ export default function LauncherPage() {
 	return (
 		<div className="relative h-full">
 			<div className={`overflow-y-auto transition duration-300 motion-reduce:transition-none h-full ${chat ? "pointer-events-none -translate-y-12 opacity-0" : ""}`} inert={chat}>
-				<div className="mx-auto max-w-2xl px-4 py-8">
+				<div className={`mx-auto max-w-2xl px-4 pt-6 sm:pt-8 ${assistant ? "pb-32" : "pb-8"}`}>
 					{greeting ? (
-						<h1 className="mb-8 text-center text-2xl font-semibold tracking-tight text-fg sm:text-3xl">{greeting}</h1>
+						<h1 className="mb-6 text-center text-2xl font-semibold tracking-tight text-fg sm:mb-8 sm:text-3xl">{greeting}</h1>
 					) : (
 						<h1 className="sr-only">{t("launcher.title")}</h1>
 					)}
@@ -95,7 +95,6 @@ export default function LauncherPage() {
 						))}
 					</ul>
 				</div>
-				{assistant && <div className="h-1/2" />}
 			</div>
 			{assistant && (
 				// Always the whole screen; the panel itself moves the message box from the middle to the bottom.

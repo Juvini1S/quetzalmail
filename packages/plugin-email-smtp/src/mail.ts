@@ -49,5 +49,14 @@ export default defineMailConnector<SmtpConfig>({
 				return { ok: false as const, error: error instanceof Error ? error.message : "Could not reach the SMTP server" };
 			}
 		},
+		checkCustom: async (host, rawConfig: unknown) => {
+			try {
+				const cfg = rawConfig as Omit<SmtpConfig, "connect">;
+				await checkSmtp({ ...cfg, connect: (options) => host.connect(options) });
+				return { ok: true as const };
+			} catch (error) {
+				return { ok: false as const, error: error instanceof Error ? error.message : "Could not reach the SMTP server" };
+			}
+		},
 	},
 });

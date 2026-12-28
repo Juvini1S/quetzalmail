@@ -3,7 +3,7 @@ import { and, asc, eq, ne } from "drizzle-orm";
 import { getDb } from "@/db";
 import { domains, mailboxes, users } from "@/db/schema";
 import { formatEmailAddress } from "@/lib/email/address";
-import { getOutboundProviderConfig, sendThroughProvider } from "@/lib/email/outbound-provider";
+import { getOutboundProviderChain, sendThroughProviderChain } from "@/lib/email/outbound-provider";
 import type { SystemMailInput } from "@/lib/email/system-mail-types";
 import { getPlatformMailer } from "@/lib/domains/platform";
 import { chooseSystemSender, systemSenderCandidates } from "@/lib/email/system-sender-utils";
@@ -23,7 +23,7 @@ export async function sendSystemEmail(env: CloudflareEnv, input: SystemMailInput
 	if (!sender) return false;
 
 	const from = formatEmailAddress(sender.address, sender.name);
-	await sendThroughProvider(env, await getOutboundProviderConfig(env, from), {
+	await sendThroughProviderChain(env, await getOutboundProviderChain(env, from), {
 		from,
 		to: [input.to],
 		subject: input.subject,

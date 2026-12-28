@@ -10,6 +10,7 @@ import ProviderSection from "./ProviderSection";
 import ResendDomainSection from "./ResendDomainSection";
 import SesSendingConfig from "./SesSendingConfig";
 import EnvProviderStatus from "./EnvProviderStatus";
+import SendingFailoverSection from "./SendingFailoverSection";
 import { canSendByDefault, defaultSendingCopy } from "./platform-utils";
 import type { Domain, DomainPlatform, SendingProvider } from "./types";
 
@@ -115,6 +116,7 @@ export default function SendingSetupSection({ domain, platform, onChange, busy, 
 				: selected === "ses" ? <SesSendingConfig key={domain.id} domainId={domain.id} hostname={domain.hostname} onStatus={setSesStatus} />
 				: selected === "smtp" ? <EnvProviderStatus key={domain.id} url={`/api/domains/${domain.id}/smtp-check`} hint={t("domains.smtpServerHint")} onStatus={setSmtpOk} />
 				: null}
+			{selected && <SendingFailoverSection domainId={domain.id} primaryProvider={selected} />}
 		</ProviderSection>
 	);
 }
