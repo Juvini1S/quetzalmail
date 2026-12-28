@@ -1,17 +1,23 @@
+import { getAccountPreferenceKey } from "@/lib/auth/account-path";
+
 const SIDEBAR_MINIMAL_STORAGE_KEY = "quetzalmail-sidebar-minimal";
 
 export const sidebarBootstrapScript = `(() => {
 	try {
-		const minimalKey = "quetzalmail-sidebar-minimal";
-		const widthKey = "quetzalmail-column-width:sidebar";
+		const match = location.pathname.match(/^\\/u\\/([0-9])(\\/|$)/);
+		const rawIdx = match ? match[1] : sessionStorage.getItem("quetzalmail:tab-account-index");
+		const idx = rawIdx && /^[0-9]$/.test(rawIdx) ? Number(rawIdx) : 0;
+		const suffix = idx > 0 ? ":u:" + idx : "";
+		const minimalKey = "quetzalmail-sidebar-minimal" + suffix;
+		const widthKey = "quetzalmail-column-width:sidebar" + suffix;
 		let minimal = localStorage.getItem(minimalKey);
 		let width = localStorage.getItem(widthKey);
-		if (minimal === null) {
-			const keys = Object.keys(localStorage).filter((key) => key.startsWith(minimalKey + ":"));
+		if (minimal === null && !suffix) {
+			const keys = Object.keys(localStorage).filter((key) => key.startsWith("quetzalmail-sidebar-minimal:") && !key.startsWith("quetzalmail-sidebar-minimal:u:"));
 			if (keys.length === 1) minimal = localStorage.getItem(keys[0]);
 		}
-		if (width === null) {
-			const keys = Object.keys(localStorage).filter((key) => key.startsWith(widthKey + ":"));
+		if (width === null && !suffix) {
+			const keys = Object.keys(localStorage).filter((key) => key.startsWith("quetzalmail-column-width:sidebar:") && !key.startsWith("quetzalmail-column-width:sidebar:u:"));
 			if (keys.length === 1) width = localStorage.getItem(keys[0]);
 		}
 		if (minimal === "true") document.documentElement.style.setProperty("--persisted-sidebar-width", "72px");
@@ -27,10 +33,14 @@ export function syncInitialSidebarWidth(width: number, minimal: boolean): void {
 export function readInitialSidebarMinimal(): boolean {
 	if (typeof window === "undefined") return false;
 	try {
-		const saved = localStorage.getItem(SIDEBAR_MINIMAL_STORAGE_KEY);
+		const key = getAccountPreferenceKey(SIDEBAR_MINIMAL_STORAGE_KEY);
+		const saved = localStorage.getItem(key);
 		if (saved !== null) return saved === "true";
-		const userKeys = Object.keys(localStorage).filter((key) => key.startsWith(`${SIDEBAR_MINIMAL_STORAGE_KEY}:`));
-		return userKeys.length === 1 && localStorage.getItem(userKeys[0]) === "true";
+		if (key === SIDEBAR_MINIMAL_STORAGE_KEY) {
+			const userKeys = Object.keys(localStorage).filter((k) => k.startsWith(`${SIDEBAR_MINIMAL_STORAGE_KEY}:`) && !k.startsWith(`${SIDEBAR_MINIMAL_STORAGE_KEY}:u:`));
+			return userKeys.length === 1 && localStorage.getItem(userKeys[0]) === "true";
+		}
+		return false;
 	} catch {
 		return false;
 	}
@@ -38,7 +48,7 @@ export function readInitialSidebarMinimal(): boolean {
 
 export function saveInitialSidebarMinimal(minimal: boolean): void {
 	try {
-		localStorage.setItem(SIDEBAR_MINIMAL_STORAGE_KEY, String(minimal));
+		localStorage.setItem(getAccountPreferenceKey(SIDEBAR_MINIMAL_STORAGE_KEY), String(minimal));
 	} catch {
 		// Storage can be unavailable in private windows.
 	}

@@ -91,6 +91,7 @@ import {
 	MagnifyingGlassIcon,
 	MapPinIcon,
 	MinusIcon,
+	MoonIcon,
 	MusicNoteIcon,
 	NoteIcon,
 	NotePencilIcon,
@@ -124,11 +125,14 @@ import {
 	SignInIcon,
 	SignOutIcon,
 	SlidersHorizontalIcon,
+	SmileyIcon,
 	SparkleIcon,
+	SpeakerHighIcon,
 	SpinnerGapIcon,
 	SquareIcon,
 	SquaresFourIcon,
 	StarIcon,
+	SunIcon,
 	TagIcon,
 	TextAaIcon,
 	TextAlignJustifyIcon,
@@ -258,6 +262,7 @@ export const Italic = createIcon(TextItalicIcon, "Italic");
 export const KeyRound = createIcon(KeyIcon, "KeyRound");
 export const Puzzle = createIcon(PuzzlePieceIcon, "Puzzle");
 export const Video = createIcon(VideoCameraIcon, "Video");
+export const Volume2 = createIcon(SpeakerHighIcon, "Volume2");
 export const Keyboard = createIcon(KeyboardIcon, "Keyboard");
 export const LayoutGrid = createIcon(SquaresFourIcon, "LayoutGrid");
 export const Link2 = createIcon(LinkSimpleIcon, "Link2");
@@ -279,6 +284,7 @@ export const Maximize2 = createIcon(ArrowsOutSimpleIcon, "Maximize2");
 export const Menu: LucideIcon = HamburgerMenuIcon;
 export const Minimize2 = createIcon(ArrowsInSimpleIcon, "Minimize2");
 export const Minus = createIcon(MinusIcon, "Minus");
+export const Moon = createIcon(MoonIcon, "Moon");
 export const More01 = createIcon(DotsNineIcon, "More01");
 export const MoreHorizontal = createIcon(DotsThreeIcon, "MoreHorizontal");
 export const MoreVertical = createIcon(DotsThreeVerticalIcon, "MoreVertical");
@@ -319,10 +325,12 @@ export const ShieldAlert = createIcon(WarningOctagonIcon, "ShieldAlert");
 export const ShieldCheck = createIcon(ShieldCheckIcon, "ShieldCheck");
 export const ShieldOff = createIcon(ShieldSlashIcon, "ShieldOff");
 export const Phone = createIcon(PhoneIcon, "Phone");
+export const Smile = createIcon(SmileyIcon, "Smile");
 export const Smartphone = createIcon(DeviceMobileIcon, "Smartphone");
 export const Sparkles = createIcon(SparkleIcon, "Sparkles");
 export const Square = createIcon(SquareIcon, "Square");
 export const Star = createIcon(StarIcon, "Star");
+export const Sun = createIcon(SunIcon, "Sun");
 export const Strikethrough = createIcon(TextStrikethroughIcon, "Strikethrough");
 export const Tag = createIcon(TagSimpleIcon, "Tag");
 export const TextAlignJustify = createIcon(TextAlignJustifyIcon, "TextAlignJustify");

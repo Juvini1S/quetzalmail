@@ -25,6 +25,7 @@ import {
 	countsDeltaForNewMessage,
 	showBrowserNewMessageNotification,
 } from "./message-realtime-utils";
+import { isNotificationSoundEnabled, playNewMailChime } from "@/lib/audio/notification-sound";
 
 export function useMessagePolling(): MessageRealtimeState {
 	const [notification, setNotification] = useState<NewMessageEvent | null>(null);
@@ -102,6 +103,7 @@ export function useMessagePolling(): MessageRealtimeState {
 			dispatchMessagesChanged();
 			setNotification(event);
 			if (fromSocket) {
+				if (isNotificationSoundEnabled()) playNewMailChime();
 				void showBrowserNewMessageNotification(event);
 				channel?.postMessage({ type: "notification", payload } satisfies RealtimeChannelMessage);
 			}

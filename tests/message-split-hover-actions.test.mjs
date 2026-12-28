@@ -69,6 +69,7 @@ export const ArchiveRestore = Icon;
 export const CalendarClock = Icon;
 export const Calendar04 = Icon;
 export const CheckCheck = Icon;
+export const ChevronDown = Icon;
 export const ChevronLeft = Icon;
 export const ChevronRight = Icon;
 export const Clock = Icon;
@@ -505,6 +506,7 @@ export function useMessages() {
 	// Pulls in the plugin UI barrel (and with it the whole design system), which a list test has no use for.
 	["./packages/plugin-app-email/src/system/plugins/list-indicators", `export function PluginListIndicators() { return null; }`],
 	["./packages/plugin-app-email/src/system/components/follow-ups/due-follow-ups", `export function DueFollowUps() { return null; }`],
+	["./packages/plugin-app-email/src/system/components/mail-storage-meter", `export function MailStorageMeter() { return null; }`],
 	["@/components/messages/use-conversation-view", `export function useConversationView() { return [globalThis.__grouped === true, () => {}]; }`],
 	["@/components/messages/message-open-status", `
 export function OpenedIndicator() { return null; }

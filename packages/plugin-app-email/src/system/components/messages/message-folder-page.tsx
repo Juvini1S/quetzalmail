@@ -5,7 +5,7 @@ import { confirmDialog, confirmDestructive, alertDialog } from "@mailflare/plugi
 import { usePathname, useRouter } from "next/navigation";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { MouseEvent } from "react";
-import { Archive, Calendar04, CheckCheck, ChevronLeft, ChevronRight, ListFilter, Mail, MailOpen, Paperclip, Star, Trash2, X } from "@mailflare/plugin-sdk/host/components/icons";
+import { Archive, Calendar04, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, Inbox, Mail, MailOpen, Paperclip, Star, Tag, Trash2 } from "@mailflare/plugin-sdk/host/components/icons";
 import { useLanguage } from "@mailflare/plugin-sdk/host/components/language-provider";
 import { Button } from "@mailflare/plugin-sdk/host/components/ui/button";
 import { Checkbox } from "@mailflare/plugin-sdk/host/components/ui/checkbox";
@@ -41,6 +41,7 @@ import { useMessageNavigation } from "./message-navigation";
 import { rememberOpenedUnreadMessage } from "./message-detail-navigation-utils";
 import { useConversationView } from "@mailflare/plugin-sdk/host/components/messages/use-conversation-view";
 import { useListDensity } from "@mailflare/plugin-sdk/host/components/messages/use-list-density";
+import { useShowSenderAvatars } from "@mailflare/plugin-sdk/host/components/messages/use-show-sender-avatars";
 import { buildMailSearchQuery, parseMailSearchFilters } from "../mail-search/mail-search-filter-utils";
 import { PluginListIndicators } from "../../plugins/list-indicators";
 import { MessageNotesPopover, NoteBadge } from "./message-notes-popover";
@@ -69,6 +70,7 @@ import {
 } from "@mailflare/plugin-sdk/host/lib/messages/permanent-delete-utils";
 import clsx from "clsx";
 import { DueFollowUps } from "../follow-ups/due-follow-ups";
+import { MailStorageMeter } from "../mail-storage-meter";
 import { getUserTimeZone, zonedDateFields } from "@mailflare/plugin-sdk/host/lib/time/utils";
 import { moveMessagesToCategory } from "../../lib/promotions/move-client";
 import { canMoveCategory, moveTargetFor, showsPromotionChip } from "@mailflare/plugin-sdk/host/lib/promotions/move-utils";
@@ -122,15 +124,88 @@ function getTodayKey(): string {
 	return todayCacheValue;
 }
 
+function getSenderAvatarInitial(label: string): string {
+	const cleaned = label.trim().replace(/^[^a-zA-Z0-9\u00C0-\u024F\u0400-\u04FF]+/, "");
+	return ((cleaned[0] || label.trim()[0] || "?")).toUpperCase();
+}
+
+function RowSelectAvatar({
+	showAvatar,
+	selected,
+	anySelected,
+	compact,
+	density,
+	initial,
+	colorSeed,
+	ariaLabel,
+	onChange,
+}: {
+	showAvatar: boolean;
+	selected: boolean;
+	anySelected: boolean;
+	compact: boolean;
+	density: "compact" | "default" | "comfortable";
+	initial: string;
+	colorSeed: string;
+	ariaLabel: string;
+	onChange: (checked: boolean) => void;
+}) {
+	if (!showAvatar) {
+		return (
+			<Checkbox
+				checked={selected}
+				onChange={(event) => onChange(event.target.checked)}
+				className={compact ? "mt-1 h-4 w-4 rounded border-neutral-300" : "relative z-10 h-4 w-4 rounded border-neutral-300"}
+				aria-label={ariaLabel}
+			/>
+		);
+	}
+
+	const showCheckbox = selected || anySelected;
+	const sizeClass = compact
+		? density === "compact"
+			? "mt-0.5 h-7 w-7 text-[11px]"
+			: "mt-0.5 h-8 w-8 text-xs"
+		: density === "compact"
+			? "h-6 w-6 text-[10px]"
+			: "h-7 w-7 text-[11px]";
+
+	return (
+		<span className={clsx("relative z-10 flex shrink-0 items-center justify-center", sizeClass)}>
+			<span
+				aria-hidden="true"
+				style={getAvatarColorStyle(colorSeed)}
+				className={clsx(
+					"pointer-events-none absolute inset-0 flex items-center justify-center rounded-full font-semibold transition-opacity duration-150",
+					showCheckbox ? "opacity-0" : "opacity-100 group-hover:opacity-0 group-focus-within:opacity-0",
+				)}
+			>
+				{initial}
+			</span>
+			<Checkbox
+				checked={selected}
+				onChange={(event) => onChange(event.target.checked)}
+				className={clsx(
+					"relative z-10 h-4 w-4 rounded border-neutral-300 transition-opacity duration-150",
+					showCheckbox ? "opacity-100" : "opacity-0 group-hover:opacity-100 focus-visible:opacity-100",
+				)}
+				aria-label={ariaLabel}
+			/>
+		</span>
+	);
+}
+
 function MessageListRowComponent({
 	message,
 	config,
 	hrefPrefix,
 	selected,
+	anySelected = false,
 	active = false,
 	opening = false,
 	compact = false,
 	density = "default",
+	showSenderAvatar = true,
 	currentAccountName,
 	onSelectedChange,
 	onMessageAction,
@@ -245,13 +320,17 @@ function MessageListRowComponent({
 		: density === "comfortable"
 			? "min-h-13 py-1.5 text-sm"
 			: "min-h-10 text-sm";
+	const avatarSeed = (config.folder === "sent" || config.folder === "drafts" || config.folder === "scheduled")
+		? (message.toAddr || party)
+		: (message.fromAddr || party);
+	const avatarInitial = getSenderAvatarInitial(party);
 
 	if (compact) {
 		const compactRow = (
 			<div
 				role={swipeable ? undefined : "listitem"}
 				onContextMenu={(event) => onContextMenu?.(event, rowMessage, href, party)}
-				className={`group relative grid grid-cols-[20px_minmax(0,1fr)] border-l-2 px-4 bg-(--row-bg) transition-colors ${compactDensityClass} ${active || opening
+				className={`group relative grid ${showSenderAvatar ? "grid-cols-[32px_minmax(0,1fr)]" : "grid-cols-[20px_minmax(0,1fr)]"} border-l-2 px-4 bg-(--row-bg) transition-colors ${compactDensityClass} ${active || opening
 					? "border-l-emerald-600 [--row-bg:var(--color-emerald-50)]"
 					: selected
 						? "border-l-transparent [--row-bg:var(--color-neutral-50)]"
@@ -263,11 +342,16 @@ function MessageListRowComponent({
 					setMessageDragData(event.dataTransfer, { messageIds: dragMessageIds ?? message.threadMessageIds ?? [message.id] });
 				}}
 			>
-				<Checkbox
-					checked={selected}
-					onChange={(event) => onSelectedChange(message.id, event.target.checked)}
-					className="mt-1 h-4 w-4 rounded border-neutral-300"
-					aria-label={t("list.selectFrom", { sender: party })}
+				<RowSelectAvatar
+					showAvatar={showSenderAvatar}
+					selected={selected}
+					anySelected={anySelected}
+					compact
+					density={density}
+					initial={avatarInitial}
+					colorSeed={avatarSeed}
+					ariaLabel={t("list.selectFrom", { sender: party })}
+					onChange={(checked) => onSelectedChange(message.id, checked)}
 				/>
 				<Link
 					href={href}
@@ -350,7 +434,7 @@ function MessageListRowComponent({
 	}
 
 	const className =
-		`group relative grid w-full grid-cols-[24px_32px_minmax(160px,80px)_1fr_auto] items-center gap-3 px-6 text-left hover:z-10 hover:bg-neutral-100 hover:shadow-sm has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-inset has-[a:focus-visible]:ring-emerald-600 ${desktopDensityClass} ${active || selected || opening ? "bg-emerald-50" : ""
+		`group relative grid w-full ${showSenderAvatar ? "grid-cols-[28px_32px_minmax(160px,80px)_1fr_auto]" : "grid-cols-[24px_32px_minmax(160px,80px)_1fr_auto]"} items-center gap-3 px-6 text-left hover:z-10 hover:bg-neutral-100 hover:shadow-sm has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-inset has-[a:focus-visible]:ring-emerald-600 ${desktopDensityClass} ${active || selected || opening ? "bg-emerald-50" : ""
 		} ${draggable ? "cursor-grab active:cursor-grabbing" : ""}`;
 	const content = (
 		<>
@@ -418,11 +502,16 @@ function MessageListRowComponent({
 	if (config.folder === "drafts") {
 		return (
 			<div role="listitem" className={className} onContextMenu={(event) => onContextMenu?.(event, rowMessage, href, party)}>
-				<Checkbox
-					checked={selected}
-					onChange={(event) => onSelectedChange(message.id, event.target.checked)}
-					className="relative z-10 h-4 w-4 rounded border-neutral-300"
-					aria-label={t("list.selectMessage")}
+				<RowSelectAvatar
+					showAvatar={showSenderAvatar}
+					selected={selected}
+					anySelected={anySelected}
+					compact={false}
+					density={density}
+					initial={avatarInitial}
+					colorSeed={avatarSeed}
+					ariaLabel={t("list.selectMessage")}
+					onChange={(checked) => onSelectedChange(message.id, checked)}
 				/>
 				{content}
 			</div>
@@ -440,11 +529,16 @@ function MessageListRowComponent({
 				setMessageDragData(event.dataTransfer, { messageIds: dragMessageIds ?? message.threadMessageIds ?? [message.id] });
 			}}
 		>
-			<Checkbox
-				checked={selected}
-				onChange={(event) => onSelectedChange(message.id, event.target.checked)}
-				className="relative z-10 h-4 w-4 rounded border-neutral-300"
-				aria-label={t("list.selectFrom", { sender: party })}
+			<RowSelectAvatar
+				showAvatar={showSenderAvatar}
+				selected={selected}
+				anySelected={anySelected}
+				compact={false}
+				density={density}
+				initial={avatarInitial}
+				colorSeed={avatarSeed}
+				ariaLabel={t("list.selectFrom", { sender: party })}
+				onChange={(checked) => onSelectedChange(message.id, checked)}
 			/>
 			{content}
 			{supportsRowActions(config.folder) && message.direction === "inbound" && (
@@ -500,16 +594,35 @@ export function MessageFolderPage({
 	const [emptyingFolder, setEmptyingFolder] = useState(false);
 	const [markingAllRead, setMarkingAllRead] = useState(false);
 	const [actionError, setActionError] = useState<string | null>(null);
+	const [selectMenuOpen, setSelectMenuOpen] = useState(false);
+	const selectMenuRef = useRef<HTMLDivElement | null>(null);
 	const [openingMessageId, setOpeningMessageId] = useState<string | null>(null);
 	const openingTimer = useRef<number | null>(null);
 	const [conversationView] = useConversationView();
 	const [listDensity] = useListDensity();
+	const [showSenderAvatars] = useShowSenderAvatars();
 	const visibleOpeningMessageId = openingMessageId === selectedMessageId ? null : openingMessageId;
 	const todayKey = getTodayKey();
 
 	useEffect(() => () => {
 		if (openingTimer.current) window.clearTimeout(openingTimer.current);
 	}, []);
+
+	useEffect(() => {
+		if (!selectMenuOpen) return;
+		const onPointerDown = (event: Event) => {
+			if (!selectMenuRef.current?.contains(event.target as Node)) setSelectMenuOpen(false);
+		};
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (event.key === "Escape") setSelectMenuOpen(false);
+		};
+		document.addEventListener("mousedown", onPointerDown);
+		document.addEventListener("keydown", onKeyDown);
+		return () => {
+			document.removeEventListener("mousedown", onPointerDown);
+			document.removeEventListener("keydown", onKeyDown);
+		};
+	}, [selectMenuOpen]);
 
 	const markMessageOpening = useCallback((messageId: string) => {
 		setOpeningMessageId(messageId);
@@ -528,30 +641,15 @@ export function MessageFolderPage({
 	const showUnreadChip = config.folder !== "sent";
 	const showStarredChip = config.folder !== "starred";
 	const isUnreadQuickActive = config.folder === "inbox" ? unreadOnly || parsedSearch.read === "unread" : parsedSearch.read === "unread";
-	const hasAnyQuickFilter = isUnreadQuickActive || parsedSearch.hasAttachment || (showStarredChip && parsedSearch.starred);
+	const isAttachmentQuickActive = parsedSearch.hasAttachment;
+	const isStarredQuickActive = showStarredChip && parsedSearch.starred;
+	const hasAnyQuickFilter = isUnreadQuickActive || isAttachmentQuickActive || isStarredQuickActive;
 
-	function toggleUnreadQuickFilter() {
-		if (config.folder === "inbox") {
-			if (parsedSearch.read === "unread") {
-				setQuery(buildMailSearchQuery({ ...parsedSearch, read: "any" }));
-				setUnreadOnly(false);
-			} else {
-				setUnreadOnly((current) => !current);
-			}
+	function activatePrimaryTab() {
+		if (config.folder === "promotions" && !config.folderId && !config.labelId) {
+			router.push(withAccountPrefix("/inbox", accountIndex));
 			return;
 		}
-		setQuery(buildMailSearchQuery({ ...parsedSearch, read: parsedSearch.read === "unread" ? "any" : "unread" }));
-	}
-
-	function toggleAttachmentQuickFilter() {
-		setQuery(buildMailSearchQuery({ ...parsedSearch, hasAttachment: !parsedSearch.hasAttachment }));
-	}
-
-	function toggleStarredQuickFilter() {
-		setQuery(buildMailSearchQuery({ ...parsedSearch, starred: !parsedSearch.starred }));
-	}
-
-	function clearQuickFilters() {
 		if (config.folder === "inbox" && unreadOnly) setUnreadOnly(false);
 		const next = buildMailSearchQuery({
 			...parsedSearch,
@@ -560,6 +658,58 @@ export function MessageFolderPage({
 			starred: showStarredChip ? false : parsedSearch.starred,
 		});
 		if (next !== query) setQuery(next);
+	}
+
+	function activateUnreadTab() {
+		if (isUnreadQuickActive && !isAttachmentQuickActive && !isStarredQuickActive) {
+			activatePrimaryTab();
+			return;
+		}
+		if (config.folder === "inbox") {
+			setUnreadOnly(true);
+			const next = buildMailSearchQuery({
+				...parsedSearch,
+				read: parsedSearch.read === "unread" ? "any" : parsedSearch.read,
+				hasAttachment: false,
+				starred: showStarredChip ? false : parsedSearch.starred,
+			});
+			if (next !== query) setQuery(next);
+			return;
+		}
+		setQuery(buildMailSearchQuery({
+			...parsedSearch,
+			read: "unread",
+			hasAttachment: false,
+			starred: showStarredChip ? false : parsedSearch.starred,
+		}));
+	}
+
+	function activateAttachmentTab() {
+		if (isAttachmentQuickActive && !isUnreadQuickActive && !isStarredQuickActive) {
+			activatePrimaryTab();
+			return;
+		}
+		if (config.folder === "inbox" && unreadOnly) setUnreadOnly(false);
+		setQuery(buildMailSearchQuery({
+			...parsedSearch,
+			read: parsedSearch.read === "unread" ? "any" : parsedSearch.read,
+			hasAttachment: true,
+			starred: showStarredChip ? false : parsedSearch.starred,
+		}));
+	}
+
+	function activateStarredTab() {
+		if (isStarredQuickActive && !isUnreadQuickActive && !isAttachmentQuickActive) {
+			activatePrimaryTab();
+			return;
+		}
+		if (config.folder === "inbox" && unreadOnly) setUnreadOnly(false);
+		setQuery(buildMailSearchQuery({
+			...parsedSearch,
+			read: parsedSearch.read === "unread" ? "any" : parsedSearch.read,
+			hasAttachment: false,
+			starred: true,
+		}));
 	}
 	// The split-view list scrolls continuously; the full-width list is paged.
 	const lazy = compact;
@@ -755,6 +905,31 @@ export function MessageFolderPage({
 			}
 			return Array.from(next.values());
 		});
+	}
+
+	function selectByPreset(preset: "all" | "none" | "read" | "unread" | "starred") {
+		setSelectMenuOpen(false);
+		if (preset === "all") {
+			toggleAllVisible(true);
+			return;
+		}
+		if (preset === "none") {
+			setSelectedMessages([]);
+			return;
+		}
+		const matching = messages.filter((message) => {
+			const unreadRow = isMessageListRowUnread(message);
+			if (preset === "unread") return unreadRow;
+			if (preset === "read") return !unreadRow;
+			return message.starred;
+		});
+		setSelectedMessages(
+			matching.map((message) => ({
+				id: message.id,
+				read: message.read && !(message.threadUnread ?? 0),
+				threadMessageIds: message.threadMessageIds,
+			})),
+		);
 	}
 
 	const permanentDeleteFolder = !allMailboxes && !config.folderId && supportsPermanentDelete(config.folder) ? config.folder : null;
@@ -962,11 +1137,13 @@ export function MessageFolderPage({
 			config={config}
 			hrefPrefix={resolvedHrefPrefix}
 			selected={selectedIdSet.has(message.id)}
+			anySelected={selectedIds.length > 0}
 			active={message.id === selectedMessageId}
 			opening={message.id === visibleOpeningMessageId}
 			onOpening={markMessageOpening}
 			compact={compact || isMobile}
 			density={listDensity}
+			showSenderAvatar={showSenderAvatars}
 			currentAccountName={currentAccountName}
 			onSelectedChange={updateSelectedMessage}
 			onMessageAction={handleMessageAction}
@@ -981,21 +1158,68 @@ export function MessageFolderPage({
 		/>
 	);
 
+	const showPromotionsTab = (config.folder === "inbox" || config.folder === "promotions")
+		&& !config.folderId
+		&& !config.labelId
+		&& hasActivePromotions(counts.promotionModes);
+	const promotionsUnread = counts.folders.promotions?.unread ?? 0;
+	const primaryTabActive = config.folder !== "promotions" && !hasAnyQuickFilter;
+	const promotionsTabActive = config.folder === "promotions" && !hasAnyQuickFilter;
+	const pageStart = total > 0 ? offset + 1 : 0;
+	const pageEnd = total > 0 ? Math.min(offset + messages.length, total) : 0;
+
 	return (
 		<div className="flex h-full min-h-0 flex-col">
-			<div className={`flex h-12 shrink-0 items-center justify-between border-b border-neutral-200 ${compact ? "px-4" : "px-4.5 md:px-6"}`}>
+			<div className={`flex h-12 shrink-0 items-center justify-between border-b border-line-subtle bg-surface ${compact ? "px-4" : "px-4.5 md:px-6"}`}>
 				{selectedMessageId ? <h2 className="sr-only">{title}</h2> : <h1 className="sr-only">{title}</h1>}
-				<div className="flex min-w-0 flex-1 items-center gap-2">
-					<Tooltip label={t("list.selectAll")}>
-						<Checkbox
-							checked={allVisibleSelected}
+				<div className="flex min-w-0 flex-1 items-center gap-1.5">
+					<div ref={selectMenuRef} className="relative flex shrink-0 items-center">
+						<Tooltip label={t("list.selectAll")}>
+							<Checkbox
+								checked={allVisibleSelected}
+								disabled={messages.length === 0}
+								onChange={(event) => toggleAllVisible(event.target.checked)}
+								className="h-4 w-4 shrink-0 rounded border-neutral-300"
+								aria-label={t("list.selectAll")}
+							/>
+						</Tooltip>
+						<button
+							type="button"
 							disabled={messages.length === 0}
-							onChange={(event) => toggleAllVisible(event.target.checked)}
-							className="h-4 w-4 shrink-0 rounded border-neutral-300 mr-1"
-							aria-label={t("list.selectAll")}
-						/>
-					</Tooltip>
-					{/* {!compact && refreshButton} */}
+							aria-label={t("list.selectOptions")}
+							aria-expanded={selectMenuOpen}
+							aria-haspopup="menu"
+							onClick={() => setSelectMenuOpen((open) => !open)}
+							className="ml-0.5 flex h-6 w-5 items-center justify-center rounded text-fg-muted transition-colors hover:bg-surface-muted hover:text-fg disabled:pointer-events-none disabled:opacity-40"
+						>
+							<ChevronDown size={12} aria-hidden="true" />
+						</button>
+						{selectMenuOpen && (
+							<div
+								role="menu"
+								aria-label={t("list.selectOptions")}
+								className="absolute left-0 top-full z-40 mt-1.5 w-40 rounded-xl border border-line bg-surface p-1 shadow-lg"
+							>
+								{([
+									["all", "list.selectPreset.all"],
+									["none", "list.selectPreset.none"],
+									["read", "list.selectPreset.read"],
+									["unread", "list.selectPreset.unread"],
+									["starred", "list.selectPreset.starred"],
+								] as const).map(([preset, labelKey]) => (
+									<button
+										key={preset}
+										type="button"
+										role="menuitem"
+										onClick={() => selectByPreset(preset)}
+										className="flex w-full items-center rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-fg-body transition-colors hover:bg-surface-muted hover:text-fg"
+									>
+										{t(labelKey)}
+									</button>
+								))}
+							</div>
+						)}
+					</div>
 					{selectedIds.length > 0 && !compact ? (
 						<BulkMessageToolbar
 							selectedCount={selectedIds.length}
@@ -1007,16 +1231,34 @@ export function MessageFolderPage({
 						/>
 					) : (
 						(compact || isMobile) && (
-							<p aria-hidden="true" className="min-w-0 truncate font-semibold text-neutral-900 pl-1">{title}</p>
+							<p aria-hidden="true" className="min-w-0 truncate pl-1 font-semibold text-fg">{title}</p>
 						)
 					)}
 					{refreshButton}
+					{showMarkAllRead && (
+						<Tooltip label={t("list.markAllRead")}>
+							<Button
+								type="button"
+								variant="round"
+								size="round"
+								aria-label={t("list.markAllRead")}
+								disabled={markingAllRead}
+								onClick={() => void markAllRead()}
+							>
+								<CheckCheck className="h-4 w-4" />
+							</Button>
+						</Tooltip>
+					)}
 				</div>
 				{(selectedIds.length === 0 || compact) && (
-					<div className="flex shrink-0 items-center gap-1 pl-2 text-neutral-500">
+					<div className="flex shrink-0 items-center gap-1 pl-2 text-fg-muted">
 						{!(isLoading && messageTotal === 0) && (
-							<span className="text-xs text-neutral-500 whitespace-nowrap">
-								{messageTotal === 1 ? t("list.totalOne") : t("list.total", { total: messageTotal })}
+							<span className="whitespace-nowrap px-1 text-xs tabular-nums text-fg-muted">
+								{!lazy && total > 0
+									? t("list.pageRange", { start: pageStart, end: pageEnd, total })
+									: messageTotal === 1
+										? t("list.totalOne")
+										: t("list.total", { total: messageTotal })}
 							</span>
 						)}
 						{!lazy && (
@@ -1045,35 +1287,6 @@ export function MessageFolderPage({
 								</Tooltip>
 							</>
 						)}
-						{config.folder === "inbox" && (
-							<Tooltip label={unreadOnly ? t("list.showingUnread") : t("list.showUnreadOnly")}>
-								<Button
-									type="button"
-									variant="round"
-									size="round"
-									aria-label={t("list.showUnreadOnly")}
-									aria-pressed={unreadOnly}
-									onClick={() => setUnreadOnly((current) => !current)}
-									className={unreadOnly ? "text-emerald-700 before:scale-100 before:bg-emerald-100 before:opacity-100" : undefined}
-								>
-									<ListFilter className="h-4 w-4" />
-								</Button>
-							</Tooltip>
-						)}
-						{showMarkAllRead && (
-							<Tooltip label={t("list.markAllRead")}>
-								<Button
-									type="button"
-									variant="round"
-									size="round"
-									aria-label={t("list.markAllRead")}
-									disabled={markingAllRead}
-									onClick={() => void markAllRead()}
-								>
-									<CheckCheck className="h-4 w-4" />
-								</Button>
-							</Tooltip>
-						)}
 						{permanentDeleteFolder && (
 							<Tooltip label={getEmptyFolderLabel(permanentDeleteFolder, t)}>
 								<Button
@@ -1099,68 +1312,120 @@ export function MessageFolderPage({
 
 			{quickFiltersVisible && (
 				<div
-					role="group"
+					role="tablist"
 					aria-label={t("list.showUnreadOnly")}
-					className={clsx(
-						"flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-line-subtle bg-surface-subtle/60 py-1.5",
-						compact ? "px-4" : "px-4.5 md:px-6",
-					)}
+					className="@container flex shrink-0 items-stretch overflow-x-auto border-b border-line-subtle bg-surface px-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:px-3"
 				>
+					<Tooltip label={t("list.tabs.primary")}>
+						<button
+							type="button"
+							role="tab"
+							aria-selected={primaryTabActive}
+							aria-label={t("list.tabs.primary")}
+							onClick={activatePrimaryTab}
+							className={clsx(
+								"relative flex min-w-0 items-center transition-colors duration-150 hover:bg-surface-subtle @[520px]:flex-1 @[520px]:max-w-[220px] @[520px]:justify-start @[520px]:gap-2.5 @[520px]:px-4 @[520px]:py-3 @[520px]:text-[13.5px]",
+								primaryTabActive
+									? "shrink-0 gap-1.5 px-3 py-2.5 text-xs font-semibold text-accent-strong"
+									: "flex-1 justify-center gap-1 px-2 py-2.5 text-xs font-medium text-fg-secondary hover:text-fg",
+							)}
+						>
+							<Inbox size={15} aria-hidden="true" className="shrink-0" />
+							<span className={clsx("truncate", !primaryTabActive && "hidden @[520px]:inline")}>{t("list.tabs.primary")}</span>
+							{primaryTabActive && <span aria-hidden="true" className="absolute inset-x-2.5 bottom-0 h-[3px] rounded-t-full bg-primary @[520px]:inset-x-3" />}
+						</button>
+					</Tooltip>
+					{showPromotionsTab && (
+						<Tooltip label={t("navigation.promotions")}>
+							<button
+								type="button"
+								role="tab"
+								aria-selected={promotionsTabActive}
+								aria-label={t("navigation.promotions")}
+								onClick={() => router.push(withAccountPrefix("/promotions", accountIndex))}
+								className={clsx(
+									"relative flex min-w-0 items-center transition-colors duration-150 hover:bg-surface-subtle @[520px]:flex-1 @[520px]:max-w-[220px] @[520px]:justify-start @[520px]:gap-2.5 @[520px]:px-4 @[520px]:py-3 @[520px]:text-[13.5px]",
+									promotionsTabActive
+										? "shrink-0 gap-1.5 px-3 py-2.5 text-xs font-semibold text-accent-strong"
+										: "flex-1 justify-center gap-1 px-2 py-2.5 text-xs font-medium text-fg-secondary hover:text-fg",
+								)}
+							>
+								<Tag size={15} aria-hidden="true" className="shrink-0" />
+								<span className={clsx("truncate", !promotionsTabActive && "hidden @[520px]:inline")}>{t("navigation.promotions")}</span>
+								{promotionsUnread > 0 && (
+									<span className="shrink-0 rounded-full bg-accent-surface px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-accent-strong">
+										{promotionsUnread}
+									</span>
+								)}
+								{promotionsTabActive && <span aria-hidden="true" className="absolute inset-x-2.5 bottom-0 h-[3px] rounded-t-full bg-primary @[520px]:inset-x-3" />}
+							</button>
+						</Tooltip>
+					)}
 					{showUnreadChip && (
+						<Tooltip label={t("list.unread")}>
+							<button
+								type="button"
+								role="tab"
+								aria-selected={isUnreadQuickActive}
+								aria-label={t("list.unread")}
+								onClick={activateUnreadTab}
+								className={clsx(
+									"relative flex min-w-0 items-center transition-colors duration-150 hover:bg-surface-subtle @[520px]:flex-1 @[520px]:max-w-[220px] @[520px]:justify-start @[520px]:gap-2.5 @[520px]:px-4 @[520px]:py-3 @[520px]:text-[13.5px]",
+									isUnreadQuickActive
+										? "shrink-0 gap-1.5 px-3 py-2.5 text-xs font-semibold text-accent-strong"
+										: "flex-1 justify-center gap-1 px-2 py-2.5 text-xs font-medium text-fg-secondary hover:text-fg",
+								)}
+							>
+								<Mail size={15} aria-hidden="true" className="shrink-0" />
+								<span className={clsx("truncate", !isUnreadQuickActive && "hidden @[520px]:inline")}>{t("list.unread")}</span>
+								{titleUnread > 0 && (
+									<span className="shrink-0 rounded-full bg-accent-surface px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-accent-strong">
+										{titleUnread}
+									</span>
+								)}
+								{isUnreadQuickActive && <span aria-hidden="true" className="absolute inset-x-2.5 bottom-0 h-[3px] rounded-t-full bg-primary @[520px]:inset-x-3" />}
+							</button>
+						</Tooltip>
+					)}
+					<Tooltip label={t("search.filters.hasAttachment")}>
 						<button
 							type="button"
-							aria-pressed={isUnreadQuickActive}
-							onClick={toggleUnreadQuickFilter}
+							role="tab"
+							aria-selected={isAttachmentQuickActive}
+							aria-label={t("search.filters.hasAttachment")}
+							onClick={activateAttachmentTab}
 							className={clsx(
-								"inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors duration-200",
-								isUnreadQuickActive
-									? "border-accent-selected bg-accent-surface text-accent-strong"
-									: "border-line bg-surface text-fg-secondary hover:bg-surface-muted hover:text-fg",
+								"relative flex min-w-0 items-center transition-colors duration-150 hover:bg-surface-subtle @[520px]:flex-1 @[520px]:max-w-[220px] @[520px]:justify-start @[520px]:gap-2.5 @[520px]:px-4 @[520px]:py-3 @[520px]:text-[13.5px]",
+								isAttachmentQuickActive
+									? "shrink-0 gap-1.5 px-3 py-2.5 text-xs font-semibold text-accent-strong"
+									: "flex-1 justify-center gap-1 px-2 py-2.5 text-xs font-medium text-fg-secondary hover:text-fg",
 							)}
 						>
-							<Mail size={13} aria-hidden="true" />
-							{t("list.unread")}
+							<Paperclip size={15} aria-hidden="true" className="shrink-0" />
+							<span className={clsx("truncate", !isAttachmentQuickActive && "hidden @[520px]:inline")}>{t("search.filters.hasAttachment")}</span>
+							{isAttachmentQuickActive && <span aria-hidden="true" className="absolute inset-x-2.5 bottom-0 h-[3px] rounded-t-full bg-primary @[520px]:inset-x-3" />}
 						</button>
-					)}
-					<button
-						type="button"
-						aria-pressed={parsedSearch.hasAttachment}
-						onClick={toggleAttachmentQuickFilter}
-						className={clsx(
-							"inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors duration-200",
-							parsedSearch.hasAttachment
-								? "border-accent-selected bg-accent-surface text-accent-strong"
-								: "border-line bg-surface text-fg-secondary hover:bg-surface-muted hover:text-fg",
-						)}
-					>
-						<Paperclip size={13} aria-hidden="true" />
-						{t("search.filters.hasAttachment")}
-					</button>
+					</Tooltip>
 					{showStarredChip && (
-						<button
-							type="button"
-							aria-pressed={parsedSearch.starred}
-							onClick={toggleStarredQuickFilter}
-							className={clsx(
-								"inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors duration-200",
-								parsedSearch.starred
-									? "border-accent-selected bg-accent-surface text-accent-strong"
-									: "border-line bg-surface text-fg-secondary hover:bg-surface-muted hover:text-fg",
-							)}
-						>
-							<Star size={13} weight={parsedSearch.starred ? "fill" : undefined} aria-hidden="true" />
-							{t("list.starred")}
-						</button>
-					)}
-					{hasAnyQuickFilter && (
-						<button
-							type="button"
-							onClick={clearQuickFilters}
-							className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-xs font-medium text-fg-muted transition-colors duration-200 hover:bg-surface-muted hover:text-fg"
-						>
-							<X size={12} aria-hidden="true" />
-							{t("search.filters.clear")}
-						</button>
+						<Tooltip label={t("list.starred")}>
+							<button
+								type="button"
+								role="tab"
+								aria-selected={isStarredQuickActive}
+								aria-label={t("list.starred")}
+								onClick={activateStarredTab}
+								className={clsx(
+									"relative flex min-w-0 items-center transition-colors duration-150 hover:bg-surface-subtle @[520px]:flex-1 @[520px]:max-w-[220px] @[520px]:justify-start @[520px]:gap-2.5 @[520px]:px-4 @[520px]:py-3 @[520px]:text-[13.5px]",
+									isStarredQuickActive
+										? "shrink-0 gap-1.5 px-3 py-2.5 text-xs font-semibold text-accent-strong"
+										: "flex-1 justify-center gap-1 px-2 py-2.5 text-xs font-medium text-fg-secondary hover:text-fg",
+								)}
+							>
+								<Star size={15} weight={isStarredQuickActive ? "fill" : undefined} aria-hidden="true" className="shrink-0" />
+								<span className={clsx("truncate", !isStarredQuickActive && "hidden @[520px]:inline")}>{t("list.starred")}</span>
+								{isStarredQuickActive && <span aria-hidden="true" className="absolute inset-x-2.5 bottom-0 h-[3px] rounded-t-full bg-primary @[520px]:inset-x-3" />}
+							</button>
+						</Tooltip>
 					)}
 				</div>
 			)}
@@ -1172,37 +1437,40 @@ export function MessageFolderPage({
 			)}
 
 			<div ref={setScrollElement} className="min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-gutter-stable">
-				{config.folder === "inbox" && !config.folderId && !config.labelId && (lazy || offset === 0) && !mailboxesLoading && <DueFollowUps mailboxId={effectiveMailboxId} />}
-				<div role="list" aria-label={title} className="divide-y divide-neutral-100">
-					{lazy ? (
-						<MessageListPages
-							key={viewKey}
-							query={{ folder: config.folder, mailboxId: effectiveMailboxId, folderId: config.folderId, filters: listFilters, enabled: !mailboxesLoading }}
-							pageSize={pageSize}
-							total={total}
-							firstPage={firstPage}
-							pages={pages}
-							onPageData={setPageData}
-							selectedIds={selectedIdSet}
-							scrollElement={scrollElement}
-							renderRow={renderRow}
-						/>
-					) : messages.map(renderRow)}
+				<div className="flex min-h-full flex-col">
+					{config.folder === "inbox" && !config.folderId && !config.labelId && (lazy || offset === 0) && !mailboxesLoading && <DueFollowUps mailboxId={effectiveMailboxId} />}
+					<div role="list" aria-label={title} className="divide-y divide-neutral-100">
+						{lazy ? (
+							<MessageListPages
+								key={viewKey}
+								query={{ folder: config.folder, mailboxId: effectiveMailboxId, folderId: config.folderId, filters: listFilters, enabled: !mailboxesLoading }}
+								pageSize={pageSize}
+								total={total}
+								firstPage={firstPage}
+								pages={pages}
+								onPageData={setPageData}
+								selectedIds={selectedIdSet}
+								scrollElement={scrollElement}
+								renderRow={renderRow}
+							/>
+						) : messages.map(renderRow)}
+					</div>
+					{isLoading && messages.length === 0 && <MessageListSkeleton compact={compact || isMobile} />}
+					{!isLoading && messages.length === 0 && promotionsOff && (
+						<p className="px-6 py-4 text-sm text-neutral-500">
+							{t("folder.empty.promotionsOff")}{" "}
+							<Link href="?settings=inbox" className="font-medium text-emerald-700 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
+								{t("folder.empty.promotionsOffLink")}
+							</Link>
+						</p>
+					)}
+					{!isLoading && messages.length === 0 && !promotionsOff && (
+						<p className="px-6 py-4 text-sm text-neutral-500">
+							{hasActiveFilters ? t("list.noMatch") : config.emptyTextKey ? t(config.emptyTextKey) : config.emptyText}
+						</p>
+					)}
+					<MailStorageMeter compact={compact || isMobile} />
 				</div>
-				{isLoading && messages.length === 0 && <MessageListSkeleton compact={compact || isMobile} />}
-				{!isLoading && messages.length === 0 && promotionsOff && (
-					<p className="px-6 py-4 text-sm text-neutral-500">
-						{t("folder.empty.promotionsOff")}{" "}
-						<Link href="?settings=inbox" className="font-medium text-emerald-700 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
-							{t("folder.empty.promotionsOffLink")}
-						</Link>
-					</p>
-				)}
-				{!isLoading && messages.length === 0 && !promotionsOff && (
-					<p className="px-6 py-4 text-sm text-neutral-500">
-						{hasActiveFilters ? t("list.noMatch") : config.emptyTextKey ? t(config.emptyTextKey) : config.emptyText}
-					</p>
-				)}
 			</div>
 			<MessageRowContextMenu
 				state={contextMenu}

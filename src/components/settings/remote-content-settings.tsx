@@ -1,9 +1,14 @@
 "use client";
 
-import { Radio } from "@/design-system";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Radio, SettingRow, Skeleton, Switch } from "@/design-system";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/language-provider";
+import { ACCOUNT_PREFS_SYNC_EVENT } from "@/lib/auth/account-path";
+import {
+	isLinkTrackingStripEnabled,
+	LINK_TRACKING_CHANGED_EVENT,
+	setLinkTrackingStripEnabled,
+} from "@/lib/email/link-safety";
 import {
 	loadRemoteContentPolicy,
 	updateRemoteContentMode,
@@ -22,6 +27,20 @@ export function RemoteContentSettings() {
 	const [loading, setLoading] = useState(true);
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+	const [stripTracking, setStripTracking] = useState(true);
+
+	useEffect(() => {
+		const refresh = () => setStripTracking(isLinkTrackingStripEnabled());
+		refresh();
+		window.addEventListener("storage", refresh);
+		window.addEventListener(ACCOUNT_PREFS_SYNC_EVENT, refresh);
+		window.addEventListener(LINK_TRACKING_CHANGED_EVENT, refresh);
+		return () => {
+			window.removeEventListener("storage", refresh);
+			window.removeEventListener(ACCOUNT_PREFS_SYNC_EVENT, refresh);
+			window.removeEventListener(LINK_TRACKING_CHANGED_EVENT, refresh);
+		};
+	}, []);
 
 	useEffect(() => {
 		let cancelled = false;
@@ -48,11 +67,11 @@ export function RemoteContentSettings() {
 	};
 
 	return (
-		<div>
-			<div role="radiogroup" aria-label={t("settingsPage.inbox.remoteContent")} className="divide-y divide-line-subtle border-t border-line-subtle">
+		<div className="space-y-4">
+			<div role="radiogroup" aria-label={t("settingsPage.inbox.remoteContent")} className="divide-y divide-line-subtle border-y border-line-subtle">
 				{OPTIONS.map((option) => (
 					<label key={option.mode} className="flex cursor-pointer items-center justify-between gap-3 py-3">
-						<span className="flex-1 text-sm font-medium text-neutral-900">{t(option.title)}</span>
+						<span className="flex-1 text-sm font-medium text-fg">{t(option.title)}</span>
 						{loading ? <Skeleton className="h-4 w-4 rounded-full" /> : <Radio
 							name="remote-content-mode"
 							checked={mode === option.mode}
@@ -62,7 +81,20 @@ export function RemoteContentSettings() {
 					</label>
 				))}
 			</div>
-			{error && <p role="alert" className="mt-2 text-sm text-red-600">{error}</p>}
+			{error && <p role="alert" className="text-sm text-danger">{error}</p>}
+			<SettingRow
+				label={t("settings.linkTracking.label")}
+				description={t("settings.linkTracking.description")}
+			>
+				<Switch
+					checked={stripTracking}
+					onCheckedChange={(next) => {
+						setLinkTrackingStripEnabled(next);
+						setStripTracking(next);
+					}}
+					aria-label={t("settings.linkTracking.label")}
+				/>
+			</SettingRow>
 		</div>
 	);
 }

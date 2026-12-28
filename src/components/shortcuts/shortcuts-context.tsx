@@ -1,27 +1,65 @@
 "use client";
 
-import React, { createContext, useContext, useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import React, { createContext, useCallback, useContext, useState, useMemo } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Inbox,
   Star,
   Clock,
   Send,
   FileText,
+  FileType,
   Archive,
   ShieldAlert,
+  ShieldCheck,
   Trash2,
   MailPlus,
   Settings,
   HelpCircle,
+  Sun,
+  Moon,
+  Palette,
+  LayoutGrid,
+  CalendarDays,
+  HardDrive,
+  Users,
+  Video,
+  CalendarClock,
+  UserRound,
 } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
 import { useCompose } from "@/components/compose/compose-context";
+import { useOptionalSelectedMailbox } from "@/components/mailbox-provider";
+import { parseAccountIndexFromPath, withAccountPrefix } from "@/lib/auth/account-path";
+import { saveThemePreference } from "@/components/theme-utils";
+import { ACCENT_OPTIONS, saveAccentColor } from "@/components/theme-accent-utils";
+import { useListDensity } from "@/components/messages/use-list-density";
+import { useReaderFontSize } from "@/components/messages/use-reader-font-size";
+import { useShowSenderAvatars } from "@/components/messages/use-show-sender-avatars";
+import { useVisibleApps } from "@/plugins/use-visible-apps";
+import type { MenuApp } from "@/lib/apps/availability-utils";
+import type { TranslationKey } from "@/lib/i18n/types";
 import type { ShortcutDefinition, CommandItem } from "./types";
 import { useHotkeys } from "./use-hotkeys";
 import { CommandPalette } from "./command-palette";
 import { ShortcutsHelpDialog } from "./shortcuts-help-dialog";
 import { useShortcutsEnabled } from "./use-shortcuts-enabled";
+
+const PALETTE_APPS: MenuApp[] = [
+  { id: "app-calendar", href: "/calendar", labelKey: "account.calendar", icon: "", menu: true, order: 20 },
+  { id: "app-booking", href: "/booking", labelKey: "calendar.bookings", icon: "", menu: true, order: 30 },
+  { id: "app-drive", href: "/drive", labelKey: "account.drive", icon: "", menu: true, order: 40 },
+  { id: "app-contacts", href: "/contacts", labelKey: "navigation.contacts", icon: "", menu: true, order: 50 },
+  { id: "app-calls", href: "/calls", labelKey: "videoCalls.page.title", icon: "", menu: true, order: 60 },
+];
+
+const APP_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  "app-calendar": CalendarDays,
+  "app-booking": CalendarClock,
+  "app-drive": HardDrive,
+  "app-contacts": Users,
+  "app-calls": Video,
+};
 
 interface ShortcutsContextValue {
   shortcutsEnabled: boolean;
@@ -63,7 +101,18 @@ export function ShortcutsProvider({
 }) {
   const { t } = useLanguage();
   const router = useRouter();
+  const pathname = usePathname();
+  const accountIndex = parseAccountIndexFromPath(pathname);
+  const go = useCallback(
+    (path: string) => router.push(withAccountPrefix(path, accountIndex)),
+    [router, accountIndex],
+  );
   const { openComposer } = useCompose();
+  const mailboxCtx = useOptionalSelectedMailbox();
+  const [, setListDensity] = useListDensity();
+  const [, setReaderFontSize] = useReaderFontSize();
+  const [showSenderAvatars, setShowSenderAvatars] = useShowSenderAvatars();
+  const visibleApps = useVisibleApps() ?? PALETTE_APPS;
   const {
     enabled: shortcutsEnabled,
     error: shortcutsPreferenceError,
@@ -149,49 +198,49 @@ export function ShortcutsProvider({
         key: "g i",
         label: t("shortcut.goInbox"),
         category: "Navigation",
-        action: () => router.push("/inbox"),
+        action: () => go("/inbox"),
       },
       {
         key: "g s",
         label: t("shortcut.goStarred"),
         category: "Navigation",
-        action: () => router.push("/starred"),
+        action: () => go("/starred"),
       },
       {
         key: "g z",
         label: t("shortcut.goSnoozed"),
         category: "Navigation",
-        action: () => router.push("/snoozed"),
+        action: () => go("/snoozed"),
       },
       {
         key: "g t",
         label: t("shortcut.goSent"),
         category: "Navigation",
-        action: () => router.push("/sent"),
+        action: () => go("/sent"),
       },
       {
         key: "g d",
         label: t("shortcut.goDrafts"),
         category: "Navigation",
-        action: () => router.push("/drafts"),
+        action: () => go("/drafts"),
       },
       {
         key: "g a",
         label: t("shortcut.goArchived"),
         category: "Navigation",
-        action: () => router.push("/archived"),
+        action: () => go("/archived"),
       },
       {
         key: "g !",
         label: t("shortcut.goSpam"),
         category: "Navigation",
-        action: () => router.push("/spam"),
+        action: () => go("/spam"),
       },
       {
         key: "g x",
         label: t("shortcut.goTrash"),
         category: "Navigation",
-        action: () => router.push("/trash"),
+        action: () => go("/trash"),
       },
       {
         key: "escape",
@@ -204,7 +253,7 @@ export function ShortcutsProvider({
       },
       ...customShortcuts,
     ];
-  }, [router, openComposer, customShortcuts, t]);
+  }, [go, openComposer, customShortcuts, t]);
 
   useHotkeys(baseShortcuts, { enabled: shortcutsEnabled && !shortcutsPreferenceLoading });
 
@@ -218,6 +267,7 @@ export function ShortcutsProvider({
         category: "Actions",
         icon: MailPlus,
         shortcut: "c",
+        keywords: ["compose", "redactar", "new email", "correo nuevo"],
         perform: () => openComposer(),
       },
       {
@@ -226,7 +276,8 @@ export function ShortcutsProvider({
         category: "Navigation",
         icon: Inbox,
         shortcut: "g i",
-        perform: () => router.push("/inbox"),
+        keywords: ["inbox", "recibidos"],
+        perform: () => go("/inbox"),
       },
       {
         id: "nav-starred",
@@ -234,7 +285,8 @@ export function ShortcutsProvider({
         category: "Navigation",
         icon: Star,
         shortcut: "g s",
-        perform: () => router.push("/starred"),
+        keywords: ["starred", "destacados"],
+        perform: () => go("/starred"),
       },
       {
         id: "nav-snoozed",
@@ -242,7 +294,8 @@ export function ShortcutsProvider({
         category: "Navigation",
         icon: Clock,
         shortcut: "g z",
-        perform: () => router.push("/snoozed"),
+        keywords: ["snoozed", "pospuestos"],
+        perform: () => go("/snoozed"),
       },
       {
         id: "nav-sent",
@@ -250,7 +303,8 @@ export function ShortcutsProvider({
         category: "Navigation",
         icon: Send,
         shortcut: "g t",
-        perform: () => router.push("/sent"),
+        keywords: ["sent", "enviados"],
+        perform: () => go("/sent"),
       },
       {
         id: "nav-drafts",
@@ -258,7 +312,8 @@ export function ShortcutsProvider({
         category: "Navigation",
         icon: FileText,
         shortcut: "g d",
-        perform: () => router.push("/drafts"),
+        keywords: ["drafts", "borradores"],
+        perform: () => go("/drafts"),
       },
       {
         id: "nav-archived",
@@ -266,7 +321,8 @@ export function ShortcutsProvider({
         category: "Navigation",
         icon: Archive,
         shortcut: "g a",
-        perform: () => router.push("/archived"),
+        keywords: ["archived", "archivados"],
+        perform: () => go("/archived"),
       },
       {
         id: "nav-spam",
@@ -274,7 +330,8 @@ export function ShortcutsProvider({
         category: "Navigation",
         icon: ShieldAlert,
         shortcut: "g !",
-        perform: () => router.push("/spam"),
+        keywords: ["spam"],
+        perform: () => go("/spam"),
       },
       {
         id: "nav-trash",
@@ -282,7 +339,175 @@ export function ShortcutsProvider({
         category: "Navigation",
         icon: Trash2,
         shortcut: "g x",
-        perform: () => router.push("/trash"),
+        keywords: ["trash", "papelera"],
+        perform: () => go("/trash"),
+      },
+    ];
+
+    // Enabled workspace apps
+    for (const app of visibleApps) {
+      if (app.id === "app-email") continue;
+      builtins.push({
+        id: `nav-app-${app.id}`,
+        title: t(app.labelKey as TranslationKey),
+        subtitle: t("account.apps"),
+        category: "Navigation",
+        icon: APP_ICONS[app.id] ?? LayoutGrid,
+        keywords: [app.id.replace("app-", ""), app.href.slice(1)],
+        perform: () => go(app.href),
+      });
+    }
+    builtins.push({
+      id: "nav-launcher",
+      title: t("apps.launcher"),
+      category: "Navigation",
+      icon: LayoutGrid,
+      keywords: ["launcher", "apps", "aplicaciones"],
+      perform: () => go("/launch"),
+    });
+
+    // Mailboxes + Unified Inbox switching
+    if (mailboxCtx && mailboxCtx.mailboxes.length > 0) {
+      if (mailboxCtx.mailboxes.length > 1) {
+        builtins.push({
+          id: "mailbox-all",
+          title: t("account.allInboxes"),
+          subtitle: t("account.allInboxesDescription"),
+          category: "Mailboxes",
+          icon: Inbox,
+          keywords: ["unified", "all inboxes", "todas las bandejas", "bandeja unificada"],
+          perform: () => {
+            mailboxCtx.setAllMailboxes(true);
+            go("/inbox");
+          },
+        });
+      }
+      for (const mb of mailboxCtx.mailboxes) {
+        const address = `${mb.localPart}@${mb.hostname}`;
+        const label = mb.displayName?.trim() || mb.localPart;
+        builtins.push({
+          id: `mailbox-${mb.id}`,
+          title: label,
+          subtitle: address,
+          category: "Mailboxes",
+          icon: Inbox,
+          keywords: ["mailbox", "bandeja", address, mb.localPart],
+          perform: () => {
+            mailboxCtx.setSelectedMailbox(mb);
+            go("/inbox");
+          },
+        });
+      }
+    }
+
+    // Appearance & Settings shortcuts
+    builtins.push(
+      {
+        id: "theme-light",
+        title: t("palette.themeLight"),
+        category: "Settings",
+        icon: Sun,
+        keywords: ["theme", "tema", "light", "claro"],
+        perform: () => saveThemePreference("light"),
+      },
+      {
+        id: "theme-dark",
+        title: t("palette.themeDark"),
+        category: "Settings",
+        icon: Moon,
+        keywords: ["theme", "tema", "dark", "oscuro"],
+        perform: () => saveThemePreference("dark"),
+      },
+      {
+        id: "theme-system",
+        title: t("palette.themeSystem"),
+        category: "Settings",
+        icon: Settings,
+        keywords: ["theme", "tema", "system", "sistema", "auto"],
+        perform: () => saveThemePreference("system"),
+      },
+      ...ACCENT_OPTIONS.map((option) => ({
+        id: `accent-${option.value}`,
+        title: t("palette.accentColor", { color: t(option.labelKey) }),
+        category: "Settings" as const,
+        icon: Palette,
+        keywords: ["accent", "acento", "color", option.value],
+        perform: () => saveAccentColor(option.value),
+      })),
+      {
+        id: "density-compact",
+        title: t("palette.density", { mode: t("settings.density.compact") }),
+        category: "Settings",
+        icon: Settings,
+        keywords: ["density", "densidad", "compact", "compacta"],
+        perform: () => setListDensity("compact"),
+      },
+      {
+        id: "density-default",
+        title: t("palette.density", { mode: t("settings.density.default") }),
+        category: "Settings",
+        icon: Settings,
+        keywords: ["density", "densidad", "default", "estandar"],
+        perform: () => setListDensity("default"),
+      },
+      {
+        id: "density-comfortable",
+        title: t("palette.density", { mode: t("settings.density.comfortable") }),
+        category: "Settings",
+        icon: Settings,
+        keywords: ["density", "densidad", "comfortable", "comoda"],
+        perform: () => setListDensity("comfortable"),
+      },
+      {
+        id: "reader-font-small",
+        title: t("palette.readerFont", { size: t("settings.readerFont.small") }),
+        category: "Settings",
+        icon: FileType,
+        keywords: ["font", "text", "tamano", "lectura", "small", "pequeno"],
+        perform: () => setReaderFontSize("small"),
+      },
+      {
+        id: "reader-font-normal",
+        title: t("palette.readerFont", { size: t("settings.readerFont.normal") }),
+        category: "Settings",
+        icon: FileType,
+        keywords: ["font", "text", "tamano", "lectura", "normal"],
+        perform: () => setReaderFontSize("normal"),
+      },
+      {
+        id: "reader-font-large",
+        title: t("palette.readerFont", { size: t("settings.readerFont.large") }),
+        category: "Settings",
+        icon: FileType,
+        keywords: ["font", "text", "tamano", "lectura", "large", "grande"],
+        perform: () => setReaderFontSize("large"),
+      },
+      {
+        id: "toggle-sender-avatars",
+        title: t("palette.toggleSenderAvatars"),
+        subtitle: showSenderAvatars ? t("settings.senderAvatars.on") : t("settings.senderAvatars.off"),
+        category: "Settings",
+        icon: UserRound,
+        keywords: ["avatar", "avatars", "avatares", "remitente", "sender"],
+        perform: () => setShowSenderAvatars(!showSenderAvatars),
+      },
+      {
+        id: "settings-security",
+        title: t("settings.nav.security"),
+        subtitle: t("settingsPage.security.sessions"),
+        category: "Settings",
+        icon: ShieldCheck,
+        keywords: ["security", "seguridad", "sessions", "sesiones", "passkey", "2fa"],
+        perform: () => go("/settings/security"),
+      },
+      {
+        id: "settings-inbox",
+        title: t("settings.nav.inbox"),
+        subtitle: t("settings.compose.undoTitle"),
+        category: "Settings",
+        icon: Settings,
+        keywords: ["undo", "deshacer", "envio", "notifications", "sonido", "tracking", "inbox"],
+        perform: () => go("/settings/inbox"),
       },
       {
         id: "settings-account",
@@ -290,7 +515,8 @@ export function ShortcutsProvider({
         subtitle: t("palette.accountSubtitle"),
         category: "Settings",
         icon: Settings,
-        perform: () => router.push("/settings/account"),
+        keywords: ["settings", "configuracion", "account", "cuenta"],
+        perform: () => go("/settings/account"),
       },
       {
         id: "show-help",
@@ -299,12 +525,13 @@ export function ShortcutsProvider({
         category: "General",
         icon: HelpCircle,
         shortcut: "?",
+        keywords: ["help", "ayuda", "shortcuts", "atajos"],
         perform: () => setIsHelpModalOpen(true),
       },
-    ];
+    );
 
     return [...builtins, ...customCommands];
-  }, [router, openComposer, customCommands, t]);
+  }, [go, openComposer, visibleApps, mailboxCtx, setListDensity, setReaderFontSize, showSenderAvatars, setShowSenderAvatars, customCommands, t]);
 
   return (
     <ShortcutsContext.Provider

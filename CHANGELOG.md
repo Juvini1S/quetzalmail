@@ -3,6 +3,36 @@
 Todos los cambios relevantes de **QuetzalMail** se documentan en este archivo.
 El versionado es independiente del proyecto upstream y sigue Semantic Versioning.
 
+## [1.5.0] - 2026-12-27
+
+### Agregado
+- **Seguridad y privacidad activa en el correo:**
+  - **Guardia Anti-Phishing al abrir enlaces (`src/lib/email/link-safety.ts`):** intercepta clics en correos con enlaces engañosos (cuando el texto muestra un dominio distinto al `href` real), dominios homógrafos **Punycode (`xn--...`)**, credenciales incrustadas (`usuario@dominio`) o direcciones IP directas, mostrando una advertencia clara con el destino real antes de abrir la pestaña.
+  - **Limpieza automática de rastreadores en enlaces:** elimina `utm_*`, `fbclid`, `gclid`, `mc_eid`, `mkt_tok` y parámetros de seguimiento al abrir enlaces desde correos (activado por defecto y configurable por cuenta en *Configuración → Bandeja de entrada → Contenido remoto*).
+  - **Sesiones web activas (`GET/DELETE /api/settings/sessions` y `/api/settings/sessions/[id]`):** nueva sección en *Configuración → Seguridad* que lista las sesiones de navegador abiertas en la cuenta, resalta la sesión actual y permite revocar sesiones individuales o **cerrar todas las demás sesiones** en 1 clic.
+- **Redacción inteligente, firmas visuales y emojis:**
+  - **Editor visual de firmas con modo `Visual | HTML` (`MailboxSignatureForm`):** edición rica de firmas (negrita, cursiva, subrayado, listas, enlaces y emojis) con cambio instantáneo a código HTML y vista previa en vivo.
+  - **Selector de emojis integrado (`EmojiPickerPopover`):** ligero y sin dependencias externas, con búsqueda bilingüe tolerante a acentos, 6 categorías (incluyendo *Recientes* por cuenta) e inserción directa en *Redactar*, *Responder* y el editor de firmas.
+  - **Pegado directo de capturas y archivos (`Ctrl+V`):** pega imágenes o archivos desde el portapapeles como adjuntos (renombrando `image.png` a `screenshot-YYYYMMDD-HHmmss.png`) y añade un aviso visual semántico al arrastrar y soltar.
+  - **Detector inteligente de adjuntos olvidados:** analiza asunto y cuerpo en varios idiomas (ignorando citas `<blockquote>` y la firma de la bandeja) y advierte antes de enviar si mencionaste un adjunto sin cargar archivos.
+- **Integración Correo → Calendario en 1 clic:**
+  - Nueva acción **Crear evento** en el menú de acciones del lector, en el menú contextual de clic derecho y en la barra inferior del mensaje (`MessageReplyBar`). Limpia prefijos (`Re:`, `Fwd:`, `RV:`), conserva el prefijo multi-cuenta `/u/N`, agrega al remitente como invitado y abre el modal de Calendario prellenado.
+- **Personalización avanzada y aislamiento total por cuenta (`/u/0`, `/u/1`, …):**
+  - **Preferencias aisladas por cuenta:** tema claro/oscuro, color de acento, densidad de lista, tamaño de texto de lectura, avatares en la lista, panel dividido, vista de conversación, orden de mensajes, avance automático, estado de la barra lateral, notificaciones del navegador, sonido de correo, limpieza de rastreadores y emojis recientes ahora se guardan de forma independiente por sesión `/u/N`.
+  - **6 paletas de color de acento:** Esmeralda, Azul, Índigo, Ámbar, Rosa y Grafito en *Configuración → Apariencia* con aplicación sin parpadeo al cargar.
+  - **Avatares de remitentes en la lista:** iniciales circulares junto a cada correo que se transforman suavemente en casillas al pasar el cursor o seleccionar, con interruptor en Apariencia.
+  - **Tamaño de texto de lectura por cuenta:** selector *Pequeño / Normal / Grande* en Apariencia y en la paleta de comandos, aplicado tanto a correos HTML como texto plano.
+  - **Botón "Ver con fondo claro" por correo en modo oscuro:** permite visualizar correos HTML individuales sobre papel blanco sin cambiar el tema global.
+  - **Sonido sutil al recibir correo (Web Audio API):** tono sintetizado de dos notas (`E5 → B5`, cero archivos externos) configurable por cuenta con botón *Probar sonido* en *Configuración → Bandeja de entrada → Notificaciones*.
+  - **Contador de no leídos en la pestaña del navegador y favicon dinámico:** muestra `(N)` en el título de cada pestaña y un punto indicador en el favicon cuando hay correos sin leer.
+  - **Copia rápida del correo del remitente:** botón discreto de copiado en 1 clic junto a la dirección del remitente en el lector con confirmación instantánea.
+
+### Mejorado
+- **Barra superior estilo Gmail y pestañas adaptables con `@container`:** selector rápido desplegable (`Todos`, `Ninguno`, `Leídos`, `No leídos`, `Destacados`), rango de paginación `1–25 de N` y pestañas subrayadas (`Principal`, `Promociones`, `No leídos`, `Con adjuntos`, `Destacados`) que se adaptan automáticamente al ancho del panel sin scroll horizontal.
+- **Medidor de almacenamiento reubicado al pie de la lista de mensajes:** libera espacio en la barra lateral y presenta el uso de almacenamiento al final de la bandeja.
+- **Paleta de comandos (`Ctrl+K`) potenciada:** búsqueda tolerante a acentos, preservación de `/u/N`, cambio directo de bandejas y *Todas las bandejas*, navegación a apps habilitadas y controles rápidos de tema, acento, densidad, tamaño de lectura, avatares y seguridad.
+- **Pulido integral de Modo Oscuro:** migración a tokens semánticos en diálogos (`CommandPalette`, `ShortcutsHelpDialog`, `MessageDetailsPopover`), `RichTextEditor`, *Configuración → Seguridad*, *Dispositivos*, *Redacción*, *Contenido remoto*, *Lector de mensajes* y cabecera de *Calendario*.
+
 ## [1.4.0] - 2026-12-26
 
 ### Agregado

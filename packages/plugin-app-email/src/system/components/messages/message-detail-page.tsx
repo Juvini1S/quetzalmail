@@ -4,7 +4,8 @@ import { confirmDestructive } from "@mailflare/plugin-sdk/host/components/ui/con
 import { authFetch } from "@mailflare/plugin-sdk/host/lib/auth/client";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDownToLine, Cloud, ExternalLink } from "@mailflare/plugin-sdk/host/components/icons";
+import { ArrowDownToLine, Check, Cloud, Copy, ExternalLink } from "@mailflare/plugin-sdk/host/components/icons";
+import { READER_FONT_SIZE_PX, useReaderFontSize } from "@mailflare/plugin-sdk/host/components/messages/use-reader-font-size";
 import { useLanguage } from "@mailflare/plugin-sdk/host/components/language-provider";
 import { formatUserDate } from "@mailflare/plugin-sdk/host/lib/time/utils";
 import { markMessageRead } from "../mark-read";
@@ -92,6 +93,8 @@ function MessageDetailContent({ messageId }: { messageId: string }) {
     useState<MessageAttachment | null>(null);
   const [threadExpanded, setThreadExpanded] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [copiedSender, setCopiedSender] = useState(false);
+  const [readerFontSize] = useReaderFontSize();
   const [latestMessagesFirst] = useLatestMessagesFirst();
   const { enabled: showFullRecipientAddresses } = useShowFullRecipientAddresses();
   const remote = useRemoteContent(
@@ -355,7 +358,7 @@ function MessageDetailContent({ messageId }: { messageId: string }) {
     </div>
 
     <div ref={scrollRef} onScroll={handleScroll} className="h-full overflow-y-auto overscroll-contain scrollbar-gutter-stable flex-1 min-h-0">
-      <h1 className={clsx("sm:pl-[var(--reader-indent,30px)] px-4 pb-2 pt-2 text-2xl text-neutral-900 sm:pr-6")} title={message.subject ?? t("list.noSubject")}>
+      <h1 className={clsx("sm:pl-[var(--reader-indent,30px)] px-4 pb-2 pt-2 text-2xl text-fg sm:pr-6")} title={message.subject ?? t("list.noSubject")}>
         <span className="align-middle">{message.subject ?? t("list.noSubject")}</span>
         <ConversationLabels messageId={message.id} className="ml-2 align-middle" />
       </h1>
@@ -404,7 +407,7 @@ function MessageDetailContent({ messageId }: { messageId: string }) {
                 className="mt-2 sm:-ml-12"
               />
               <div className="flex-1 min-w-0">
-                <p className="text-neutral-900 mt-1.25 flex flex-row items-center gap-1 w-full overflow-hidden">
+                <p className="text-fg mt-1.25 flex flex-row items-center gap-1 w-full overflow-hidden">
                   {/* Name and address keep their full width; the button is clipped first. */}
                   <span className="max-w-full shrink-0 truncate">
                     <b className="[&_button]:max-w-full [&_button]:truncate [&_button]:align-bottom">
@@ -418,15 +421,31 @@ function MessageDetailContent({ messageId }: { messageId: string }) {
                         fromName
                       )}
                     </b>
-                    <span className="ml-1 hidden text-sm text-neutral-500 sm:inline">&lt;{fromAddress}&gt;</span>
+                    <span className="ml-1 hidden text-sm text-fg-muted sm:inline">&lt;{fromAddress}&gt;</span>
                   </span>
+                  {fromAddress && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void navigator.clipboard?.writeText(fromAddress).then(() => {
+                          setCopiedSender(true);
+                          window.setTimeout(() => setCopiedSender(false), 1800);
+                        }).catch(() => {});
+                      }}
+                      title={copiedSender ? t("message.copiedAddress") : t("message.copyAddress")}
+                      aria-label={copiedSender ? t("message.copiedAddress") : t("message.copyAddress")}
+                      className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-fg-subtle transition-colors hover:bg-surface-muted hover:text-fg"
+                    >
+                      {copiedSender ? <Check size={13} className="text-accent-strong" aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+                    </button>
+                  )}
                   {canUnsubscribe && unsubBannerDismissed && (
                     <span className="shrink-0">
                       <MessageUnsubscribeButton key={message.id} messageId={message.id} />
                     </span>
                   )}
                 </p>
-                <div className="flex items-center gap-1 text-xs text-neutral-500">
+                <div className="flex items-center gap-1 text-xs text-fg-muted">
                   <p className="min-w-0 truncate [&_button]:max-w-full [&_button]:truncate [&_button]:align-bottom">
                     {t("source.to").toLowerCase()}{" "}
                     <RecipientList
@@ -437,23 +456,23 @@ function MessageDetailContent({ messageId }: { messageId: string }) {
                   </p>
                   <MessageDetailsPopover message={message} open={detailsOpen} onOpenChange={setDetailsOpen} />
                 </div>
-                <div className="sm:hidden flex items-center gap-2 text-xs text-neutral-500">
+                <div className="sm:hidden flex items-center gap-2 text-xs text-fg-muted">
                   <span>{messageDate(false)}</span>
                 </div>
                 {ccEntries.length > 0 && (
-                  <p className="truncate text-xs text-neutral-500 [&_button]:max-w-full [&_button]:truncate [&_button]:align-bottom">
+                  <p className="truncate text-xs text-fg-muted [&_button]:max-w-full [&_button]:truncate [&_button]:align-bottom">
                     {t("message.cc")} <RecipientList entries={ccEntries} mailboxId={message.mailboxId} style={showFullRecipientAddresses ? "full" : "address"} />
                   </p>
                 )}
                 {bccEntries.length > 0 && (
-                  <p className="truncate text-xs text-neutral-500 [&_button]:max-w-full [&_button]:truncate [&_button]:align-bottom">
+                  <p className="truncate text-xs text-fg-muted [&_button]:max-w-full [&_button]:truncate [&_button]:align-bottom">
                     {t("message.bcc")} <RecipientList entries={bccEntries} mailboxId={message.mailboxId} style={showFullRecipientAddresses ? "full" : "address"} />
                   </p>
                 )}
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              <p className="hidden text-xs text-neutral-500 sm:block">{messageDate(true)}</p>
+              <p className="hidden text-xs text-fg-muted sm:block">{messageDate(true)}</p>
               <ThreadMessageActions
                 message={currentThreadMessage}
                 mailboxId={message.mailboxId}
@@ -473,10 +492,10 @@ function MessageDetailContent({ messageId }: { messageId: string }) {
           />
 
           {scheduledAt && <div className="px-4 sm:px-0 sm:pl-[var(--reader-indent,30px)]"><ScheduledSendBanner messageId={message.id} scheduledAt={scheduledAt} onRescheduled={(next) => setData((current) => current ? { ...current, scheduledAt: next } : current)} /></div>}
-          <div className="prose max-w-none px-4 text-neutral-900 sm:px-0 sm:pl-[var(--reader-indent,30px)]">
+          <div className="prose max-w-none px-4 text-fg sm:px-0 sm:pl-[var(--reader-indent,30px)]">
             {bodyError ? (
-              <div role="alert" className="not-prose rounded-lg border border-neutral-200 bg-neutral-50 p-4">
-                <p className="text-sm text-neutral-700">{t("source.loadFailed")}</p>
+              <div role="alert" className="not-prose rounded-lg border border-line bg-surface-subtle p-4">
+                <p className="text-sm text-fg-body">{t("source.loadFailed")}</p>
                 <Button type="button" variant="outline" size="sm" className="mt-3" onClick={() => void retryBody()}>
                   {t("webhooks.retry")}
                 </Button>
@@ -491,7 +510,10 @@ function MessageDetailContent({ messageId }: { messageId: string }) {
             ) : htmlBody ? (
               <EmailHtmlRenderer key={message.id} className="mx-auto" html={htmlBody} autoAllowRemote={remote.autoAllow} onAllowRemote={remote.allowSender} />
             ) : (
-              <pre className="whitespace-pre-wrap text-sm text mx-auto">
+              <pre
+                className="whitespace-pre-wrap mx-auto text-fg"
+                style={{ fontSize: `${READER_FONT_SIZE_PX[readerFontSize]}px`, lineHeight: 1.6 }}
+              >
                 {cloudAttachmentResult.content}
               </pre>
             )}
@@ -504,8 +526,8 @@ function MessageDetailContent({ messageId }: { messageId: string }) {
             ))}
           </div>
           {cloudAttachmentResult.attachments.length > 0 && (
-            <section className="mt-8 border-t border-neutral-100 px-4 py-6 sm:px-0 sm:pl-[var(--reader-indent,30px)]">
-              <h2 className="mb-3 text-sm font-semibold text-neutral-900">
+            <section className="mt-8 border-t border-line-subtle px-4 py-6 sm:px-0 sm:pl-[var(--reader-indent,30px)]">
+              <h2 className="mb-3 text-sm font-semibold text-fg">
                 {t("message.cloudFiles", { count: cloudAttachmentResult.attachments.length })}
               </h2>
               <div className="grid gap-2 sm:grid-cols-2">
@@ -515,18 +537,18 @@ function MessageDetailContent({ messageId }: { messageId: string }) {
                     href={attachment.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center gap-3 rounded-lg border border-neutral-200 p-3 text-left hover:border-blue-200 hover:bg-blue-50/40"
+                    className="flex items-center gap-3 rounded-lg border border-line bg-surface p-3 text-left transition-colors hover:border-primary/40 hover:bg-accent-surface/50"
                   >
-                    <Cloud className="h-5 w-5 shrink-0 text-blue-600" />
+                    <Cloud className="h-5 w-5 shrink-0 text-accent-strong" />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium text-neutral-900">
+                      <span className="block truncate text-sm font-medium text-fg">
                         {attachment.filename}
                       </span>
-                      <span className="block text-xs text-neutral-500">
+                      <span className="block text-xs text-fg-muted">
                         {t("message.openFrom", { provider: attachment.provider })}
                       </span>
                     </span>
-                    <ExternalLink className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true" />
+                    <ExternalLink className="h-4 w-4 shrink-0 text-fg-subtle" aria-hidden="true" />
                     <span className="sr-only"> ({t("common.opensInNewTab")})</span>
                   </a>
                 ))}
@@ -534,14 +556,14 @@ function MessageDetailContent({ messageId }: { messageId: string }) {
             </section>
           )}
           {attachments.length > 0 && (
-            <section className="mt-8 border-t border-neutral-100 px-4 py-6 sm:px-0 sm:pl-[var(--reader-indent,30px)]">
+            <section className="mt-8 border-t border-line-subtle px-4 py-6 sm:px-0 sm:pl-[var(--reader-indent,30px)]">
               <div className="mb-3 flex items-center justify-between gap-3">
-                <h2 className="text-sm font-semibold text-neutral-900">
+                <h2 className="text-sm font-semibold text-fg">
                   {t("message.attachments", { count: attachments.length })}
                 </h2>
                 <button
                   type="button"
-                  className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-blue-600 hover:text-blue-700"
+                  className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-accent hover:text-accent-strong"
                   onClick={() => void onDownloadAllAttachments()}
                 >
                   <ArrowDownToLine className="h-3.5 w-3.5" />

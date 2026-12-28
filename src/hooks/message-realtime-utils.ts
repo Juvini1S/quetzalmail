@@ -1,6 +1,6 @@
 import type { NewMessageEvent } from "./message-realtime-types";
 import type { MessageCountsDelta } from "./types";
-import { ACCOUNT_INDEX_QUERY, getBrowserAccountIndex, withAccountPrefix } from "@/lib/auth/account-path";
+import { ACCOUNT_INDEX_QUERY, getAccountPreferenceKey, getBrowserAccountIndex, withAccountPrefix } from "@/lib/auth/account-path";
 import { hasActivePushSubscription } from "@/lib/push/client";
 import { formatSenderLabel } from "@/lib/email/sender-label";
 
@@ -13,14 +13,14 @@ const BROWSER_NOTIFICATIONS_ENABLED_KEY = "quetzalmail:browser-notifications-ena
 
 export function areBrowserNotificationsEnabled(): boolean {
 	try {
-		return window.localStorage.getItem(BROWSER_NOTIFICATIONS_ENABLED_KEY) !== "false";
+		return window.localStorage.getItem(getAccountPreferenceKey(BROWSER_NOTIFICATIONS_ENABLED_KEY)) !== "false";
 	} catch {
 		return true;
 	}
 }
 
 export function setBrowserNotificationsEnabled(enabled: boolean): void {
-	window.localStorage.setItem(BROWSER_NOTIFICATIONS_ENABLED_KEY, String(enabled));
+	window.localStorage.setItem(getAccountPreferenceKey(BROWSER_NOTIFICATIONS_ENABLED_KEY), String(enabled));
 }
 
 /** False in builds whose server cannot hold a WebSocket (set by next.config.ts). */

@@ -1,16 +1,23 @@
 "use client";
 
-import { ChoicePicker, Preview, SettingRow } from "@/design-system";
+import { ChoicePicker, Preview, SettingRow, Switch } from "@/design-system";
+import { Check } from "@/components/icons";
 import { useSyncExternalStore } from "react";
 import { useLanguage } from "@/components/language-provider";
 import { useListDensity, type ListDensity } from "@/components/messages/use-list-density";
+import { useReaderFontSize, type ReaderFontSize } from "@/components/messages/use-reader-font-size";
+import { useShowSenderAvatars } from "@/components/messages/use-show-sender-avatars";
+import { ACCENT_OPTIONS, useAccentColor } from "@/components/theme-accent-utils";
 import type { TranslationKey } from "@/lib/i18n/types";
+import { ACCOUNT_PREFS_SYNC_EVENT, isMatchingAccountStorageEvent } from "@/lib/auth/account-path";
 import {
 	readThemePreference,
 	saveThemePreference,
 	THEME_CHANGED_EVENT,
+	THEME_STORAGE_KEY,
 	type ThemePreference,
 } from "@/components/theme-utils";
+import { cn } from "@/lib/utils";
 
 const THEME_OPTIONS: { value: ThemePreference; labelKey: TranslationKey }[] = [
 	{ value: "system", labelKey: "settings.theme.system" },
@@ -22,6 +29,12 @@ const DENSITY_OPTIONS: { value: ListDensity; labelKey: TranslationKey }[] = [
 	{ value: "compact", labelKey: "settings.density.compact" },
 	{ value: "default", labelKey: "settings.density.default" },
 	{ value: "comfortable", labelKey: "settings.density.comfortable" },
+];
+
+const READER_FONT_OPTIONS: { value: ReaderFontSize; labelKey: TranslationKey; sampleClass: string }[] = [
+	{ value: "small", labelKey: "settings.readerFont.small", sampleClass: "text-xs" },
+	{ value: "normal", labelKey: "settings.readerFont.normal", sampleClass: "text-sm" },
+	{ value: "large", labelKey: "settings.readerFont.large", sampleClass: "text-base" },
 ];
 
 function DensityPreview({ density }: { density: ListDensity }) {
@@ -46,8 +59,17 @@ function DensityPreview({ density }: { density: ListDensity }) {
 }
 
 function subscribeThemePreference(onChange: () => void) {
+	const onStorage = (event: Event) => {
+		if (isMatchingAccountStorageEvent(event, THEME_STORAGE_KEY)) onChange();
+	};
 	window.addEventListener(THEME_CHANGED_EVENT, onChange);
-	return () => window.removeEventListener(THEME_CHANGED_EVENT, onChange);
+	window.addEventListener(ACCOUNT_PREFS_SYNC_EVENT, onChange);
+	window.addEventListener("storage", onStorage);
+	return () => {
+		window.removeEventListener(THEME_CHANGED_EVENT, onChange);
+		window.removeEventListener(ACCOUNT_PREFS_SYNC_EVENT, onChange);
+		window.removeEventListener("storage", onStorage);
+	};
 }
 
 const serverThemePreference = (): ThemePreference => "system";
@@ -55,7 +77,10 @@ const serverThemePreference = (): ThemePreference => "system";
 export function AppearanceSettings() {
 	const { t } = useLanguage();
 	const preference = useSyncExternalStore(subscribeThemePreference, readThemePreference, serverThemePreference);
+	const [accent, setAccent] = useAccentColor();
 	const [density, setDensity] = useListDensity();
+	const [readerFontSize, setReaderFontSize] = useReaderFontSize();
+	const [showSenderAvatars, setShowSenderAvatars] = useShowSenderAvatars();
 
 	return (
 		<div className="divide-y divide-line-subtle">
@@ -66,6 +91,37 @@ export function AppearanceSettings() {
 					onChange={saveThemePreference}
 					options={THEME_OPTIONS.map((option) => ({ value: option.value, label: t(option.labelKey), preview: <Preview tone={option.value} /> }))}
 				/>
+			</SettingRow>
+			<SettingRow label={t("settings.accent.label")} description={t("settings.accent.description")} wide>
+				<div role="radiogroup" aria-label={t("settings.accent.label")} className="flex flex-wrap items-center gap-2">
+					{ACCENT_OPTIONS.map((option) => {
+						const active = accent === option.value;
+						return (
+							<button
+								key={option.value}
+								type="button"
+								role="radio"
+								aria-checked={active}
+								onClick={() => setAccent(option.value)}
+								className={cn(
+									"inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2",
+									active
+										? "border-primary bg-accent-surface text-accent-strong"
+										: "border-line bg-surface text-fg-secondary hover:bg-surface-muted hover:text-fg",
+								)}
+							>
+								<span
+									className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-on-fill shadow-xs"
+									style={{ backgroundColor: option.swatch }}
+									aria-hidden="true"
+								>
+									{active && <Check size={10} weight="bold" />}
+								</span>
+								<span>{t(option.labelKey)}</span>
+							</button>
+						);
+					})}
+				</div>
 			</SettingRow>
 			<SettingRow label={t("settings.density.label")} description={t("settings.density.description")} wide>
 				<ChoicePicker
@@ -78,6 +134,40 @@ export function AppearanceSettings() {
 						preview: <DensityPreview density={option.value} />,
 					}))}
 				/>
+			</SettingRow>
+			<SettingRow label={t("settings.readerFont.label")} description={t("settings.readerFont.description")} wide>
+				<div role="radiogroup" aria-label={t("settings.readerFont.label")} className="inline-flex flex-wrap items-center gap-2">
+					{READER_FONT_OPTIONS.map((option) => {
+						const active = readerFontSize === option.value;
+						return (
+							<button
+								key={option.value}
+								type="button"
+								role="radio"
+								aria-checked={active}
+								onClick={() => setReaderFontSize(option.value)}
+								className={cn(
+									"inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2",
+									active
+										? "border-primary bg-accent-surface text-accent-strong"
+										: "border-line bg-surface text-fg-secondary hover:bg-surface-muted hover:text-fg",
+								)}
+							>
+								<span className={cn("font-semibold leading-none", option.sampleClass)} aria-hidden="true">Aa</span>
+								<span className="text-xs">{t(option.labelKey)}</span>
+							</button>
+						);
+					})}
+				</div>
+			</SettingRow>
+			<SettingRow label={t("settings.senderAvatars.label")} description={t("settings.senderAvatars.description")}>
+				<div className="flex md:justify-end">
+					<Switch
+						checked={showSenderAvatars}
+						onCheckedChange={setShowSenderAvatars}
+						aria-label={t("settings.senderAvatars.label")}
+					/>
+				</div>
 			</SettingRow>
 		</div>
 	);

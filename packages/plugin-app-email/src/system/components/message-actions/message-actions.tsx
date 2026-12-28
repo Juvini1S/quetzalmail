@@ -4,7 +4,9 @@ import { createElement, useCallback, useMemo, useState } from "react";
 import { confirmDestructive, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, Toolbar, ToolbarOverflow, type ToolbarAction } from "@mailflare/plugin-sdk/host/design-system";
 import { usePathname, useRouter } from "next/navigation";
 import { parseAccountIndexFromPath, withAccountPrefix } from "@mailflare/plugin-sdk/host/lib/auth/account-path";
-import { Archive, ArchiveRestore, Ban, BellOff, Clock, FileCode2, Forward, Inbox, Note, Printer, Reply, ReplyAll, ShieldAlert, ShieldCheck, Tag, Trash2 } from "@mailflare/plugin-sdk/host/components/icons";
+import { Archive, ArchiveRestore, Ban, BellOff, CalendarPlus2, Clock, FileCode2, Forward, Inbox, Note, Printer, Reply, ReplyAll, ShieldAlert, ShieldCheck, Tag, Trash2 } from "@mailflare/plugin-sdk/host/components/icons";
+import { useVisibleApps } from "@mailflare/plugin-sdk/host/plugins/use-visible-apps";
+import { buildCalendarEventFromEmailHref } from "@mailflare/plugin-sdk/host/lib/calendar/event-from-email";
 import { useBranding } from "@mailflare/plugin-sdk/host/components/branding-provider";
 import { useLanguage } from "@mailflare/plugin-sdk/host/components/language-provider";
 import { useSelectedMailbox } from "@mailflare/plugin-sdk/host/components/mailbox-provider";
@@ -70,6 +72,8 @@ export function MessageActions({
 	const pathname = usePathname();
 	const { selectedMailbox, mailboxes } = useSelectedMailbox();
 	const { counts } = useMessageCounts(selectedMailbox?.id);
+	const visibleApps = useVisibleApps();
+	const calendarEnabled = visibleApps === null || visibleApps.some((app) => app.id === "app-calendar");
 	const [pendingAction, setPendingAction] = useState<
 		BulkMessageAction | "unsubscribe" | "block" | "category" | null
 	>(null);
@@ -290,6 +294,18 @@ export function MessageActions({
 		}
 	}
 
+	function onCreateCalendarEvent() {
+		const cached = getCachedMessageDetail(messageId);
+		const detailMsg = cached?.message;
+		const href = buildCalendarEventFromEmailHref({
+			subject: subject ?? detailMsg?.subject,
+			senderAddress: detailMsg?.fromAddr ?? message?.fromAddr ?? senderAddress,
+			snippet: bodyText ?? cached?.body?.textBody ?? detailMsg?.snippet ?? null,
+			accountIndex: parseAccountIndexFromPath(pathname),
+		});
+		router.push(href);
+	}
+
 	function onPrint() {
 		const cached = getCachedMessageDetail(messageId);
 		const detailMsg = cached?.message;
@@ -462,6 +478,11 @@ export function MessageActions({
 						)}
 						<DropdownMenuSeparator />
 					</>
+				)}
+				{calendarEnabled && (
+					<DropdownMenuItem icon={<CalendarPlus2 size={iconSize} />} onSelect={onCreateCalendarEvent}>
+						{t("message.createEvent")}
+					</DropdownMenuItem>
 				)}
 				<DropdownMenuItem icon={<Printer size={iconSize} />} onSelect={onPrint}>
 					{t("message.print")}

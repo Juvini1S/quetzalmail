@@ -41,3 +41,13 @@ export function getRouteTitleKey(pathname: string): TranslationKey | null {
 	}
 	return best ? best[1] : null;
 }
+
+const UNREAD_TITLE_PREFIX_RE = /^\(\d+\+?\)\s+/;
+
+export function formatTabTitleWithUnread(baseTitle: string, unreadCount: number): string {
+	const clean = baseTitle.replace(UNREAD_TITLE_PREFIX_RE, "").trim();
+	if (!clean) return clean;
+	if (!Number.isFinite(unreadCount) || unreadCount <= 0) return clean;
+	const badge = unreadCount > 99 ? "99+" : String(Math.floor(unreadCount));
+	return `(${badge}) ${clean}`;
+}

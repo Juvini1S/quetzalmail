@@ -81,6 +81,7 @@ export const Input = React.forwardRef(function Input({size,variant,containerClas
 export function Label({children,...props}){return React.createElement("label",props,children);}
 export function Select({children,containerClassName,...props}){return React.createElement("select",props,children);}
 export function Tooltip({children}){return children;}
+export async function confirmDialog(){return true;}
 `;
 
 await build({

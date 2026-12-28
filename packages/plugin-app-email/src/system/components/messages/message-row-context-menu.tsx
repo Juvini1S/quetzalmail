@@ -3,9 +3,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { usePathname, useRouter } from "next/navigation";
 import {
 	Archive,
 	ArchiveRestore,
+	CalendarPlus2,
 	Check,
 	ChevronRight,
 	Clock,
@@ -30,6 +32,9 @@ import { useBranding } from "@mailflare/plugin-sdk/host/components/branding-prov
 import { useLanguage } from "@mailflare/plugin-sdk/host/components/language-provider";
 import { useOptionalCompose } from "@mailflare/plugin-sdk/host/components/compose/compose-context";
 import { useSelectedMailbox } from "@mailflare/plugin-sdk/host/components/mailbox-provider";
+import { useVisibleApps } from "@mailflare/plugin-sdk/host/plugins/use-visible-apps";
+import { parseAccountIndexFromPath } from "@mailflare/plugin-sdk/host/lib/auth/account-path";
+import { buildCalendarEventFromEmailHref } from "@mailflare/plugin-sdk/host/lib/calendar/event-from-email";
 import {
 	Button,
 	Dialog,
@@ -150,6 +155,10 @@ export function MessageRowContextMenu({
 }: MessageRowContextMenuProps) {
 	const { t } = useLanguage();
 	const branding = useBranding();
+	const router = useRouter();
+	const pathname = usePathname();
+	const visibleApps = useVisibleApps();
+	const calendarEnabled = visibleApps === null || visibleApps.some((app) => app.id === "app-calendar");
 	const compose = useOptionalCompose();
 	const openPreparedDraft = compose?.openPreparedDraft;
 	const { selectedMailbox, mailboxes } = useSelectedMailbox();
@@ -638,6 +647,22 @@ export function MessageRowContextMenu({
 									}}
 								>
 									{t("contextMenu.searchFrom", { sender: senderLabel || senderEmail })}
+								</MenuItem>
+							)}
+							{!isDraft && calendarEnabled && (
+								<MenuItem
+									icon={<CalendarPlus2 className="h-4 w-4" />}
+									onClick={() => {
+										onClose();
+										router.push(buildCalendarEventFromEmailHref({
+											subject: message.subject,
+											senderAddress: message.senderAddress ?? message.fromAddr,
+											snippet: message.snippet ?? null,
+											accountIndex: parseAccountIndexFromPath(pathname),
+										}));
+									}}
+								>
+									{t("message.createEvent")}
 								</MenuItem>
 							)}
 							<MenuItem

@@ -1,73 +1,116 @@
 "use client";
 
-import { SettingRow } from "@/design-system";
+import { Button, SettingRow, Switch } from "@/design-system";
 import { useEffect, useState } from "react";
+import { Volume2 } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
-import { Switch } from "@/components/ui/switch";
+import { ACCOUNT_PREFS_SYNC_EVENT } from "@/lib/auth/account-path";
 import {
 	areBrowserNotificationsEnabled,
 	setBrowserNotificationsEnabled,
 } from "@/hooks/message-realtime-utils";
+import {
+	isNotificationSoundEnabled,
+	NOTIFICATION_SOUND_CHANGED_EVENT,
+	playNewMailChime,
+	setNotificationSoundEnabled,
+} from "@/lib/audio/notification-sound";
 
 export function BrowserNotificationSettings() {
 	const { t } = useLanguage();
 	const [permission, setPermission] = useState<NotificationPermission | "unsupported">("unsupported");
 	const [enabled, setEnabled] = useState(false);
+	const [soundEnabled, setSoundEnabled] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
 	useEffect(() => {
 		const refresh = () => {
 			setPermission(typeof Notification === "undefined" ? "unsupported" : Notification.permission);
 			setEnabled(areBrowserNotificationsEnabled());
+			setSoundEnabled(isNotificationSoundEnabled());
 		};
 		refresh();
 		window.addEventListener("focus", refresh);
 		window.addEventListener("storage", refresh);
+		window.addEventListener(ACCOUNT_PREFS_SYNC_EVENT, refresh);
+		window.addEventListener(NOTIFICATION_SOUND_CHANGED_EVENT, refresh);
 		return () => {
 			window.removeEventListener("focus", refresh);
 			window.removeEventListener("storage", refresh);
+			window.removeEventListener(ACCOUNT_PREFS_SYNC_EVENT, refresh);
+			window.removeEventListener(NOTIFICATION_SOUND_CHANGED_EVENT, refresh);
 		};
 	}, []);
 
 	return (
-		<div>
-			<SettingRow label={t("settings.notifications.title")} description={t("settings.notifications.description")}>
-				<Switch
-					checked={permission === "granted" && enabled}
-					disabled={permission === "unsupported" || permission === "denied"}
-					onCheckedChange={(nextEnabled) => {
-						setError(null);
-						if (!nextEnabled) {
-							try {
-								setBrowserNotificationsEnabled(false);
-								setEnabled(false);
-							} catch {
-								setError(t("settings.notifications.saveFailed"));
+		<div className="divide-y divide-line-subtle">
+			<div>
+				<SettingRow label={t("settings.notifications.title")} description={t("settings.notifications.description")}>
+					<Switch
+						checked={permission === "granted" && enabled}
+						disabled={permission === "unsupported" || permission === "denied"}
+						onCheckedChange={(nextEnabled) => {
+							setError(null);
+							if (!nextEnabled) {
+								try {
+									setBrowserNotificationsEnabled(false);
+									setEnabled(false);
+								} catch {
+									setError(t("settings.notifications.saveFailed"));
+								}
+								return;
 							}
-							return;
-						}
-						void (async () => {
-							try {
-								const nextPermission = permission === "granted" ? permission : await Notification.requestPermission();
-								setPermission(nextPermission);
-								if (nextPermission !== "granted") return;
-								setBrowserNotificationsEnabled(true);
-								setEnabled(true);
-							} catch {
-								setError(t("settings.notifications.enableFailed"));
-							}
-						})();
-					}}
-					aria-label={t("settings.notifications.enable")}
-				/>
+							void (async () => {
+								try {
+									const nextPermission = permission === "granted" ? permission : await Notification.requestPermission();
+									setPermission(nextPermission);
+									if (nextPermission !== "granted") return;
+									setBrowserNotificationsEnabled(true);
+									setEnabled(true);
+								} catch {
+									setError(t("settings.notifications.enableFailed"));
+								}
+							})();
+						}}
+						aria-label={t("settings.notifications.enable")}
+					/>
+				</SettingRow>
+				{permission === "denied" && (
+					<p className="mt-2 text-sm text-fg-muted">{t("settings.notifications.blocked")}</p>
+				)}
+				{permission === "unsupported" && (
+					<p className="mt-2 text-sm text-fg-muted">{t("settings.notifications.unavailable")}</p>
+				)}
+				{error && <p role="alert" className="mt-2 text-sm text-danger">{error}</p>}
+			</div>
+
+			<SettingRow
+				label={t("settings.notifications.soundTitle")}
+				description={t("settings.notifications.soundDescription")}
+			>
+				<div className="flex items-center gap-3 md:justify-end">
+					<Button
+						type="button"
+						variant="outline"
+						size="sm"
+						onClick={() => {
+							playNewMailChime();
+						}}
+					>
+						<Volume2 size={14} aria-hidden="true" />
+						{t("settings.notifications.testSound")}
+					</Button>
+					<Switch
+						checked={soundEnabled}
+						onCheckedChange={(next) => {
+							setNotificationSoundEnabled(next);
+							setSoundEnabled(next);
+							if (next) playNewMailChime();
+						}}
+						aria-label={t("settings.notifications.soundTitle")}
+					/>
+				</div>
 			</SettingRow>
-			{permission === "denied" && (
-				<p className="mt-2 text-sm text-neutral-500">{t("settings.notifications.blocked")}</p>
-			)}
-			{permission === "unsupported" && (
-				<p className="mt-2 text-sm text-neutral-500">{t("settings.notifications.unavailable")}</p>
-			)}
-			{error && <p role="alert" className="mt-2 text-sm text-red-600">{error}</p>}
 		</div>
 	);
 }

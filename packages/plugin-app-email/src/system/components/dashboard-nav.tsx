@@ -58,7 +58,6 @@ import { SidebarHeader } from "@mailflare/plugin-sdk/host/components/sidebar-hea
 import { SidebarScaffold } from "@mailflare/plugin-sdk/host/components/sidebar-scaffold";
 import { useSidebar } from "@mailflare/plugin-sdk/host/components/sidebar-state";
 import { stripAccountPrefix } from "@mailflare/plugin-sdk/host/lib/auth/account-path";
-import { MailStorageMeter } from "./mail-storage-meter";
 
 const links = [
   { href: "/compose", labelKey: "navigation.compose", icon: MailPlus, primary: true },
@@ -275,12 +274,7 @@ export function DashboardNav({ className }: { className?: string }) {
     <SidebarScaffold
       className={className}
       header={<SidebarHeader href="/inbox" />}
-      footer={(
-        <>
-          <MailStorageMeter />
-          <SidebarFooter />
-        </>
-      )}
+      footer={<SidebarFooter />}
     >
       {composeLink && !mobile && <NavItem labelClassName="font-medium" link={composeLink} />}
       {minimal && <hr className="mx-6 my-2 border-neutral-200/70" />}

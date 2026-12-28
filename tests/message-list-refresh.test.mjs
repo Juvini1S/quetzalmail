@@ -95,6 +95,9 @@ export function useConversationView() { return [false, () => {}]; }
 	["./packages/plugin-app-email/src/system/components/follow-ups/due-follow-ups", `
 export function DueFollowUps() { return null; }
 `],
+	["./packages/plugin-app-email/src/system/components/mail-storage-meter", `
+export function MailStorageMeter() { return null; }
+`],
 	["@/lib/auth/client", `
 export const AUTH_SESSION_CHANGED_EVENT = "mailflare:test-auth";
 export function authFetch(...args) { return globalThis.__testAuthFetch(...args); }

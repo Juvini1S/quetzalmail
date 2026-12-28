@@ -1,19 +1,26 @@
 import type { CommandItem } from "./types";
 
+function normalizeSearch(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
 /**
- * Filter commands by matching title, subtitle, category, or keywords.
+ * Filter commands by matching title, subtitle, category, or keywords (diacritic-insensitive).
  */
 export function filterCommands(commands: CommandItem[], query: string): CommandItem[] {
   const trimmed = query.trim();
   if (!trimmed) return commands;
-  const lowerQuery = trimmed.toLowerCase();
+  const lowerQuery = normalizeSearch(trimmed);
 
   return commands.filter((cmd) => {
-    const matchTitle = cmd.title.toLowerCase().includes(lowerQuery);
-    const matchSubtitle = cmd.subtitle?.toLowerCase().includes(lowerQuery);
-    const matchCategory = cmd.category.toLowerCase().includes(lowerQuery);
+    const matchTitle = normalizeSearch(cmd.title).includes(lowerQuery);
+    const matchSubtitle = cmd.subtitle ? normalizeSearch(cmd.subtitle).includes(lowerQuery) : false;
+    const matchCategory = normalizeSearch(cmd.category).includes(lowerQuery);
     const matchKeywords = cmd.keywords?.some((k) =>
-      k.toLowerCase().includes(lowerQuery)
+      normalizeSearch(k).includes(lowerQuery)
     );
     return matchTitle || matchSubtitle || matchCategory || matchKeywords;
   });

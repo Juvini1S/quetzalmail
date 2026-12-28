@@ -19,7 +19,7 @@ function withKey(text: string, key: string) {
   return (
     <>
       {before}
-      <kbd className="px-1.5 py-0.5 bg-neutral-200 text-neutral-700 rounded font-mono">{key}</kbd>
+      <kbd className="rounded bg-surface-strong px-1.5 py-0.5 font-mono text-fg-body">{key}</kbd>
       {after}
     </>
   );
@@ -60,7 +60,7 @@ function ShortcutsHelpDialogContent({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 dark:bg-black/55 animate-in fade-in duration-100">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px] dark:bg-black/60 animate-in fade-in duration-100">
       <div
         className="fixed inset-0"
         onClick={onClose}
@@ -76,19 +76,19 @@ function ShortcutsHelpDialogContent({
           event.stopPropagation();
           onClose();
         }}
-        className="relative w-full max-w-2xl bg-white border border-neutral-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col z-10 max-h-[85vh]"
+        className="relative z-10 flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-100">
+        <div className="flex items-center justify-between border-b border-line-subtle px-6 py-4">
           <div className="flex items-center gap-2.5">
-            <div className="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg">
-              <Keyboard className="w-5 h-5" />
+            <div className="rounded-lg bg-accent-surface p-1.5 text-accent-strong">
+              <Keyboard className="h-5 w-5" />
             </div>
             <div>
-              <h2 id={titleId} className="text-base font-semibold text-neutral-900">
+              <h2 id={titleId} className="text-base font-semibold text-fg">
                 {t("shortcutsHelp.title")}
               </h2>
-              <p className="text-xs text-neutral-500">
+              <p className="text-xs text-fg-muted">
                 {t("shortcutsHelp.subtitle")}
               </p>
             </div>
@@ -98,29 +98,29 @@ function ShortcutsHelpDialogContent({
             type="button"
             onClick={onClose}
             aria-label={t("shortcutsHelp.close")}
-            className="text-neutral-400 hover:text-neutral-700 p-1.5 rounded-lg hover:bg-neutral-100 transition-colors"
+            className="rounded-lg p-1.5 text-fg-subtle transition-colors hover:bg-surface-muted hover:text-fg"
           >
-            <X className="w-5 h-5" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Categories */}
-        <div className="overflow-y-auto p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 gap-6 overflow-y-auto p-6 md:grid-cols-2">
           {Object.entries(grouped).map(([category, items]) => (
             <div key={category} className="space-y-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-500 border-b border-neutral-100 pb-1.5">
+              <h3 className="border-b border-line-subtle pb-1.5 text-xs font-semibold uppercase tracking-wider text-fg-muted">
                 {t(`shortcut.category.${category}` as TranslationKey)}
               </h3>
               <div className="space-y-2">
                 {items.map((item, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center justify-between text-sm"
+                    className="flex items-center justify-between gap-2 text-sm"
                   >
-                    <span className="text-neutral-700">
+                    <span className="text-fg-body">
                       {item.label}
                     </span>
-                    <kbd className="px-2 py-0.5 text-xs font-mono font-medium text-neutral-600 bg-neutral-100 border border-neutral-200 rounded-md shadow-2xs">
+                    <kbd className="shrink-0 rounded-md border border-line bg-surface-muted px-2 py-0.5 font-mono text-xs font-medium text-fg-secondary shadow-2xs">
                       {formatKey(item)}
                     </kbd>
                   </div>
@@ -131,7 +131,7 @@ function ShortcutsHelpDialogContent({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3 bg-neutral-50 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-500">
+        <div className="flex items-center justify-between border-t border-line-subtle bg-surface-subtle px-6 py-3 text-xs text-fg-muted">
           <span>{withKey(t("shortcutsHelp.pressToToggle", { key: "{key}" }), "?")}</span>
           <span>{withKey(t("shortcutsHelp.pressToClose", { key: "{key}" }), "ESC")}</span>
         </div>

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { confirmDestructive } from "@mailflare/plugin-sdk/host/design-system";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { DragEvent, PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
 import toast from "react-hot-toast";
@@ -12,6 +12,8 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { Button, Checkbox, Input, Radio, Select, Textarea } from "@mailflare/plugin-sdk/host/design-system";
 import { RouteLoadingBarPortal } from "@mailflare/plugin-sdk/host/components/route-loading-bar-portal";
 import { authFetch } from "@mailflare/plugin-sdk/host/lib/auth/client";
+import { parseAccountIndexFromPath, withAccountPrefix } from "@mailflare/plugin-sdk/host/lib/auth/account-path";
+import { parseCalendarEventDraftFromParams } from "@mailflare/plugin-sdk/host/lib/calendar/event-from-email";
 import { formatUserDate, getUserTimeZone, parseUserDateTimeLocal } from "@mailflare/plugin-sdk/host/lib/time/utils";
 import { normalizeCalendarColor } from "@mailflare/plugin-sdk/host/lib/calendar/colors";
 import { REMINDER_MINUTE_OPTIONS } from "@mailflare/plugin-sdk/host/lib/calendar/reminder-utils";
@@ -42,8 +44,8 @@ import {
 import clsx from "clsx";
 import { DialogFrame } from "../../../system/components/dialog-frame";
 
-const eventBoxClass = "h-10 rounded-lg border border-transparent bg-surface-muted px-3 text-sm shadow-none hover:bg-surface-strong focus:border-blue-600 focus:bg-surface";
-const eventFieldClass = "h-9 border-transparent bg-transparent px-2 shadow-none hover:bg-white/60 focus:border-blue-600 focus:bg-white focus:shadow-sm";
+const eventBoxClass = "h-10 rounded-lg border border-transparent bg-surface-muted px-3 text-sm shadow-none hover:bg-surface-strong focus:border-primary focus:bg-surface";
+const eventFieldClass = "h-9 border-transparent bg-transparent px-2 shadow-none hover:bg-surface/60 focus:border-primary focus:bg-surface focus:shadow-sm";
 // The header slot is a node in the layout; it never changes once mounted, so there is nothing to subscribe to.
 const subscribeToHeaderSlot = () => () => {};
 const getHeaderSlot = () => document.getElementById("calendar-header-slot");
@@ -76,6 +78,7 @@ export default function CalendarPage() {
   const monthPickerPopupRef = useRef<HTMLDivElement | null>(null);
   const [monthPickerPos, setMonthPickerPos] = useState<{ top: number; left: number } | null>(null);
   const openedEventFromUrl = useRef<string | null>(null);
+  const openedDraftFromUrl = useRef<string | null>(null);
   const headerTarget = useSyncExternalStore(subscribeToHeaderSlot, getHeaderSlot, getServerHeaderSlot);
   const [draggedEvent, setDraggedEvent] = useState<CalendarEvent | null>(null);
   const [resizingEvent, setResizingEvent] = useState<CalendarEvent | null>(null);
@@ -139,7 +142,11 @@ export default function CalendarPage() {
   })();
   const [pendingAction, setPendingAction] = useState<"save" | string | null>(null);
   const router = useRouter();
-  const eventFromUrl = useSearchParams().get("event");
+  const pathname = usePathname();
+  const accountIndex = parseAccountIndexFromPath(pathname);
+  const searchParams = useSearchParams();
+  const eventFromUrl = searchParams.get("event");
+  const newEventQueryKey = searchParams.get("newEvent") === "1" ? searchParams.toString() : null;
   const { selectedMailbox } = useSelectedMailbox();
   // Invitations go out by mail, so with the Email app off the guest field is not offered (guests already on an event stay).
   const visibleApps = useVisibleApps();
@@ -226,13 +233,27 @@ export default function CalendarPage() {
     openedEventFromUrl.current = eventFromUrl;
     editEvent(event);
     // Drop the param so picking the same event again re-opens it.
-    router.replace("/calendar");
-  }, [events, eventFromUrl]);
+    router.replace(withAccountPrefix("/calendar", accountIndex));
+  }, [events, eventFromUrl, accountIndex, router]);
 
-  function openNewEvent(day = visibleDate, startAt?: Date) {
+  useEffect(() => {
+    if (!newEventQueryKey) { openedDraftFromUrl.current = null; return; }
+    if (openedDraftFromUrl.current === newEventQueryKey) return;
+    const draft = parseCalendarEventDraftFromParams(new URLSearchParams(newEventQueryKey));
+    if (!draft) return;
+    openedDraftFromUrl.current = newEventQueryKey;
+    openNewEvent(visibleDate, undefined, draft);
+    router.replace(withAccountPrefix("/calendar", accountIndex));
+  }, [newEventQueryKey, accountIndex, router]);
+
+  function openNewEvent(
+    day = visibleDate,
+    startAt?: Date,
+    prefill?: { title?: string; guests?: string; description?: string },
+  ) {
     const start = startAt ? new Date(startAt) : defaultCalendarStart(day);
     setEditing(null);
-    setTitle("");
+    setTitle(prefill?.title ?? "");
     setColor(DEFAULT_FOLDER_COLOR);
     setRepeat("none");
     setRepeatDays(DEFAULT_REPEAT_DAYS);
@@ -247,9 +268,9 @@ export default function CalendarPage() {
     setReminderMinutes(null);
     setVideoCall(false);
     videoRequestId.current = null;
-    setGuests("");
+    setGuests(canInvite ? (prefill?.guests ?? "") : "");
     setLocation("");
-    setDescription("");
+    setDescription(prefill?.description ?? "");
     setStartsAt(formatLocalDateTime(start));
     setEndsAt(formatLocalDateTime(new Date(start.getTime() + 60 * 60_000)));
     setAllDay(false);
@@ -615,7 +636,7 @@ export default function CalendarPage() {
   const activeEventId = draggedEvent?.id ?? resizingEvent?.id ?? null;
 
   return (
-    <div className={clsx("flex h-full min-h-0 flex-col bg-[#f6f8fc] pl-3 max-md:pl-0 lg:flex-row transition-[gap] duration-200 ease-in-out motion-reduce:transition-none", minimal ? "gap-0" : "gap-3")}>
+    <div className={clsx("flex h-full min-h-0 flex-col bg-canvas pl-3 max-md:pl-0 lg:flex-row transition-[gap] duration-200 ease-in-out motion-reduce:transition-none", minimal ? "gap-0" : "gap-3")}>
       <AppToaster />
       <h1 className="sr-only">{t("account.calendar")}</h1>
       {loading && <RouteLoadingBarPortal />}
@@ -628,9 +649,9 @@ export default function CalendarPage() {
               setMonthPickerPos({ top: rect.bottom + 12, left: Math.max(12, Math.min(rect.left, window.innerWidth - 460)) });
               setPickerMonth(startOfMonth(visibleDate));
               setMonthPickerOpen((open) => !open);
-            }} className="flex items-center gap-2 whitespace-nowrap text-sm font-medium text-neutral-700" aria-haspopup="dialog" aria-expanded={monthPickerOpen}>
+            }} className="flex items-center gap-2 whitespace-nowrap text-sm font-medium text-fg" aria-haspopup="dialog" aria-expanded={monthPickerOpen}>
               {formatUserDate(visibleDate, { month: "long", year: "numeric" })}
-              <ChevronDown className="h-5 w-5 text-neutral-500" />
+              <ChevronDown className="h-5 w-5 text-fg-muted" />
             </button>
             {monthPickerOpen && monthPickerPos && createPortal(
               <div ref={monthPickerPopupRef} role="dialog" aria-label={t("calendar.chooseDate")} style={monthPickerPos} className="fixed z-50 w-[448px] max-w-[calc(100vw-24px)] rounded-2xl bg-[#f7f9fc] p-5 shadow-xl ring-1 ring-neutral-200/70">

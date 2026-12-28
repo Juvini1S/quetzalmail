@@ -10,6 +10,7 @@ import {
 	ListOrdered,
 	Quote,
 	RemoveFormatting,
+	Smile,
 	Strikethrough,
 	Underline,
 } from "@/components/icons";
@@ -18,6 +19,8 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { EmailHtmlRenderer } from "@/components/messages/email-html-renderer";
 import { sanitizeEmailHtml, sanitizeEditorHtml } from "@/lib/email/html";
+import { EmojiPickerPopover } from "./emoji-picker";
+import { extractPastedFiles } from "./forgotten-attachment";
 import type { RichTextEditorProps, ToolbarCommand } from "./rich-text-editor-types";
 
 const COMMANDS: ToolbarCommand[] = [
@@ -50,12 +53,14 @@ export function RichTextEditor({
 	toolbarEnd,
 	footerContent,
 	bodyEndContent,
+	onPasteFiles,
 }: RichTextEditorProps) {
 	const { t } = useLanguage();
 	const editorRef = useRef<HTMLDivElement | null>(null);
 	const [active, setActive] = useState<Record<string, boolean>>({});
 	const [linkOpen, setLinkOpen] = useState(false);
 	const [linkUrl, setLinkUrl] = useState("");
+	const [emojiOpen, setEmojiOpen] = useState(false);
 	const [showQuoted, setShowQuoted] = useState(false);
 	const savedRange = useRef<Range | null>(null);
 	const lastEmitted = useRef<string | null>(null);
@@ -108,8 +113,33 @@ export function RichTextEditor({
 	function openLink() {
 		const selection = window.getSelection();
 		savedRange.current = selection && selection.rangeCount > 0 ? selection.getRangeAt(0).cloneRange() : null;
+		setEmojiOpen(false);
 		setLinkUrl("");
 		setLinkOpen(true);
+	}
+
+	function toggleEmojiPicker() {
+		const selection = window.getSelection();
+		if (selection && selection.rangeCount > 0 && editorRef.current?.contains(selection.anchorNode)) {
+			savedRange.current = selection.getRangeAt(0).cloneRange();
+		} else {
+			savedRange.current = null;
+		}
+		setLinkOpen(false);
+		setEmojiOpen((open) => !open);
+	}
+
+	function insertEmoji(emoji: string) {
+		const element = editorRef.current;
+		if (!element) return;
+		element.focus();
+		const selection = window.getSelection();
+		if (savedRange.current && selection) {
+			selection.removeAllRanges();
+			selection.addRange(savedRange.current);
+		}
+		document.execCommand("insertText", false, emoji);
+		emit();
 	}
 
 	function applyLink() {
@@ -136,6 +166,14 @@ export function RichTextEditor({
 	}
 
 	function onPaste(event: ClipboardEvent<HTMLDivElement>) {
+		if (onPasteFiles && !disabled) {
+			const pastedFiles = extractPastedFiles(event.clipboardData);
+			if (pastedFiles.length > 0) {
+				event.preventDefault();
+				onPasteFiles(pastedFiles);
+				return;
+			}
+		}
 		event.preventDefault();
 		const text = event.clipboardData.getData("text/plain");
 		document.execCommand("insertText", false, text);
@@ -160,8 +198,8 @@ export function RichTextEditor({
 					onMouseDown={(event) => event.preventDefault()}
 					onClick={() => run(item.command, item.value)}
 					className={cn(
-						"rounded-md p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900",
-						active[item.command] && "bg-neutral-200 text-neutral-900",
+						"rounded-md p-1.5 text-fg-muted hover:bg-surface-muted hover:text-fg",
+						active[item.command] && "bg-surface-strong text-fg",
 					)}
 				>
 					<item.icon className="h-4 w-4" />
@@ -175,9 +213,25 @@ export function RichTextEditor({
 				disabled={disabled}
 				onMouseDown={(event) => event.preventDefault()}
 				onClick={openLink}
-				className="rounded-md p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
+				className="rounded-md p-1.5 text-fg-muted hover:bg-surface-muted hover:text-fg"
 			>
 				<Link2 className="h-4 w-4" />
+			</button>
+		</Tooltip>
+		<Tooltip label={t("editor.insertEmoji")}>
+			<button
+				type="button"
+				aria-label={t("editor.insertEmoji")}
+				aria-expanded={emojiOpen}
+				disabled={disabled}
+				onMouseDown={(event) => event.preventDefault()}
+				onClick={toggleEmojiPicker}
+				className={cn(
+					"rounded-md p-1.5 text-fg-muted hover:bg-surface-muted hover:text-fg",
+					emojiOpen && "bg-surface-strong text-fg",
+				)}
+			>
+				<Smile className="h-4 w-4" />
 			</button>
 		</Tooltip>
 		<Tooltip label={t("editor.clearFormatting")}>
@@ -187,7 +241,7 @@ export function RichTextEditor({
 				disabled={disabled}
 				onMouseDown={(event) => event.preventDefault()}
 				onClick={() => run("removeFormat")}
-				className="rounded-md p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
+				className="rounded-md p-1.5 text-fg-muted hover:bg-surface-muted hover:text-fg"
 			>
 				<RemoveFormatting className="h-4 w-4" />
 			</button>
@@ -197,7 +251,7 @@ export function RichTextEditor({
 
 	return (
 		<div className={cn("flex min-h-0 flex-1 flex-col", className)}>
-			<div className={cn("sticky top-0 z-10 flex shrink-0 items-center gap-0.5 overflow-x-auto bg-white px-2 py-1 md:hidden", !toolbarVisible && "hidden")}>{formatButtons}</div>
+			<div className={cn("sticky top-0 z-10 flex shrink-0 items-center gap-0.5 overflow-x-auto bg-surface px-2 py-1 md:hidden", !toolbarVisible && "hidden")}>{formatButtons}</div>
 			<div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto">
 				<div
 					ref={editorRef}
@@ -213,8 +267,8 @@ export function RichTextEditor({
 					onPaste={onPaste}
 					onKeyDown={onKeyDown}
 					className={cn(
-						"email-body max-w-none px-4 py-3 text-sm text-neutral-900 outline-none",
-						"min-h-32 grow shrink-0 empty:before:pointer-events-none empty:before:text-neutral-400 empty:before:content-[attr(data-placeholder)]",
+						"email-body max-w-none px-4 py-3 text-sm text-fg outline-none",
+						"min-h-32 grow shrink-0 empty:before:pointer-events-none empty:before:text-fg-subtle empty:before:content-[attr(data-placeholder)]",
 						disabled && "cursor-not-allowed opacity-60",
 						editableClassName,
 					)}
@@ -226,7 +280,7 @@ export function RichTextEditor({
 							onClick={() => setShowQuoted((open) => !open)}
 							aria-expanded={showQuoted}
 							aria-label={showQuoted ? t("editor.hideQuoted") : t("editor.showQuoted")}
-							className="rounded-full border border-neutral-200 bg-neutral-100 px-2 text-xs leading-5 text-neutral-500 hover:bg-neutral-200"
+							className="rounded-full border border-line bg-surface-muted px-2 text-xs leading-5 text-fg-muted hover:bg-surface-strong"
 							title={showQuoted ? t("editor.hideQuoted") : t("editor.showQuoted")}
 						>
 							•••
@@ -245,7 +299,7 @@ export function RichTextEditor({
 				style={{ gridTemplateRows: toolbarVisible ? "1fr" : "0fr" }}
 			>
 				<div className="min-h-0 overflow-hidden">
-					<div className={cn("relative flex items-center gap-0.5 max-md:gap-2 border-t border-neutral-100 px-4 py-3 max-md:border-t-0", toolbarClassName)}>
+					<div className={cn("relative flex items-center gap-0.5 max-md:gap-2 border-t border-line-subtle px-4 py-3 max-md:border-t-0", toolbarClassName)}>
 						{toolbarStart}
 						<div className="contents max-md:hidden">{formatButtons}</div>
 						{toolbarEnd}
@@ -253,7 +307,7 @@ export function RichTextEditor({
 				</div>
 				{linkOpen && toolbarVisible && (
 					<div
-						className="absolute bottom-full left-2 z-10 mb-1 flex items-center gap-2 rounded-lg border border-neutral-200 bg-white p-2 shadow-lg"
+						className="absolute bottom-full left-2 z-10 mb-1 flex items-center gap-2 rounded-lg border border-line bg-surface p-2 shadow-lg"
 					>
 						<input
 							autoFocus
@@ -268,12 +322,18 @@ export function RichTextEditor({
 							}}
 							placeholder="https://example.com"
 							aria-label={t("editor.insertLink")}
-							className="h-8 w-64 rounded-md border border-neutral-200 px-2 text-sm outline-none focus:border-emerald-400"
+							className="h-8 w-64 rounded-md border border-line bg-surface px-2 text-sm text-fg placeholder:text-fg-subtle outline-none focus:border-primary"
 						/>
-						<button type="button" onClick={applyLink} className="rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-700">
+						<button type="button" onClick={applyLink} className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-on-fill hover:bg-primary-hover">
 							{t("editor.apply")}
 						</button>
 					</div>
+				)}
+				{emojiOpen && toolbarVisible && (
+					<EmojiPickerPopover
+						onSelect={insertEmoji}
+						onClose={() => setEmojiOpen(false)}
+					/>
 				)}
 			</div>
 		</div>

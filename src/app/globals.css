@@ -179,7 +179,7 @@ pre, code, kbd {
 	color: #525252;
 }
 .email-body a {
-	color: #059669;
+	color: var(--primary);
 	text-decoration: underline;
 }
 .email-body p {
@@ -739,3 +739,204 @@ button {
 		.qm-upgrade-pill:active { transform: none; }
 	}
 }
+
+/* ── Customizable interface accent palettes (Appearance -> Accent color) ──── */
+:root[data-accent="blue"] {
+	--primary: #2563eb;
+	--ds-primary: #2563eb;
+	--ds-primary-hover: #1d4ed8;
+	--ds-accent-surface: #eff6ff;
+	--color-preview-accent: #2563eb;
+	--color-emerald-50: #eff6ff;
+	--color-emerald-100: #dbeafe;
+	--color-emerald-200: #bfdbfe;
+	--color-emerald-300: #93c5fd;
+	--color-emerald-400: #60a5fa;
+	--color-emerald-500: #3b82f6;
+	--color-emerald-600: #2563eb;
+	--color-emerald-700: #1d4ed8;
+	--color-emerald-800: #1e40af;
+	--color-emerald-900: #1e3a8a;
+	--color-emerald-950: #172554;
+}
+.dark[data-accent="blue"] {
+	--primary: #3b82f6;
+	--ds-primary: #2563eb;
+	--ds-primary-hover: #1d4ed8;
+	--ds-accent-surface: #1d2d45;
+	--color-preview-accent: #3b82f6;
+	--color-emerald-50: #1d2d45;
+	--color-emerald-100: #243958;
+	--color-emerald-200: #2e4a73;
+	--color-emerald-300: #3b63a0;
+	--color-emerald-400: #60a5fa;
+	--color-emerald-500: #60a5fa;
+	--color-emerald-600: #7cb4ff;
+	--color-emerald-700: #9ec8ff;
+	--color-emerald-800: #c7e0ff;
+	--color-emerald-900: #e2efff;
+	--color-emerald-950: #f2f7ff;
+}
+.dark[data-accent="blue"] .bg-emerald-600 { background-color: #2563eb; color: #ffffff; }
+.dark[data-accent="blue"] .bg-emerald-700,
+.dark[data-accent="blue"] .hover\:bg-emerald-700:hover { background-color: #1d4ed8; }
+
+:root[data-accent="indigo"] {
+	--primary: #4f46e5;
+	--ds-primary: #4f46e5;
+	--ds-primary-hover: #4338ca;
+	--ds-accent-surface: #eef2ff;
+	--color-preview-accent: #4f46e5;
+	--color-emerald-50: #eef2ff;
+	--color-emerald-100: #e0e7ff;
+	--color-emerald-200: #c7d2fe;
+	--color-emerald-300: #a5b4fc;
+	--color-emerald-400: #818cf8;
+	--color-emerald-500: #6366f1;
+	--color-emerald-600: #4f46e5;
+	--color-emerald-700: #4338ca;
+	--color-emerald-800: #3730a3;
+	--color-emerald-900: #312e81;
+	--color-emerald-950: #1e1b4b;
+}
+.dark[data-accent="indigo"] {
+	--primary: #6366f1;
+	--ds-primary: #4f46e5;
+	--ds-primary-hover: #4338ca;
+	--ds-accent-surface: #252547;
+	--color-preview-accent: #6366f1;
+	--color-emerald-50: #252547;
+	--color-emerald-100: #2f2f5c;
+	--color-emerald-200: #3c3c75;
+	--color-emerald-300: #515299;
+	--color-emerald-400: #818cf8;
+	--color-emerald-500: #818cf8;
+	--color-emerald-600: #99a3ff;
+	--color-emerald-700: #b6bdff;
+	--color-emerald-800: #d5d9ff;
+	--color-emerald-900: #e8eaff;
+	--color-emerald-950: #f4f5ff;
+}
+.dark[data-accent="indigo"] .bg-emerald-600 { background-color: #4f46e5; color: #ffffff; }
+.dark[data-accent="indigo"] .bg-emerald-700,
+.dark[data-accent="indigo"] .hover\:bg-emerald-700:hover { background-color: #4338ca; }
+
+:root[data-accent="amber"] {
+	--primary: #d97706;
+	--ds-primary: #d97706;
+	--ds-primary-hover: #b45309;
+	--ds-accent-surface: #fffbeb;
+	--color-preview-accent: #d97706;
+	--color-emerald-50: #fffbeb;
+	--color-emerald-100: #fef3c7;
+	--color-emerald-200: #fde68a;
+	--color-emerald-300: #fcd34d;
+	--color-emerald-400: #fbbf24;
+	--color-emerald-500: #f59e0b;
+	--color-emerald-600: #d97706;
+	--color-emerald-700: #b45309;
+	--color-emerald-800: #92400e;
+	--color-emerald-900: #78350f;
+	--color-emerald-950: #451a03;
+}
+.dark[data-accent="amber"] {
+	--primary: #f59e0b;
+	--ds-primary: #c26a06;
+	--ds-primary-hover: #a65704;
+	--ds-accent-surface: #362916;
+	--color-preview-accent: #f59e0b;
+	--color-emerald-50: #362916;
+	--color-emerald-100: #4a361a;
+	--color-emerald-200: #63461f;
+	--color-emerald-300: #875d24;
+	--color-emerald-400: #f59e0b;
+	--color-emerald-500: #fbbf24;
+	--color-emerald-600: #fcd34d;
+	--color-emerald-700: #fde68a;
+	--color-emerald-800: #fef3c7;
+	--color-emerald-900: #fffbeb;
+	--color-emerald-950: #fffdf5;
+}
+.dark[data-accent="amber"] .bg-emerald-600 { background-color: #c26a06; color: #ffffff; }
+.dark[data-accent="amber"] .bg-emerald-700,
+.dark[data-accent="amber"] .hover\:bg-emerald-700:hover { background-color: #a65704; }
+
+:root[data-accent="rose"] {
+	--primary: #e11d48;
+	--ds-primary: #e11d48;
+	--ds-primary-hover: #be123c;
+	--ds-accent-surface: #fff1f2;
+	--color-preview-accent: #e11d48;
+	--color-emerald-50: #fff1f2;
+	--color-emerald-100: #ffe4e6;
+	--color-emerald-200: #fecdd3;
+	--color-emerald-300: #fda4af;
+	--color-emerald-400: #fb7185;
+	--color-emerald-500: #f43f5e;
+	--color-emerald-600: #e11d48;
+	--color-emerald-700: #be123c;
+	--color-emerald-800: #9f1239;
+	--color-emerald-900: #881337;
+	--color-emerald-950: #4c0519;
+}
+.dark[data-accent="rose"] {
+	--primary: #f43f5e;
+	--ds-primary: #e11d48;
+	--ds-primary-hover: #be123c;
+	--ds-accent-surface: #3b1d27;
+	--color-preview-accent: #f43f5e;
+	--color-emerald-50: #3b1d27;
+	--color-emerald-100: #522434;
+	--color-emerald-200: #6b2b41;
+	--color-emerald-300: #913653;
+	--color-emerald-400: #fb7185;
+	--color-emerald-500: #fb7185;
+	--color-emerald-600: #fd96a6;
+	--color-emerald-700: #feb8c3;
+	--color-emerald-800: #ffd6dd;
+	--color-emerald-900: #ffe9ed;
+	--color-emerald-950: #fff5f7;
+}
+.dark[data-accent="rose"] .bg-emerald-600 { background-color: #e11d48; color: #ffffff; }
+.dark[data-accent="rose"] .bg-emerald-700,
+.dark[data-accent="rose"] .hover\:bg-emerald-700:hover { background-color: #be123c; }
+
+:root[data-accent="slate"] {
+	--primary: #334155;
+	--ds-primary: #334155;
+	--ds-primary-hover: #1e293b;
+	--ds-accent-surface: #f1f5f9;
+	--color-preview-accent: #475569;
+	--color-emerald-50: #f1f5f9;
+	--color-emerald-100: #e2e8f0;
+	--color-emerald-200: #cbd5e1;
+	--color-emerald-300: #94a3b8;
+	--color-emerald-400: #64748b;
+	--color-emerald-500: #475569;
+	--color-emerald-600: #334155;
+	--color-emerald-700: #1e293b;
+	--color-emerald-800: #1e293b;
+	--color-emerald-900: #0f172a;
+	--color-emerald-950: #020617;
+}
+.dark[data-accent="slate"] {
+	--primary: #94a3b8;
+	--ds-primary: #475569;
+	--ds-primary-hover: #334155;
+	--ds-accent-surface: #2d343e;
+	--color-preview-accent: #94a3b8;
+	--color-emerald-50: #2d343e;
+	--color-emerald-100: #3a4350;
+	--color-emerald-200: #4c5768;
+	--color-emerald-300: #667488;
+	--color-emerald-400: #8796ab;
+	--color-emerald-500: #a2b0c2;
+	--color-emerald-600: #cbd5e1;
+	--color-emerald-700: #e2e8f0;
+	--color-emerald-800: #f1f5f9;
+	--color-emerald-900: #f8fafc;
+	--color-emerald-950: #ffffff;
+}
+.dark[data-accent="slate"] .bg-emerald-600 { background-color: #475569; color: #ffffff; }
+.dark[data-accent="slate"] .bg-emerald-700,
+.dark[data-accent="slate"] .hover\:bg-emerald-700:hover { background-color: #334155; }

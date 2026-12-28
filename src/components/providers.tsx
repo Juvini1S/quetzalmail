@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ConfirmDialogHost } from "@/components/ui/confirm-dialog";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { parseAccountIndexFromPath, setBrowserTabAccountIndex } from "@/lib/auth/account-path";
+import { ACCOUNT_PREFS_SYNC_EVENT, parseAccountIndexFromPath, setBrowserTabAccountIndex } from "@/lib/auth/account-path";
 import { clearMailboxClientState } from "@/components/mailbox-provider-utils";
 import { BrandingProvider } from "@/components/branding-provider";
 import type { Branding } from "@/lib/branding/types";
@@ -26,6 +26,7 @@ export function Providers({ children, initialBranding }: { children: React.React
 		const accountIndex = parseAccountIndexFromPath(pathname);
 		if (accountIndex !== null) {
 			setBrowserTabAccountIndex(accountIndex);
+			window.dispatchEvent(new Event(ACCOUNT_PREFS_SYNC_EVENT));
 		}
 	}, [pathname]);
 

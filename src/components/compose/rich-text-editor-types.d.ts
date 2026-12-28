@@ -20,6 +20,8 @@ export type RichTextEditorProps = {
 	footerContent?: React.ReactNode;
 	/** Shown at the end of the message, after the editable area and the quoted text, inside the scrolling body. */
 	bodyEndContent?: React.ReactNode;
+	/** Called when files or screenshots are pasted into the editor via clipboard. */
+	onPasteFiles?: (files: File[]) => void;
 };
 
 export type ToolbarCommand = {

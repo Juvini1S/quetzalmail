@@ -45,6 +45,17 @@ export async function getCurrentUser(env: CloudflareEnv, request?: Request) {
 	return user?.disabled || user?.deletedAt ? null : user;
 }
 
+export async function getCurrentSessionToken(request?: Request): Promise<string | undefined> {
+	const bearerToken = getBearerToken(request);
+	if (bearerToken) return bearerToken;
+	const jar = await nextHeaders.cookies();
+	const headerStore = request ? request.headers : await readServerRequestHeaders();
+	const accountIndex = parseAccountIndexFromRequest(request, headerStore);
+	return accountIndex !== null
+		? getAccountTokenAtIndex(jar.get(ACCOUNTS_COOKIE)?.value, jar.get(SESSION_COOKIE)?.value, accountIndex)
+		: jar.get(SESSION_COOKIE)?.value;
+}
+
 export async function requireUser(env: CloudflareEnv, request?: Request) {
 	const user = await getCurrentUser(env, request);
 	if (!user) throw new UnauthorizedError();

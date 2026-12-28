@@ -189,7 +189,25 @@ export function setBrowserTabAccountIndex(index: number | null): void {
 	}
 }
 
+export const ACCOUNT_PREFS_SYNC_EVENT = "quetzalmail:account-prefs-sync";
+
 export function getAccountScopedStorageKey(baseKey: string, accountIndex?: number | null): string {
 	const resolved = accountIndex !== undefined ? parseAccountIndex(accountIndex) : getBrowserAccountIndex();
 	return resolved !== null ? `${baseKey}:u:${resolved}` : baseKey;
+}
+
+/**
+ * Storage key for UI preferences (theme, accent, density, reading layout, etc.).
+ * Account slot 0 and unprefixed routes share `baseKey` so existing users keep their
+ * saved settings, while additional accounts (`/u/1`, `/u/2`, ...) each get their own isolated key.
+ */
+export function getAccountPreferenceKey(baseKey: string, accountIndex?: number | null): string {
+	const resolved = accountIndex !== undefined ? parseAccountIndex(accountIndex) : getBrowserAccountIndex();
+	return resolved !== null && resolved > 0 ? `${baseKey}:u:${resolved}` : baseKey;
+}
+
+/** True when a `storage` event affects `baseKey` for the current tab's account slot. */
+export function isMatchingAccountStorageEvent(event: Event, baseKey: string): boolean {
+	if (typeof StorageEvent === "undefined" || !(event instanceof StorageEvent)) return true;
+	return event.key === null || event.key === getAccountPreferenceKey(baseKey);
 }

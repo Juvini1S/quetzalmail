@@ -86,6 +86,9 @@ export function useMailSearch() {
 export function useSelectedMailbox() {
   return globalThis.__testMailboxState;
 }
+export function useOptionalSelectedMailbox() {
+  return globalThis.__testMailboxState;
+}
 `],
 	["./packages/plugin-app-email/src/system/hooks/use-messages", `
 export function useMessages(folder, mailboxId, filters) {
@@ -118,6 +121,9 @@ export function useConversationView() { return [true, () => {}]; }
 `],
 	["./packages/plugin-app-email/src/system/components/follow-ups/due-follow-ups", `
 export function DueFollowUps() { return null; }
+`],
+	["./packages/plugin-app-email/src/system/components/mail-storage-meter", `
+export function MailStorageMeter() { return null; }
 `],
 ]);
 

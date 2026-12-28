@@ -1,3 +1,4 @@
+import { getAccountPreferenceKey } from "@/lib/auth/account-path";
 import type { ReorderableLayout } from "./reorderable-list-types";
 
 /**
@@ -31,7 +32,7 @@ export function moveItem(layout: ReorderableLayout, id: string, listId: string, 
 
 export function readStorage<T>(key: string, fallback: T): T {
 	try {
-		const raw = localStorage.getItem(key);
+		const raw = localStorage.getItem(getAccountPreferenceKey(key));
 		return raw === null ? fallback : (JSON.parse(raw) as T);
 	} catch {
 		return fallback;
@@ -40,7 +41,7 @@ export function readStorage<T>(key: string, fallback: T): T {
 
 export function writeStorage(key: string, value: unknown) {
 	try {
-		localStorage.setItem(key, JSON.stringify(value));
+		localStorage.setItem(getAccountPreferenceKey(key), JSON.stringify(value));
 	} catch {
 		// Storage can be unavailable (private windows); the setting just won't persist.
 	}

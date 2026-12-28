@@ -27,6 +27,8 @@ import { FollowUpMenu } from "@/components/follow-ups/follow-up-menu";
 import { followUpOptionKey } from "@/components/follow-ups/follow-up-client-utils";
 import { formatScheduledSendTime } from "@/components/messages/scheduled-send-utils";
 import { buildSendFormData, fetchDraft, formatAttachmentSize } from "./utils";
+import { detectForgottenAttachment } from "./forgotten-attachment";
+import { confirmDialog } from "@/components/ui/confirm-dialog";
 import { uploadDraftAttachmentFiles } from "./attachment-upload";
 import { sniffMimeType } from "./file-type-utils";
 import { planAttachmentDelivery } from "@/lib/email/attachment-limits";
@@ -439,6 +441,20 @@ export function ComposeForm({
 			setToast({ type: "error", message: t("schedule.pastTime") });
 			return;
 		}
+		if (
+			attachments.length === 0
+			&& storedAttachments.length === 0
+			&& agentRevision === null
+			&& detectForgottenAttachment(subject, html, selectedMailbox?.signature)
+		) {
+			const confirmed = await confirmDialog({
+				title: t("compose.forgottenAttachment.title"),
+				message: t("compose.forgottenAttachment.message"),
+				confirmLabel: t("compose.forgottenAttachment.sendAnyway"),
+				cancelLabel: t("compose.forgottenAttachment.goBack"),
+			});
+			if (!confirmed) return;
+		}
 		// Freeze autosave for an AI draft before waiting for any queued save.
 		// Otherwise a debounced PATCH can invalidate the approval snapshot.
 		if (draftId && agentRevision !== null) reviewInProgressRef.current = true;
@@ -796,9 +812,10 @@ export function ComposeForm({
 		setStoredAttachments((current) => current.filter((item) => item.id !== attachmentId));
 	}
 
-	function addAttachments(files: FileList | null) {
+	function addAttachments(files: FileList | File[] | null) {
 		if (!files) return;
-		const nextFiles = Array.from(files);
+		const nextFiles = Array.isArray(files) ? files : Array.from(files);
+		if (nextFiles.length === 0) return;
 		const nextCount = storedAttachments.length + attachments.length + nextFiles.length;
 		const totalSize =
 			storedAttachments.reduce((total, item) => total + item.size, 0) +
@@ -985,8 +1002,9 @@ export function ComposeForm({
 				onDropCapture={minimized ? undefined : onFileDrop}
 			>
 				{draggingFiles && !minimized && (
-					<div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center border-2 border-dashed border-emerald-400 bg-emerald-50/90 text-sm font-medium text-emerald-700" aria-hidden="true">
-						{t("compose.dropFiles")}
+					<div className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center gap-2 border-2 border-dashed border-primary bg-accent-surface/92 text-sm font-semibold text-accent-strong backdrop-blur-[1px]" aria-hidden="true">
+						<Paperclip className="h-6 w-6" />
+						<span>{t("compose.dropFiles")}</span>
 					</div>
 				)}
 				{/* While minimized the whole bar restores; its buttons keep their own action, and the chevron serves the keyboard. */}
@@ -1123,6 +1141,10 @@ export function ComposeForm({
 					placeholder={t("compose.bodyPlaceholder")}
 					footerContent={attachmentContent}
 					bodyEndContent={linkedContent}
+					onPasteFiles={(files) => {
+						addAttachments(files);
+						setToast({ type: "success", message: t("compose.pastedAttachment", { count: files.length }) });
+					}}
 					toolbarStart={
 						<div className="flex items-center max-md:contents">
 							<Button type="button" variant="secondary" size="sm" onClick={dismiss} className="md:hidden max-md:h-10 max-md:px-3.5 max-md:text-[15px]">

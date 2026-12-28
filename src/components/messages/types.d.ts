@@ -28,10 +28,14 @@ export type MessageListRowProps = {
 	/** Account-prefixed route base (e.g. `/u/1/inbox` or `/inbox`). Defaults to `config.hrefPrefix`. */
 	hrefPrefix?: string;
 	selected: boolean;
+	/** True when at least one row in the current folder is selected, keeping checkboxes visible. */
+	anySelected?: boolean;
 	active?: boolean;
 	opening?: boolean;
 	compact?: boolean;
 	density?: ListDensity;
+	/** Whether to display a circular sender initial avatar that swaps to the checkbox on hover/select. */
+	showSenderAvatar?: boolean;
 	/** Shown in Unified Inbox mode so each row identifies its destination mailbox. */
 	mailboxBadge?: { label: string; colorSeed: string } | null;
 	currentAccountName?: string;

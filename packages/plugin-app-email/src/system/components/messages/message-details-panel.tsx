@@ -23,11 +23,11 @@ import {
 function DetailRow({ label, children, warning }: { label: string; children: ReactNode; warning?: string | null }) {
 	return (
 		<div className="grid grid-cols-[84px_minmax(0,1fr)] gap-3">
-			<dt className="text-right lowercase text-neutral-500">{label}:</dt>
-			<dd className="min-w-0 break-words text-neutral-900">
+			<dt className="text-right lowercase text-fg-muted">{label}:</dt>
+			<dd className="min-w-0 break-words text-fg">
 				{children}
 				{warning && (
-					<span className="mt-0.5 flex items-start gap-1 text-amber-700">
+					<span className="mt-0.5 flex items-start gap-1 text-warning">
 						<AlertTriangle className="mt-px h-3 w-3 shrink-0" aria-hidden="true" />
 						<span>{warning}</span>
 					</span>
@@ -38,10 +38,10 @@ function DetailRow({ label, children, warning }: { label: string; children: Reac
 }
 
 function statusTone(status: string | undefined): string {
-	if (status === "PASS") return "text-green-700";
-	if (status === "FAIL" || status === "SOFTFAIL" || status === "PERMERROR") return "text-red-700";
-	if (status === "TEMPERROR" || status === "NEUTRAL" || status === "NONE") return "text-amber-700";
-	return "text-neutral-800";
+	if (status === "PASS") return "text-success";
+	if (status === "FAIL" || status === "SOFTFAIL" || status === "PERMERROR") return "text-danger-strong";
+	if (status === "TEMPERROR" || status === "NEUTRAL" || status === "NONE") return "text-warning";
+	return "text-fg-body";
 }
 
 /** Mounted only while the popup is open, so authentication loads on demand. */
@@ -63,7 +63,7 @@ function MessageDetails({ message }: Pick<MessageDetailsPopoverProps, "message">
 				{original.name ? (
 					<>
 						<span className="font-semibold">{original.name}</span>{" "}
-						<span className="text-neutral-500">&lt;{original.address}&gt;</span>
+						<span className="text-fg-muted">&lt;{original.address}&gt;</span>
 					</>
 				) : original.address}
 			</DetailRow>
@@ -109,13 +109,13 @@ function MessageDetails({ message }: Pick<MessageDetailsPopoverProps, "message">
 								))}
 							</p>
 							{hasDomainMismatchWarning(results) && (
-								<p className="mt-1 flex items-start gap-1.5 text-amber-800">
+								<p className="mt-1 flex items-start gap-1.5 text-warning">
 									<ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
 									<span>{t("message.detailsDomainMismatch")}</span>
 								</p>
 							)}
 							{hasFailingAuthenticationCheck(results) && (
-								<p className="mt-1 text-neutral-500">{t("message.detailsAuthenticationFailureNote")}</p>
+								<p className="mt-1 text-fg-muted">{t("message.detailsAuthenticationFailureNote")}</p>
 							)}
 						</>
 					)}
@@ -137,7 +137,7 @@ export function MessageDetailsPopover({ message, open, onOpenChange }: MessageDe
 				<DropdownMenu.Trigger
 					aria-label={t("message.details")}
 					title={t("message.details")}
-					className="flex h-4 w-4 cursor-pointer items-center justify-center rounded text-neutral-500 hover:bg-neutral-200/70 hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40"
+					className="flex h-4 w-4 cursor-pointer items-center justify-center rounded text-fg-muted hover:bg-surface-strong hover:text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/40"
 				>
 					<ChevronDown size={12} weight="bold" strokeWidth={6} aria-hidden="true" />
 				</DropdownMenu.Trigger>
@@ -146,12 +146,12 @@ export function MessageDetailsPopover({ message, open, onOpenChange }: MessageDe
 						align="start"
 						sideOffset={4}
 						collisionPadding={8}
-						className="z-[130] max-h-[var(--radix-dropdown-menu-content-available-height)] w-[min(30rem,calc(100vw-1rem))] cursor-auto overflow-y-auto rounded-lg border border-neutral-200 bg-white p-4 text-xs font-normal shadow-lg"
+						className="z-[130] max-h-[var(--radix-dropdown-menu-content-available-height)] w-[min(30rem,calc(100vw-1rem))] cursor-auto overflow-y-auto rounded-xl border border-line bg-surface p-4 text-xs font-normal shadow-lg"
 					>
 						<MessageDetails message={message} />
 						<DropdownMenu.Item
 							onSelect={() => setSourceOpen(true)}
-							className="mt-3 ml-[96px] inline-flex cursor-pointer items-center gap-1.5 rounded text-emerald-600 outline-none data-[highlighted]:underline"
+							className="mt-3 ml-[96px] inline-flex cursor-pointer items-center gap-1.5 rounded text-accent-strong outline-none data-[highlighted]:underline"
 						>
 							<ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
 							{t("message.showOriginal")}

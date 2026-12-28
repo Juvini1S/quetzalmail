@@ -57,7 +57,7 @@ export function ComposeDefaultsSettings() {
 					id="compose-undo-send"
 					value={String(preferences.undoSendSeconds)}
 					disabled={loading || saving}
-					className="py-1.5 text-sm text-neutral-900"
+					className="py-1.5 text-sm text-fg"
 					onChange={(event) => {
 						const undoSendSeconds = parseUndoSendSeconds(event.target.value);
 						if (undoSendSeconds !== null) change({ undoSendSeconds });
@@ -70,7 +70,7 @@ export function ComposeDefaultsSettings() {
 					))}
 				</Select>}
 			</SettingRow>
-			{error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+			{error && <p role="alert" className="text-sm text-danger">{error}</p>}
 		</div>
 	);
 }

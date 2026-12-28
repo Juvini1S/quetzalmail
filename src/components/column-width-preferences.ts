@@ -1,3 +1,4 @@
+import { getAccountPreferenceKey } from "@/lib/auth/account-path";
 import type { ColumnWidthPreference } from "./column-width-preferences-types";
 
 function storageKey(userId: string, column: ColumnWidthPreference) {
@@ -5,16 +6,18 @@ function storageKey(userId: string, column: ColumnWidthPreference) {
 }
 
 function immediateStorageKey(column: ColumnWidthPreference) {
-	return `quetzalmail-column-width:${column}`;
+	return getAccountPreferenceKey(`quetzalmail-column-width:${column}`);
 }
 
 export function readInitialColumnWidth(column: ColumnWidthPreference, fallback: number, min: number, max: number) {
 	if (typeof window === "undefined") return fallback;
 	try {
-		let stored = localStorage.getItem(immediateStorageKey(column));
-		if (stored === null) {
-			const prefix = `${immediateStorageKey(column)}:`;
-			const userKeys = Object.keys(localStorage).filter((key) => key.startsWith(prefix));
+		const baseKey = `quetzalmail-column-width:${column}`;
+		const key = immediateStorageKey(column);
+		let stored = localStorage.getItem(key);
+		if (stored === null && key === baseKey) {
+			const prefix = `${baseKey}:`;
+			const userKeys = Object.keys(localStorage).filter((k) => k.startsWith(prefix) && !k.startsWith(`${baseKey}:u:`));
 			if (userKeys.length === 1) stored = localStorage.getItem(userKeys[0]);
 		}
 		if (stored === null) return fallback;
