@@ -13,13 +13,15 @@ import { createAuditLog } from "@/lib/mailboxes/audit";
 import { hydrateOutboundAttachmentContents, loadMessageAttachmentRefs, storeMessageAttachments, validateAttachments } from "@/lib/email/attachments";
 import type { AttachmentContent } from "@/lib/email/attachment-types";
 import { getOutboundAttachmentMaxMb } from "@/lib/email/attachment-policy";
-import { getOutboundProviderChain, sendThroughProviderChain } from "@/lib/email/outbound-provider";
+import { getOutboundProviderChain, sendThroughProvider, sendThroughProviderChain } from "@/lib/email/outbound-provider";
+import type { OutboundProviderMessage } from "@/lib/email/outbound-provider-types";
 import { prepareOutboundAttachments } from "@/lib/email/cloud-attachment-utils";
 import { emitAfterDeliver, transformOutgoingHtml } from "@/lib/plugins/host";
 import { sendPluginOptions, type SendPluginOptions } from "@/lib/plugins/send-options";
 import { setFollowUp } from "@/lib/follow-ups/service";
 import { getComposePreferences } from "@/lib/compose/preferences";
 import { getMailboxDomainAddresses } from "@/lib/mailboxes/domain-addresses";
+import { findVerifiedSendAs, resolveSendAsRoute } from "@/lib/send-as/service";
 import { assertNoSuppressedRecipients, dropSuppressedRecipients } from "@/lib/deliverability/suppression";
 
 export type SendEmailInput = {
@@ -232,7 +234,11 @@ async function deliverEmail(env: CloudflareEnv, delivery: PreparedDelivery): Pro
 			.where(eq(mailboxes.id, mailboxId))
 			.limit(1);
 		const fromAddress = getEmailAddress(from).toLowerCase();
-		if (!mailbox || mailbox.disabled || !(await getMailboxDomainAddresses(db, mailbox)).includes(fromAddress)) {
+		// An outside "send as" address stays valid only while the user still has it verified.
+		const sendAsRow = mailbox && !mailbox.disabled && !(await getMailboxDomainAddresses(db, mailbox)).includes(fromAddress)
+			? await findVerifiedSendAs(env, input.userId, fromAddress)
+			: null;
+		if (!mailbox || mailbox.disabled || (!sendAsRow && !(await getMailboxDomainAddresses(db, mailbox)).includes(fromAddress))) {
 			throw new Error("The sender address is no longer available for this mailbox");
 		}
 		// Nor may someone who was disabled or lost access to the mailbox since queueing it.
@@ -251,11 +257,18 @@ async function deliverEmail(env: CloudflareEnv, delivery: PreparedDelivery): Pro
 			if (to.length === 0) throw new Error("All recipients are on the suppression list");
 		}
 		const toAddr = joinEmailAddressList(to);
-		const chain = await getOutboundProviderChain(env, from);
+		const sendAsRoute = sendAsRow ? await resolveSendAsRoute(env, sendAsRow) : null;
+		const customSender = sendAsRoute?.kind === "smtp" ? sendAsRoute.send : null;
+		const chain = !customSender && sendAsRoute?.kind !== "provider" ? await getOutboundProviderChain(env, from) : null;
+		const attachmentProvider = customSender
+			? "smtp"
+			: sendAsRoute?.kind === "provider"
+				? sendAsRoute.config.provider
+				: chain!.primaryProvider;
 		// Files past the provider and Gmail-safe encoded budget go out as download cards; the admin's
 		// outgoing limit still applies. Only files that can still be attached are read into memory.
 		const hydrated = await hydrateOutboundAttachmentContents(env, attachments);
-		const prepared = await prepareOutboundAttachments(env, chain.primaryProvider, hydrated, {
+		const prepared = await prepareOutboundAttachments(env, attachmentProvider, hydrated, {
 			subject: input.subject,
 			html: input.html,
 			text: input.text,
@@ -276,28 +289,39 @@ async function deliverEmail(env: CloudflareEnv, delivery: PreparedDelivery): Pro
 			publicOrigin: isNodeRuntime(env) ? undefined : input.publicOrigin,
 			options: sendPluginOptions(input),
 		});
-		const response = await sendThroughProviderChain(
-			env,
-			chain,
-			{
-				from,
-				to,
-				cc,
-				bcc,
-				subject: input.subject,
-				headers,
-				html,
-				text: prepared.text,
-				attachments: prepared.attachments.map((attachment) => ({
-					filename: attachment.filename,
-					type: attachment.type,
-					content: attachment.content!,
-					disposition: attachment.disposition === "inline" && attachment.contentId ? "inline" : "attachment",
-					contentId: attachment.contentId,
-				})),
-			},
-			jobId,
-		);
+		const outgoing: OutboundProviderMessage = {
+			from,
+			to,
+			cc,
+			bcc,
+			subject: input.subject,
+			headers: sendAsRow?.replyTo && !Object.keys(headers).some((name) => name.toLowerCase() === "reply-to")
+				? { ...headers, "Reply-To": sendAsRow.replyTo }
+				: headers,
+			html,
+			text: prepared.text,
+			attachments: prepared.attachments.map((attachment) => ({
+				filename: attachment.filename,
+				type: attachment.type,
+				content: attachment.content!,
+				disposition: attachment.disposition === "inline" && attachment.contentId ? "inline" : "attachment",
+				contentId: attachment.contentId,
+			})),
+		};
+		let deliveredBy: string | undefined;
+		let failoverResult: Awaited<ReturnType<typeof sendThroughProviderChain>> | null = null;
+		let response: { messageId: string };
+		if (customSender) {
+			response = await customSender(outgoing);
+			deliveredBy = "Send as (SMTP)";
+		} else if (sendAsRoute?.kind === "provider") {
+			response = await sendThroughProvider(env, sendAsRoute.config, outgoing, jobId);
+			deliveredBy = sendAsRoute.config.provider;
+		} else {
+			failoverResult = await sendThroughProviderChain(env, chain!, outgoing, jobId);
+			response = failoverResult;
+			deliveredBy = failoverResult.deliveredBy;
+		}
 		accepted = true;
 
 		// A fresh message starts its own conversation; Cloudflare's Message-ID is what
@@ -332,7 +356,7 @@ async function deliverEmail(env: CloudflareEnv, delivery: PreparedDelivery): Pro
 			to: toAddr,
 			cc: cc.length ? joinEmailAddressList(cc) : undefined,
 		});
-		if (response.usedFallback) {
+		if (failoverResult?.usedFallback && chain) {
 			await createAuditLog(env, {
 				actorUserId: input.userId,
 				mailboxId,
@@ -340,9 +364,9 @@ async function deliverEmail(env: CloudflareEnv, delivery: PreparedDelivery): Pro
 				action: "email.send_failover",
 				metadata: {
 					primaryProvider: chain.primaryProvider,
-					deliveredBy: response.deliveredBy,
-					deliveredProvider: response.deliveredProvider,
-					failedAttempts: response.attempts.filter((a) => a.error).map((a) => `${a.label}: ${a.error}`).join(" | "),
+					deliveredBy: failoverResult.deliveredBy,
+					deliveredProvider: failoverResult.deliveredProvider,
+					failedAttempts: failoverResult.attempts.filter((a) => a.error).map((a) => `${a.label}: ${a.error}`).join(" | "),
 				},
 			});
 		}
@@ -355,7 +379,7 @@ async function deliverEmail(env: CloudflareEnv, delivery: PreparedDelivery): Pro
 				to: toAddr,
 				cc: cc.length ? joinEmailAddressList(cc) : undefined,
 				subject: input.subject,
-				deliveredBy: response.deliveredBy,
+				deliveredBy,
 			},
 		});
 	} catch (err) {
