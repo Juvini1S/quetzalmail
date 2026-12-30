@@ -47,6 +47,12 @@ const forwarded = {
 	SMTP_SECURITY: "starttls",
 	SMTP_USER: "smtp-user",
 	SMTP_PASSWORD: "smtp-password",
+	OIDC_ISSUER: "https://idp.example.com/realms/x",
+	OIDC_CLIENT_ID: "mailflare",
+	OIDC_CLIENT_SECRET: "secret",
+	OIDC_LABEL: "Acme ID",
+	OIDC_REQUIRED_CLAIMS: '{"idp":"github"}',
+	PASSWORD_LOGIN: "off",
 };
 
 test("the Node runtime env carries the documented variables, including the signed-header hardening flag", (t) => {

@@ -1150,8 +1150,19 @@
       "name": "0122_send_as.sql",
       "statements": [
         "ALTER TABLE `app_settings` ADD `send_as_enabled` integer NOT NULL DEFAULT 0;",
-        "ALTER TABLE `app_settings` ADD `send_as_provider` text;",
         "ALTER TABLE `domains` ADD `send_as` integer NOT NULL DEFAULT 0;"
+      ]
+    },
+    {
+      "name": "0124_oidc_sign_in.sql",
+      "statements": [
+        "CREATE TABLE `oidc_attempts` (\r\n\t`id` text PRIMARY KEY NOT NULL,\r\n\t`state_hash` text NOT NULL,\r\n\t`purpose` text NOT NULL,\r\n\t`nonce_hash` text,\r\n\t`code_verifier` text,\r\n\t`user_id` text,\r\n\t`binding_hash` text NOT NULL,\r\n\t`expires_at` integer NOT NULL,\r\n\t`used_at` integer,\r\n\t`created_at` integer NOT NULL,\r\n\tFOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade\r\n);",
+        "CREATE UNIQUE INDEX `oidc_attempts_state_hash_unique` ON `oidc_attempts` (`state_hash`);",
+        "CREATE INDEX `oidc_attempts_user_idx` ON `oidc_attempts` (`user_id`);",
+        "CREATE INDEX `oidc_attempts_expires_idx` ON `oidc_attempts` (`expires_at`);",
+        "CREATE TABLE `user_identities` (\r\n\t`id` text PRIMARY KEY NOT NULL,\r\n\t`issuer` text NOT NULL,\r\n\t`subject` text NOT NULL,\r\n\t`user_id` text NOT NULL,\r\n\t`created_at` integer NOT NULL,\r\n\t`last_login_at` integer,\r\n\tFOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade\r\n);",
+        "CREATE UNIQUE INDEX `user_identities_subject_idx` ON `user_identities` (`issuer`,`subject`);",
+        "CREATE UNIQUE INDEX `user_identities_user_issuer_idx` ON `user_identities` (`user_id`,`issuer`);"
       ]
     }
   ]

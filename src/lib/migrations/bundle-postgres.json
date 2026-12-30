@@ -724,8 +724,20 @@
       "name": "0046_send_as.sql",
       "statements": [
         "ALTER TABLE \"app_settings\" ADD COLUMN \"send_as_enabled\" boolean NOT NULL DEFAULT false;",
-        "ALTER TABLE \"app_settings\" ADD COLUMN \"send_as_provider\" text;",
         "ALTER TABLE \"domains\" ADD COLUMN \"send_as\" boolean NOT NULL DEFAULT false;"
+      ]
+    },
+    {
+      "name": "0048_oidc_sign_in.sql",
+      "statements": [
+        "CREATE TABLE \"oidc_attempts\" (\r\n\t\"id\" text PRIMARY KEY NOT NULL,\r\n\t\"state_hash\" text NOT NULL,\r\n\t\"purpose\" text NOT NULL,\r\n\t\"nonce_hash\" text,\r\n\t\"code_verifier\" text,\r\n\t\"user_id\" text,\r\n\t\"binding_hash\" text NOT NULL,\r\n\t\"expires_at\" bigint NOT NULL,\r\n\t\"used_at\" bigint,\r\n\t\"created_at\" bigint NOT NULL,\r\n\tCONSTRAINT \"oidc_attempts_state_hash_unique\" UNIQUE(\"state_hash\")\r\n);",
+        "CREATE TABLE \"user_identities\" (\r\n\t\"id\" text PRIMARY KEY NOT NULL,\r\n\t\"issuer\" text NOT NULL,\r\n\t\"subject\" text NOT NULL,\r\n\t\"user_id\" text NOT NULL,\r\n\t\"created_at\" bigint NOT NULL,\r\n\t\"last_login_at\" bigint\r\n);",
+        "ALTER TABLE \"oidc_attempts\" ADD CONSTRAINT \"oidc_attempts_user_id_users_id_fk\" FOREIGN KEY (\"user_id\") REFERENCES \"public\".\"users\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+        "ALTER TABLE \"user_identities\" ADD CONSTRAINT \"user_identities_user_id_users_id_fk\" FOREIGN KEY (\"user_id\") REFERENCES \"public\".\"users\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+        "CREATE INDEX \"oidc_attempts_user_idx\" ON \"oidc_attempts\" USING btree (\"user_id\");",
+        "CREATE INDEX \"oidc_attempts_expires_idx\" ON \"oidc_attempts\" USING btree (\"expires_at\");",
+        "CREATE UNIQUE INDEX \"user_identities_subject_idx\" ON \"user_identities\" USING btree (\"issuer\",\"subject\");",
+        "CREATE UNIQUE INDEX \"user_identities_user_issuer_idx\" ON \"user_identities\" USING btree (\"user_id\",\"issuer\");"
       ]
     }
   ]

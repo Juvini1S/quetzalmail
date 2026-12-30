@@ -679,8 +679,18 @@
       "name": "0046_send_as.sql",
       "statements": [
         "ALTER TABLE `app_settings` ADD `send_as_enabled` boolean NOT NULL DEFAULT false;",
-        "ALTER TABLE `app_settings` ADD `send_as_provider` varchar(191);",
         "ALTER TABLE `domains` ADD `send_as` boolean NOT NULL DEFAULT false;"
+      ]
+    },
+    {
+      "name": "0048_oidc_sign_in.sql",
+      "statements": [
+        "CREATE TABLE `oidc_attempts` (\r\n\t`id` varchar(191) NOT NULL,\r\n\t`state_hash` varchar(191) NOT NULL,\r\n\t`purpose` varchar(64) NOT NULL,\r\n\t`nonce_hash` longtext,\r\n\t`code_verifier` longtext,\r\n\t`user_id` varchar(191),\r\n\t`binding_hash` longtext NOT NULL,\r\n\t`expires_at` bigint NOT NULL,\r\n\t`used_at` bigint,\r\n\t`created_at` bigint NOT NULL,\r\n\tCONSTRAINT `oidc_attempts_id` PRIMARY KEY(`id`),\r\n\tCONSTRAINT `oidc_attempts_state_hash_unique` UNIQUE(`state_hash`)\r\n);",
+        "CREATE TABLE `user_identities` (\r\n\t`id` varchar(191) NOT NULL,\r\n\t`issuer` varchar(191) NOT NULL,\r\n\t`subject` varchar(191) NOT NULL,\r\n\t`user_id` varchar(191) NOT NULL,\r\n\t`created_at` bigint NOT NULL,\r\n\t`last_login_at` bigint,\r\n\tCONSTRAINT `user_identities_id` PRIMARY KEY(`id`),\r\n\tCONSTRAINT `user_identities_subject_idx` UNIQUE(`issuer`,`subject`),\r\n\tCONSTRAINT `user_identities_user_issuer_idx` UNIQUE(`user_id`,`issuer`)\r\n);",
+        "CREATE INDEX `oidc_attempts_user_idx` ON `oidc_attempts` (`user_id`);",
+        "CREATE INDEX `oidc_attempts_expires_idx` ON `oidc_attempts` (`expires_at`);",
+        "ALTER TABLE `oidc_attempts` ADD CONSTRAINT `oidc_attempts_user_id_users_id_fk` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE cascade ON UPDATE no action;",
+        "ALTER TABLE `user_identities` ADD CONSTRAINT `user_identities_user_id_users_id_fk` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE cascade ON UPDATE no action;"
       ]
     }
   ]

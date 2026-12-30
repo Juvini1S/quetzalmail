@@ -5,6 +5,7 @@ import { SettingsHeading } from "@/components/settings/settings-heading";
 import { useLanguage } from "@/components/language-provider";
 import { PasswordSettings } from "@/components/settings/password-settings";
 import { PasskeySettings } from "@/components/settings/passkey-settings";
+import { OidcSettings } from "@/components/settings/oidc-settings";
 import { TwoStepSettings } from "@/components/settings/two-step-settings";
 import { WebSessionsSettings } from "@/components/settings/web-sessions-settings";
 import { DeviceSettings } from "@/components/settings/device-settings";
@@ -30,6 +31,9 @@ export default function SecuritySettingsPage() {
 						<p className="mt-1 text-sm text-fg-muted">{t("passkey.settingsDescription")}</p>
 					</div>
 					<PasskeySettings />
+				</div>
+				<div id="single-sign-on" data-setting-section="" className="scroll-mt-6 space-y-4 border-t border-line-subtle pt-6">
+					<OidcSettings />
 				</div>
 			</div>
 			<div data-setting-section="">
