@@ -3634,5 +3634,11 @@
 	"domains.failover.upgradeHint": "Community Edition includes up to 2 simultaneous sending servers. Upgrade to Pro or Team for up to 5.",
 	"domains.failover.dnsHint": "Remember to include all active sending providers in your domain's SPF record and add their DKIM records in DNS.",
 	"domains.failover.envUnencryptedWarning": "Security recommendation: PLUGIN_ENCRYPTION_KEY is not set in your .env file, so SMTP passwords saved here will be stored unencrypted in the database. For production, set PLUGIN_ENCRYPTION_KEY in .env or configure providers via environment variables.",
-	"domains.failover.envEncryptedHint": "Passwords are encrypted at rest (AES-256-GCM via PLUGIN_ENCRYPTION_KEY). If you prefer credentials to stay out of database backups, use built-in providers configured via .env."
+	"domains.failover.envEncryptedHint": "Passwords are encrypted at rest (AES-256-GCM via PLUGIN_ENCRYPTION_KEY). If you prefer credentials to stay out of database backups, use built-in providers configured via .env.",
+	"settings.dateFormat.label": "Date format",
+	"settings.dateFormat.auto": "Automatic (language default)",
+	"settings.timeFormat.label": "Time format",
+	"settings.timeFormat.auto": "Automatic (language default)",
+	"settings.timeFormat.12h": "12-hour (1:30 PM)",
+	"settings.timeFormat.24h": "24-hour (13:30)"
 }

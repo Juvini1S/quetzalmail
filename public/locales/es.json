@@ -3571,5 +3571,11 @@
 	"domains.failover.upgradeHint": "La edición Community incluye hasta 2 servidores de envío simultáneos. Sube a Pro o Team para configurar hasta 5.",
 	"domains.failover.dnsHint": "Recuerda incluir todos tus proveedores activos en el registro SPF del dominio y agregar sus registros DKIM en DNS.",
 	"domains.failover.envUnencryptedWarning": "Recomendación de seguridad: PLUGIN_ENCRYPTION_KEY no está configurada en tu .env, por lo que las contraseñas SMTP guardadas aquí se almacenarán sin cifrar en la base de datos. Para producción, define PLUGIN_ENCRYPTION_KEY en .env o configura tus proveedores mediante variables de entorno.",
-	"domains.failover.envEncryptedHint": "Las contraseñas se cifran en reposo (AES-256-GCM vía PLUGIN_ENCRYPTION_KEY). Si prefieres que tus credenciales nunca queden en backups de la base de datos, usa proveedores configurados en .env."
+	"domains.failover.envEncryptedHint": "Las contraseñas se cifran en reposo (AES-256-GCM vía PLUGIN_ENCRYPTION_KEY). Si prefieres que tus credenciales nunca queden en backups de la base de datos, usa proveedores configurados en .env.",
+	"settings.dateFormat.label": "Formato de fecha",
+	"settings.dateFormat.auto": "Automático (según idioma)",
+	"settings.timeFormat.label": "Formato de hora",
+	"settings.timeFormat.auto": "Automático (según idioma)",
+	"settings.timeFormat.12h": "12 horas (1:30 PM)",
+	"settings.timeFormat.24h": "24 horas (13:30)"
 }

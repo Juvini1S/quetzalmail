@@ -1,6 +1,6 @@
 "use client";
 
-import { ChoicePicker, Preview, SettingRow, Switch } from "@/design-system";
+import { ChoicePicker, Preview, Select, SettingRow, Switch } from "@/design-system";
 import { Check } from "@/components/icons";
 import { useSyncExternalStore } from "react";
 import { useLanguage } from "@/components/language-provider";
@@ -10,6 +10,17 @@ import { useShowSenderAvatars } from "@/components/messages/use-show-sender-avat
 import { ACCENT_OPTIONS, useAccentColor } from "@/components/theme-accent-utils";
 import type { TranslationKey } from "@/lib/i18n/types";
 import { ACCOUNT_PREFS_SYNC_EVENT, isMatchingAccountStorageEvent } from "@/lib/auth/account-path";
+import {
+	DATE_ORDER_STORAGE_KEY,
+	HOUR_STORAGE_KEY,
+	readDateOrderPreference,
+	readHourPreference,
+	saveDateOrderPreference,
+	saveHourPreference,
+	TIME_FORMAT_CHANGED_EVENT,
+	type DateOrderPreference,
+	type HourPreference,
+} from "@/lib/time/utils";
 import {
 	readThemePreference,
 	saveThemePreference,
@@ -74,9 +85,31 @@ function subscribeThemePreference(onChange: () => void) {
 
 const serverThemePreference = (): ThemePreference => "system";
 
+function subscribeTimeFormat(baseKey: string) {
+	return (onChange: () => void) => {
+		const onStorage = (event: Event) => {
+			if (isMatchingAccountStorageEvent(event, baseKey)) onChange();
+		};
+		window.addEventListener(TIME_FORMAT_CHANGED_EVENT, onChange);
+		window.addEventListener(ACCOUNT_PREFS_SYNC_EVENT, onChange);
+		window.addEventListener("storage", onStorage);
+		return () => {
+			window.removeEventListener(TIME_FORMAT_CHANGED_EVENT, onChange);
+			window.removeEventListener(ACCOUNT_PREFS_SYNC_EVENT, onChange);
+			window.removeEventListener("storage", onStorage);
+		};
+	};
+}
+
+const subscribeDateOrder = subscribeTimeFormat(DATE_ORDER_STORAGE_KEY);
+const subscribeHourFormat = subscribeTimeFormat(HOUR_STORAGE_KEY);
+const serverAuto = () => "auto" as const;
+
 export function AppearanceSettings() {
 	const { t } = useLanguage();
 	const preference = useSyncExternalStore(subscribeThemePreference, readThemePreference, serverThemePreference);
+	const dateOrder = useSyncExternalStore(subscribeDateOrder, readDateOrderPreference, serverAuto);
+	const hourFormat = useSyncExternalStore(subscribeHourFormat, readHourPreference, serverAuto);
 	const [accent, setAccent] = useAccentColor();
 	const [density, setDensity] = useListDensity();
 	const [readerFontSize, setReaderFontSize] = useReaderFontSize();
@@ -168,6 +201,31 @@ export function AppearanceSettings() {
 						aria-label={t("settings.senderAvatars.label")}
 					/>
 				</div>
+			</SettingRow>
+			<SettingRow label={t("settings.dateFormat.label")} htmlFor="appearance-date-format">
+				<Select
+					id="appearance-date-format"
+					value={dateOrder}
+					onChange={(event) => saveDateOrderPreference(event.target.value as DateOrderPreference)}
+					className="text-sm"
+				>
+					<option value="auto">{t("settings.dateFormat.auto")}</option>
+					<option value="dmy">31 Dec 2026</option>
+					<option value="mdy">Dec 31, 2026</option>
+					<option value="ymd">2026-12-31</option>
+				</Select>
+			</SettingRow>
+			<SettingRow label={t("settings.timeFormat.label")} htmlFor="appearance-time-format">
+				<Select
+					id="appearance-time-format"
+					value={hourFormat}
+					onChange={(event) => saveHourPreference(event.target.value as HourPreference)}
+					className="text-sm"
+				>
+					<option value="auto">{t("settings.timeFormat.auto")}</option>
+					<option value="12h">{t("settings.timeFormat.12h")}</option>
+					<option value="24h">{t("settings.timeFormat.24h")}</option>
+				</Select>
 			</SettingRow>
 		</div>
 	);
