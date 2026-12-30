@@ -1,128 +1,169 @@
-<img src="public/icon-192.png" alt="QuetzalMail" width="96" />
+<div align="center">
+  <img src="public/icon-192.png" alt="QuetzalMail" width="92" />
+  <h1>QuetzalMail</h1>
+  <p><strong>Self-hosted email &amp; workspace in Docker, Cloudflare, or Vercel — zero per-seat fees.</strong></p>
+  <p>
+    Custom-domain <strong>Email</strong>, <strong>Calendar</strong>, <strong>Bookings</strong>, <strong>Drive</strong>, <strong>Contacts</strong>, <strong>Voice/Video Calls</strong>, <strong>Automatic Outbound Failover</strong>, <strong>OIDC / SSO</strong>, and <strong>AI Agents</strong> in one unified workspace.
+  </p>
 
-# QuetzalMail
+  <p>
+    <a href="https://github.com/Juvini1S/quetzalmail/releases/latest"><img src="https://img.shields.io/github/v/release/Juvini1S/quetzalmail?style=flat-square&color=10b981" alt="Latest Release" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-059669?style=flat-square" alt="AGPL-3.0 License" /></a>
+    <a href="https://github.com/Juvini1S/quetzalmail/pkgs/container/quetzalmail"><img src="https://img.shields.io/badge/docker-ghcr.io-0ea5e9?style=flat-square&logo=docker&logoColor=white" alt="Docker Image" /></a>
+    <a href="docs/localization.md"><img src="https://img.shields.io/badge/languages-34-14b8a6?style=flat-square" alt="34 Languages" /></a>
+    <a href="https://www.quetzalmail.com"><img src="https://img.shields.io/badge/website-quetzalmail.com-111827?style=flat-square" alt="Website" /></a>
+  </p>
 
-A self-hosted alternative to Google Workspace: **custom domain email**, **calendar, Drive, booking, calls**, **modular apps & plugins**, and **built-in AI agents**. Built for individuals and teams who want full ownership of their workspace on Cloudflare, Docker, or Vercel.
+  <p>
+    <a href="#screenshots">Screenshots</a> &middot;
+    <a href="#features">Features</a> &middot;
+    <a href="#self-host-with-docker">Docker Quick Start</a> &middot;
+    <a href="#editions--flat-pricing">Editions</a> &middot;
+    <a href="#documentation">Docs</a>
+  </p>
 
+  <p>
+    <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/Juvini1S/quetzalmail"><img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare" /></a>
+    &nbsp;
+    <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FJuvini1S%2Fquetzalmail&env=CRON_SECRET&envDescription=See%20docs%2Fdeploy-vercel.md&envLink=https%3A%2F%2Fgithub.com%2FJuvini1S%2Fquetzalmail%2Fblob%2Fmain%2Fdocs%2Fdeploy-vercel.md"><img src="https://vercel.com/button" alt="Deploy with Vercel" /></a>
+  </p>
+</div>
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Juvini1S/quetzalmail)
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FJuvini1S%2Fquetzalmail&env=CRON_SECRET&envDescription=See%20docs%2Fdeploy-vercel.md&envLink=https%3A%2F%2Fgithub.com%2FJuvini1S%2Fquetzalmail%2Fblob%2Fmain%2Fdocs%2Fdeploy-vercel.md)
+---
 
 ## Screenshots
 
 <table>
   <tr>
-    <td align="center"><img src="screenshots/1.png" alt="Inbox" width="320"><br>Inbox</td>
-    <td align="center"><img src="screenshots/2.png" alt="Manage domains" width="320"><br>Domains</td>
-    <td align="center"><img src="screenshots/3.png" alt="Manage inboxes" width="320"><br>Mailboxes</td>
+    <td align="center"><img src="screenshots/1.png" alt="QuetzalMail Inbox" width="320" /><br /><strong>Inbox &amp; Smart Filters</strong></td>
+    <td align="center"><img src="screenshots/2.png" alt="QuetzalMail Domains & Failover" width="320" /><br /><strong>Domains &amp; Automatic Failover</strong></td>
+    <td align="center"><img src="screenshots/3.png" alt="QuetzalMail 6-App Launcher" width="320" /><br /><strong>Modular 6-App Launcher</strong></td>
   </tr>
   <tr>
-    <td align="center"><img src="screenshots/4.png" alt="Calendar" width="320"><br>Calendar</td>
-    <td align="center"><img src="screenshots/5.png" alt="Booking" width="320"><br>Booking</td>
-    <td align="center"><img src="screenshots/6.png" alt="Drive" width="320"><br>Drive</td>
+    <td align="center"><img src="screenshots/4.png" alt="QuetzalMail Calendar" width="320" /><br /><strong>Calendar &amp; CalDAV Sync</strong></td>
+    <td align="center"><img src="screenshots/5.png" alt="QuetzalMail Bookings" width="320" /><br /><strong>Public Bookings</strong></td>
+    <td align="center"><img src="screenshots/6.png" alt="QuetzalMail Drive" width="320" /><br /><strong>Drive &amp; 100 MB Attachments</strong></td>
   </tr>
 </table>
 
+---
+
+## Why QuetzalMail?
+
+- **Own every byte, pay flat:** Run on a single 2 GB RAM Linux VPS with Docker (or Cloudflare Workers / Vercel) with zero telemetry and zero per-user SaaS fees.
+- **Never miss an outgoing email:** Built-in **Automatic Outbound Failover** chains up to 2 providers in Community (up to 5 in Pro/Team) across **Resend**, **SMTP2GO**, **Bird (SparkPost)**, **Brevo**, **Mailgun**, **Postmark**, **Amazon SES**, **Cloudflare Email**, and custom SMTP relays — complete with 1-click presets, a live **SPF Builder**, and per-server test emails.
+- **True multi-account tabs (`/u/0`, `/u/1`):** Open separate accounts and mailboxes side by side in independent browser tabs with per-account theme, accent color, density, reader font size, and date/time format.
+- **Enterprise-ready auth:** WebAuthn **Passkeys** (Face ID / Touch ID on desktop & iOS Safari), **OpenID Connect (OIDC / SSO)**, active web sessions management, and encrypted secrets at rest (`AES-256-GCM`).
+
+---
+
 ## Features
 
-| Feature | What you get |
+| Area | What you get |
 | --- | --- |
-| Email | Personal or shared mailboxes on your domain, with access you control, conversation labels, plus-addressing, and large attachments (up to 100 MB as download cards). Send and receive with Cloudflare Email, Resend, Amazon SES, or custom SMTP relay (Docker). |
-| Routing rules | Store, forward, reject or sort incoming mail, including one rule for newsletters and promotions. |
-| Calendar & Contacts | Repeating events with time zones, attendee email invitations, and two-way [CalDAV / CardDAV sync](docs/caldav-carddav.md) (including Apple device profiles). |
-| Booking | A public link so anyone can book a free time on your calendar. |
-| Drive | Store and share files. |
-| Calls | Voice and video meetings powered by [Cloudflare RealtimeKit](docs/calls-cloudflare.md) or Jitsi, with guest join links and calendar integration. |
-| Apps & plugins | Modular [apps and plugins](docs/apps-and-plugins.md) with a unified app launcher. Admins can toggle individual apps in **Admin → Plugins** without breaking the others. |
-| AI agents | Search mail, draft replies and manage events. Connect other AI tools over MCP (Model Context Protocol). |
-| Admin | Users, API keys, webhooks, audit logs, and full or per-app backups. |
-| Import | Mail from IMAP, Gmail Takeout, `.eml` and `.mbox`. Calendar events, contacts and Drive files from [Google Takeout](docs/import.md). |
-| Databases | Cloudflare D1 (default), PostgreSQL, MySQL, Turso / libSQL or a SQLite file. Set `DATABASE_URL` to switch. Works with Supabase, Neon, PlanetScale, TiDB and more ([databases](docs/databases.md)). |
-| File storage | Cloudflare R2, Backblaze B2 or AWS S3. |
-| Hosting | Cloudflare Workers, one Docker container, or Vercel. |
+| **Email & Productivity** | Personal & shared mailboxes, unified inbox, conversation labels, Gmail-style search filters, plus-addressing, slash (`/`) quick templates in Compose, `Ctrl+Enter` send, undo send, scheduled send, follow-up reminders, and attachments up to **100 MB** as expiring Drive download cards. |
+| **Automatic Outbound Failover** | Multi-provider sending chains per domain with automatic fallback on quota (`429`), outage (`5xx`), or timeout errors, 10-minute cooldown, 1-click SMTP presets (**SMTP2GO, Bird, Brevo, Mailgun, Postmark**), recommended SPF generator, and end-to-end test emails. |
+| **Send As & Routing Rules** | Send from [verified external addresses](docs/send-as.md) (code, DNS, or encrypted SMTP), plus inbound routing rules to store, forward, reject, or sort newsletters & promotions. |
+| **Calendar & Contacts** | Repeating events with time zones, RSVP email invitations, and two-way [CalDAV / CardDAV sync](docs/caldav-carddav.md) (including 1-tap Apple `.mobileconfig` profiles for iPhone & Mac). |
+| **Bookings** | Public availability links with automatic video room creation and Team co-hosts. |
+| **Drive** | Store, preview, and share files backed by local disk, Cloudflare R2, AWS S3, or Backblaze B2. |
+| **Voice & Video Calls** | Account-free guest rooms powered by [Cloudflare RealtimeKit](docs/calls-cloudflare.md) or Jitsi, integrated directly with Calendar & Bookings. |
+| **Security & SSO** | Optional **OpenID Connect (OIDC / SSO)** (Authentik, Keycloak, Google, Okta), **Passkeys**, 2FA, active link inspection, DMARC/MTA-STS monitoring, bounce suppression, and active web sessions. |
+| **Modular 6-App Suite** | Unified [App Launcher](docs/apps-and-plugins.md) with Obsidian Dark & Frosted Silver icons. Toggle any app on/off in **Admin → Plugins**. |
+| **AI Agents & MCP** | Search mail, draft replies, and manage events with built-in AI tools or connect external agents via **Model Context Protocol (MCP)**. |
+| **Admin & Migration** | **Bulk CSV account creation** (up to 50/batch), API keys, webhooks, audit logs, per-app backups, and one-step [Google Takeout / IMAP / `.eml` / `.mbox` import](docs/import.md). |
+| **Databases & Hosting** | SQLite (Docker), Cloudflare D1, PostgreSQL, MySQL, or Turso/libSQL ([databases](docs/databases.md)). Deploy on **Docker**, **Cloudflare Workers**, or **Vercel**. |
 
-QuetzalMail supports 34 languages: English, Português (Brasil), Português (Portugal), Español, Français, Deutsch, Italiano, Nederlands, Polski, Українська, Русский, Türkçe, 中文（简体）, 日本語, 한국어, Bahasa Indonesia, Bahasa Melayu, Tiếng Việt, ไทย, हिन्दी, বাংলা, मराठी, తెలుగు, தமிழ், ગુજરાતી, ಕನ್ನಡ, മലയാളം, ਪੰਜਾਬੀ, සිංහල, Kiswahili, Hausa, plus العربية, اردو and فارسی (right-to-left).
+QuetzalMail speaks **34 languages** out of the box (including RTL support for العربية, اردو, and فارسی).
 
-## Licenses & setup support
+---
 
-The Community edition is free and open-source under GNU AGPL-3.0. Optional commercial licenses and installation services help fund ongoing development:
+## Editions & Flat Pricing
 
-- **Pro:** Custom branding, email forwarding, and multi-account seats (2 to 8 accounts).
-- **Team:** Everything in Pro, unlimited accounts, shared mailboxes, and booking co-hosts (monthly, yearly, or lifetime).
-- **Setup support:** Paid end-to-end deployment assistance on your VPS, Cloudflare, or Docker environment.
+The **Community** edition is 100% free and open-source under **GNU AGPL-3.0**. Optional commercial licenses fund ongoing development — same Docker image, unlock anytime with a license key in Admin:
 
-View plans and documentation at [www.quetzalmail.com](https://www.quetzalmail.com).
+| Feature | Community (Free) | Pro | Team |
+| --- | :---: | :---: | :---: |
+| All 6 modular apps (Email, Calendar, Bookings, Drive, Contacts, Calls) | ✅ | ✅ | ✅ |
+| Unlimited custom domains & 34 languages | ✅ | ✅ | ✅ |
+| Passkeys, OIDC / SSO, Send As & CalDAV/CardDAV/JMAP | ✅ | ✅ | ✅ |
+| Automatic Outbound Failover | Up to **2 servers** | Up to **5 servers** | Up to **5 servers** |
+| Mail accounts | 1 account | **2 – 8 accounts** | **Unlimited** |
+| Custom branding & email forwarding rules | — | ✅ | ✅ |
+| Shared mailboxes, booking co-hosts & Bulk CSV provisioning | — | ✅ *(up to seat limit)* | ✅ *(unlimited)* |
+| Optional one-time **Lifetime** license | — | — | ✅ |
 
-## Cost
+Explore plans, live calculator, and setup support at **[www.quetzalmail.com](https://www.quetzalmail.com)**.
 
-You can receive and send mail for free.
+---
 
-| Task | Service | Price |
+## Cost (Free-Tier Friendly)
+
+You can receive and send custom-domain email for **$0/month** by chaining free tiers with Automatic Outbound Failover:
+
+| Direction | Provider | Free Tier |
 | --- | --- | --- |
-| Receive | Cloudflare Email Routing | Free |
-| Send | Resend | Free tier: 3,000 emails a month |
-| Send | Amazon SES | Free tier |
-| Send | Cloudflare Email Sending | Needs the $5/month Paid Workers plan |
+| Receive | Cloudflare Email Routing or Built-in SMTP `:25` | Free |
+| Send | [Resend](https://resend.com/pricing) | 3,000 emails / month |
+| Send (Backup) | [SMTP2GO](https://www.smtp2go.com/pricing/) | 1,000 emails / month |
+| Send (Backup) | [Brevo](https://www.brevo.com/pricing/) | 300 emails / day |
+| Send (Backup) | [Amazon SES](https://aws.amazon.com/ses/pricing/) / Bird / Cloudflare Email Sending | Free tier / PAYG |
 
-New Amazon SES accounts start in a sandbox. Ask AWS for production access to lift it. Prices change, so check [Resend](https://resend.com/pricing), [Amazon SES](https://aws.amazon.com/ses/pricing/) and [Cloudflare](https://developers.cloudflare.com/workers/platform/pricing/).
+---
 
-## Deploy to Cloudflare
+## Self-Host with Docker
 
-You need:
-
-- A Cloudflare account with your domain on it.
-- A [Cloudflare API token](https://dash.cloudflare.com/profile/api-tokens) for `CF_TOKEN` (**required**) with these permissions:
-  - All accounts: Email Sending:Edit, DNS Settings:Edit, Email Routing Addresses:Edit
-  - All zones: DNS Settings:Edit, Email Routing Rules:Edit, Zone Settings:Edit, DNS:Edit
-
-Steps:
-
-1. Click **Deploy to Cloudflare** above. Keep the app name `quetzalmail`, or the app breaks.
-2. Add your `CF_TOKEN` when asked.
-3. Open the app at `/setup` and create your admin account.
-4. Add a domain from the same Cloudflare account.
-5. Create your first mailbox and send it a test message.
-
-Details: [Cloudflare guide](docs/deploy-cloudflare.md). Problems: [troubleshooting](docs/troubleshooting.md).
-
-## Self-host with Docker
-
-Runs as one container on any server, with SQLite and local files.
+Runs as a single lightweight multi-arch (`amd64` / `arm64`) container on any **2 GB RAM** Linux VPS:
 
 ```bash
 git clone https://github.com/Juvini1S/quetzalmail && cd quetzalmail
 cp .env.docker.example .env.docker
-docker compose -f docker-compose.image.yml up -d
+# Edit .env.docker (recommended: set PLUGIN_ENCRYPTION_KEY for AES-256-GCM at rest)
+docker compose --env-file .env.docker -f docker-compose.image.yml up -d
 ```
 
-Edit `.env.docker` first to set how mail is received and sent. To update later:
+To update to the latest release:
 
 ```bash
-docker compose -f docker-compose.image.yml pull && docker compose -f docker-compose.image.yml up -d
+docker compose --env-file .env.docker -f docker-compose.image.yml pull
+docker compose --env-file .env.docker -f docker-compose.image.yml up -d
 ```
 
-Prefer building locally from source? Use `docker compose up -d --build` instead.
+Prefer building locally from source? Use `docker compose up -d --build`.  
+Full guide: **[docs/deploy-docker.md](docs/deploy-docker.md)**.
 
-Next: [self-hosting guide](docs/deploy-docker.md).
+---
+
+## Deploy to Cloudflare
+
+You need a Cloudflare account with your domain and a [Cloudflare API token](https://dash.cloudflare.com/profile/api-tokens) (`CF_TOKEN`) with:
+- **All accounts:** `Email Sending:Edit`, `DNS Settings:Edit`, `Email Routing Addresses:Edit`
+- **All zones:** `DNS Settings:Edit`, `Email Routing Rules:Edit`, `Zone Settings:Edit`, `DNS:Edit`
+
+1. Click **Deploy to Cloudflare** at the top of this page (keep the Worker name `quetzalmail`).
+2. Add your `CF_TOKEN` secret when prompted.
+3. Open `/setup`, create your admin account, connect your domain, and send a test message.
+
+Full guide: **[docs/deploy-cloudflare.md](docs/deploy-cloudflare.md)** &middot; **[Troubleshooting](docs/troubleshooting.md)**.
+
+---
 
 ## Deploy to Vercel
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FJuvini1S%2Fquetzalmail&env=CRON_SECRET&envDescription=See%20docs%2Fdeploy-vercel.md&envLink=https%3A%2F%2Fgithub.com%2FJuvini1S%2Fquetzalmail%2Fblob%2Fmain%2Fdocs%2Fdeploy-vercel.md)
-
 | Need | Options |
 | --- | --- |
-| Database | A hosted one, such as Turso from the Vercel Marketplace |
-| Storage | Vercel Blob (**must be private**; check the [free limits](docs/deploy-vercel.md#storage)), AWS S3 or Backblaze B2 |
+| Database | Hosted SQL/libSQL (e.g. Turso, Neon, Supabase, PlanetScale) |
+| Storage | Vercel Blob (**must be private**), AWS S3, or Backblaze B2 |
 | Queues | Vercel Queues (beta) |
-| Receiving mail | [Email relay Worker](deploy/cloudflare-email-relay/README.md), Resend or Amazon SES |
+| Receiving mail | [Email relay Worker](deploy/cloudflare-email-relay/README.md), Resend, or Amazon SES |
 
-The Hobby plan is for non-commercial use. After deploying, add the database and storage, then start the [five-minute schedule](docs/deploy-vercel.md#five-minute-schedule). Keep the database in the same region as the functions, or [first setup](docs/deploy-vercel.md#first-setup) can take many minutes.
+Full guide: **[docs/deploy-vercel.md](docs/deploy-vercel.md)**.
 
-Next: [Vercel guide](docs/deploy-vercel.md).
+---
 
-## Deploy with an AI agent
+## Deploy with an AI Agent
 
-Paste this into an AI agent that has terminal access (Claude Code, Codex, Cursor and similar):
+Paste this into an AI coding agent with terminal access:
 
 ```text
 Install QuetzalMail for me from https://github.com/Juvini1S/quetzalmail on my Cloudflare account.
@@ -140,9 +181,9 @@ Install QuetzalMail for me from https://github.com/Juvini1S/quetzalmail on my Cl
    the admin account and connect my domain.
 ```
 
-Token permissions: [deployment guide](docs/deploy-cloudflare.md#deploy-with-an-ai-coding-agent).
+---
 
-## Local development
+## Local Development
 
 ```bash
 cp .dev.vars.example .dev.vars
@@ -151,62 +192,35 @@ npm run db:migrate:local
 npm run dev
 ```
 
-Add your Cloudflare credentials to `.dev.vars`, then open [localhost:3000](http://localhost:3000).
-
-| Command | What it does |
+| Command | Description |
 | --- | --- |
-| `npm run db:seed` | Load sample data (the app must be running) |
-| `npm run build` | Build the Worker |
-| `npm run deploy` | Build and deploy |
-| `npm run lint` | Lint |
+| `npm run dev` | Start local dev server on `http://localhost:3000` |
+| `npm run lint` | Run Oxlint across the monorepo |
+| `node --test tests/*.test.mjs` | Run the full unit & integration test suite |
+| `npm run build` | Build production bundle |
+| `npm run deploy` | Build and deploy to Cloudflare Workers |
 
-A schema change needs a migration for each database type. See [migrations](docs/databases.md#migrations).
+---
 
 ## Documentation
 
 ### Using QuetzalMail
+- [Getting started](docs/usage/getting-started.md) · [Writing and sending email](docs/usage/email.md) · [Organizing your mail](docs/usage/organize.md)
+- [Send as external addresses](docs/send-as.md) · [Contacts](docs/usage/contacts.md) · [Calendar](docs/usage/calendar.md) · [CalDAV / CardDAV sync](docs/caldav-carddav.md)
+- [Booking pages](docs/usage/booking.md) · [Drive](docs/usage/drive.md) · [Account security & OIDC](docs/usage/account-security.md) · [Mail apps](docs/usage/mail-apps.md)
+- [Managing people & mailboxes](docs/usage/admin-users.md) · [Backup and restore](docs/usage/admin-backups.md)
 
-- [Getting started](docs/usage/getting-started.md)
-- [Writing and sending email](docs/usage/email.md)
-- [Organizing your mail](docs/usage/organize.md)
-- [Contacts](docs/usage/contacts.md)
-- [Calendar](docs/usage/calendar.md)
-- [Calendar and contacts sync](docs/caldav-carddav.md)
-- [Booking pages](docs/usage/booking.md)
-- [Drive](docs/usage/drive.md)
-- [Account security](docs/usage/account-security.md)
-- [Mail apps](docs/usage/mail-apps.md)
-- [Managing people and mailboxes](docs/usage/admin-users.md)
-- [Backup and restore](docs/usage/admin-backups.md)
+### Setup & Reference
+- [Deployment overview](docs/deployment.md) · [Docker](docs/deploy-docker.md) · [Cloudflare](docs/deploy-cloudflare.md) · [Vercel](docs/deploy-vercel.md) · [Databases](docs/databases.md)
+- [Sending & receiving providers](docs/providers.md) · [Cloudflare mail](docs/provider-cloudflare.md) · [Resend](docs/provider-resend.md) · [Amazon SES](docs/provider-ses.md)
+- [Google Takeout import](docs/import.md) · [AI assistant & MCP](docs/email-assistant-and-mcp.md) · [Cloudflare calls](docs/calls-cloudflare.md)
+- [Spam protection](docs/spam-protection.md) · [Promotions](docs/promotions.md) · [Deliverability](docs/deliverability.md) · [DMARC reports](docs/dmarc-reports.md) · [MTA-STS](docs/mta-sts.md)
+- [Security notes](docs/security.md) · [API](docs/api.md) · [Apps & plugins](docs/apps-and-plugins.md) · [Localization (34 languages)](docs/localization.md) · [Troubleshooting](docs/troubleshooting.md)
 
-### Setup and reference
+---
 
-- [Deployment and configuration](docs/deployment.md)
-- [Deploying to Cloudflare](docs/deploy-cloudflare.md)
-- [Self-hosting with Docker](docs/deploy-docker.md)
-- [Deploying to Vercel](docs/deploy-vercel.md)
-- [Databases](docs/databases.md)
-- [Sending and receiving providers](docs/providers.md)
-- [Cloudflare mail](docs/provider-cloudflare.md)
-- [Resend](docs/provider-resend.md)
-- [Amazon SES](docs/provider-ses.md)
-- [Troubleshooting](docs/troubleshooting.md)
-- [Importing from Google Takeout](docs/import.md)
-- [Email assistant and MCP](docs/email-assistant-and-mcp.md)
-- [Spam protection](docs/spam-protection.md)
-- [Promotions and subscriptions](docs/promotions.md)
-- [Bounce and complaint suppression list](docs/deliverability.md)
-- [DMARC aggregate reports](docs/dmarc-reports.md)
-- [MTA-STS and TLS reports](docs/mta-sts.md)
-- [Security notes](docs/security.md)
-- [API and integrations](docs/api.md)
-- [Apps and plugins](docs/apps-and-plugins.md)
-- [Cloudflare calls](docs/calls-cloudflare.md)
-- [Releasing a plugin](docs/releasing-a-plugin.md)
-- [Interface languages](docs/localization.md)
-
-## License & attribution
+## License & Attribution
 
 QuetzalMail is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. See [LICENSE](LICENSE) for the full text.
 
-QuetzalMail is a modified fork of [Mailflare](https://github.com/hieunc229/mailflare) by `hieunc229`. Original copyright notices and a summary of modifications are documented in [NOTICE](NOTICE).
+QuetzalMail is a modified fork of [Mailflare](https://github.com/coworkinc/mailflare). Original copyright notices and a summary of modifications are documented in [NOTICE](NOTICE).
