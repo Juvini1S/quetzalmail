@@ -1,5 +1,6 @@
 import { and, eq, gt, isNotNull, ne } from "drizzle-orm";
 import { newId } from "@/lib/ids";
+import { decodeSessionCookie } from "@/lib/auth/session-cookie-utils";
 import { getDb } from "@/db";
 import { agentSendApprovals, apiKeys, sessions, users } from "@/db/schema";
 import { parseAccountIndexFromRequest } from "@/lib/auth/account-path";
@@ -121,7 +122,7 @@ export async function deleteUserSessions(env: CloudflareEnv, userId: string, kee
 
 function readCookieFromHeader(cookie: string, name: string): string | undefined {
 	const match = cookie.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`));
-	return match ? decodeURIComponent(match[1]) : undefined;
+	return decodeSessionCookie(match?.[1]);
 }
 
 /** The session token a request carries, from the Bearer header, account slot, or session cookie. */

@@ -68,6 +68,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 				<script dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
 				<link rel="icon" type="image/png" href={branding.hasCustomIcon ? "/api/branding/icon?v=5" : "/icon-96.png?v=5"} />
 				<link rel="shortcut icon" href="/favicon.ico?v=5" />
+				{/* Chrome reads the manifest only from <head>; streamed metadata puts Next's own link in <body>. */}
+				<link rel="manifest" href="/manifest.webmanifest" />
 			</head>
 			<body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
 				<LanguageProvider initialLocale={locale} initialMessages={messages}><Providers initialBranding={branding}>{children}</Providers></LanguageProvider>

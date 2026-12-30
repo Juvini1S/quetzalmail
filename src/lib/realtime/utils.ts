@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
+import { decodeSessionCookie } from "@/lib/auth/session-cookie-utils";
 import { mailboxAccess, mailboxes } from "@/db/schema";
 import { ACCOUNTS_COOKIE, getAccountTokenAtIndex, parseAccountIndexFromRequest } from "@/lib/auth/account-path";
 import { isTeamMailboxSharingEnabled } from "@/lib/mailboxes/access-utils";
@@ -13,7 +14,7 @@ function readCookieValue(cookieHeader: string, cookieName: string): string | und
 		const [name, ...valueParts] = part.trim().split("=");
 		if (name === cookieName) {
 			const value = valueParts.join("=");
-			return value ? decodeURIComponent(value) : undefined;
+			return decodeSessionCookie(value);
 		}
 	}
 	return undefined;
