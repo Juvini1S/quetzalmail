@@ -3630,5 +3630,15 @@
 	"oidc.unlinkStepUpDescription": "Confirm it is you. Your other devices and apps will be signed out.",
 	"oidc.linkedNotice": "{label} is linked to your account.",
 	"oidc.unlinkedNotice": "{label} is unlinked.",
-	"oidc.unlinkFailed": "Could not unlink {label}."
+	"oidc.unlinkFailed": "Could not unlink {label}.",
+	"accounts.bulk.singleTab": "Single user",
+	"accounts.bulk.bulkTab": "Bulk (CSV)",
+	"accounts.bulk.importCsv": "Import CSV",
+	"accounts.bulk.csvHint": "CSV columns: username, password, name (optional), role (user or admin). Up to 50 accounts per batch.",
+	"accounts.bulk.displayName": "Name (optional)",
+	"accounts.bulk.addRow": "Add row",
+	"accounts.bulk.removeRow": "Remove row",
+	"accounts.bulk.createdRow": "Account created",
+	"accounts.bulk.createAll": "Create {count} accounts",
+	"accounts.bulk.summary": "{created} created, {failed} failed. Review errors above."
 }
