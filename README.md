@@ -46,48 +46,48 @@ Toggle any app on or off in **Admin → Plugins** without breaking the rest. Ico
   <tr>
     <td align="center" width="140">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="public/app-icons/app-email-dark.png" />
-        <img src="public/app-icons/app-email.png" alt="Email" width="56" />
+        <source media="(prefers-color-scheme: dark)" srcset="docs/icons/app-email-dark.png" />
+        <img src="docs/icons/app-email.png" alt="Email" width="56" />
       </picture><br />
       <strong>Email</strong><br />
       <sub>Custom domains, JMAP &amp; AI</sub>
     </td>
     <td align="center" width="140">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="public/app-icons/app-calendar-dark.png" />
-        <img src="public/app-icons/app-calendar.png" alt="Calendar" width="56" />
+        <source media="(prefers-color-scheme: dark)" srcset="docs/icons/app-calendar-dark.png" />
+        <img src="docs/icons/app-calendar.png" alt="Calendar" width="56" />
       </picture><br />
       <strong>Calendar</strong><br />
       <sub>Two-way CalDAV sync</sub>
     </td>
     <td align="center" width="140">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="public/app-icons/app-booking-dark.png" />
-        <img src="public/app-icons/app-booking.png" alt="Bookings" width="56" />
+        <source media="(prefers-color-scheme: dark)" srcset="docs/icons/app-booking-dark.png" />
+        <img src="docs/icons/app-booking.png" alt="Bookings" width="56" />
       </picture><br />
       <strong>Bookings</strong><br />
       <sub>Public scheduling links</sub>
     </td>
     <td align="center" width="140">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="public/app-icons/app-drive-dark.png" />
-        <img src="public/app-icons/app-drive.png" alt="Drive" width="56" />
+        <source media="(prefers-color-scheme: dark)" srcset="docs/icons/app-drive-dark.png" />
+        <img src="docs/icons/app-drive.png" alt="Drive" width="56" />
       </picture><br />
       <strong>Drive</strong><br />
       <sub>100 MB download cards</sub>
     </td>
     <td align="center" width="140">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="public/app-icons/app-contacts-dark.png" />
-        <img src="public/app-icons/app-contacts.png" alt="Contacts" width="56" />
+        <source media="(prefers-color-scheme: dark)" srcset="docs/icons/app-contacts-dark.png" />
+        <img src="docs/icons/app-contacts.png" alt="Contacts" width="56" />
       </picture><br />
       <strong>Contacts</strong><br />
       <sub>Two-way CardDAV sync</sub>
     </td>
     <td align="center" width="140">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="public/app-icons/app-calls-dark.png" />
-        <img src="public/app-icons/app-calls.png" alt="Calls" width="56" />
+        <source media="(prefers-color-scheme: dark)" srcset="docs/icons/app-calls-dark.png" />
+        <img src="docs/icons/app-calls.png" alt="Calls" width="56" />
       </picture><br />
       <strong>Calls</strong><br />
       <sub>RealtimeKit &amp; Jitsi HD</sub>
