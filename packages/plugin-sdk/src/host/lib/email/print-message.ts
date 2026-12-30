@@ -1,2 +1,2 @@
-// Host facade generated for @mailflare/plugin-sdk/host/lib/email/print-message.
+// Written by scripts/generate-sdk-host.mjs from host-surface.json. Do not edit.
 export * from "@/lib/email/print-message";

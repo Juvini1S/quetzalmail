@@ -23,6 +23,7 @@ const mocks = {
 	"./packages/plugin-app-email/src/system/lib/mailboxes/settings-access": "export async function getMailboxSettingsAccess(){return {canManage:true}}",
 	"@/lib/cloudflare-api": `export async function ensureEmailRoutingRuleToWorker(env,zoneId,address){(globalThis.ensuredRoutes??=[]).push(address)}
 		export async function deleteEmailRoutingRuleForAddress(env,zoneId,address){(globalThis.deletedRoutes??=[]).push(address)}`,
+	"@/lib/send-as/service": "export async function findVerifiedSendAs(){return null;} export async function listVerifiedSendAs(){return [];}",
 };
 
 await build({
@@ -47,7 +48,7 @@ await build({
 		name: "test-mocks",
 		setup(builder) {
 			builder.onResolve({ filter: /system\/lib\/mailboxes\/settings-access$/ }, () => ({ path: "./packages/plugin-app-email/src/system/lib/mailboxes/settings-access", namespace: "mock" }));
-			builder.onResolve({ filter: /^(next\/server|@\/db|@\/lib\/(cloudflare|auth\/cookies|mailboxes\/access|mailboxes\/settings-access|cloudflare-api|apps\/gate))$/ }, (args) => ({ path: args.path, namespace: "mock" }));
+			builder.onResolve({ filter: /^(next\/server|@\/db|@\/lib\/(cloudflare|auth\/cookies|mailboxes\/access|mailboxes\/settings-access|cloudflare-api|apps\/gate|send-as\/service))$/ }, (args) => ({ path: args.path, namespace: "mock" }));
 			builder.onLoad({ filter: /.*/, namespace: "mock" }, (args) => ({ contents: mocks[args.path], loader: "js" }));
 		},
 	}],
