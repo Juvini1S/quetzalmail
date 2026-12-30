@@ -3631,7 +3631,7 @@
 	"settings.sendAs.smtpPasswordHint": "Stored encrypted. Some providers need an app password.",
 	"settings.sendAs.addSmtp": "Test and add",
 	"settings.sendAs.cancel": "Cancel",
-	"settings.sendAs.noEncryption": "Saving SMTP logins needs MAILFLARE_ENCRYPTION_KEY on the server. Contact your admin.",
+	"settings.sendAs.noEncryption": "Saving SMTP logins needs PLUGIN_ENCRYPTION_KEY on the server. Contact your admin.",
 	"settings.sendAs.empty": "No addresses added yet.",
 	"settings.sendAs.add": "Add another address",
 	"settings.sendAs.deliveryNote": "Without an SMTP login, mail is sent through this server and may be marked as spam, because the address's own mail settings do not match.",

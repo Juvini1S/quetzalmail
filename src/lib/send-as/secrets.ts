@@ -1,6 +1,6 @@
 /**
  * An SMTP password is needed again for every send, so it is encrypted (AES-256-GCM), not hashed. The key is
- * `MAILFLARE_ENCRYPTION_KEY`, kept outside the database; without it no SMTP login can be saved.
+ * `PLUGIN_ENCRYPTION_KEY` (or `MCP_ENCRYPTION_KEY`), kept outside the database; without it no SMTP login can be saved.
  */
 const MIN_KEY_LENGTH = 16;
 
@@ -37,6 +37,6 @@ export async function unsealSendAsSecret(env: CloudflareEnv, stored: string, con
 		const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromBase64(iv), additionalData: new TextEncoder().encode(context) }, cryptoKey, fromBase64(data));
 		return new TextDecoder().decode(plain);
 	} catch {
-		throw new Error("The saved SMTP password cannot be read. MAILFLARE_ENCRYPTION_KEY may have changed; remove the address and add it again.");
+		throw new Error("The saved SMTP password cannot be read. PLUGIN_ENCRYPTION_KEY may have changed; remove the address and add it again.");
 	}
 }
