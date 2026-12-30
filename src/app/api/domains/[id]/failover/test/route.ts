@@ -5,13 +5,16 @@ import { requireUser } from "@/lib/auth/cookies";
 import { canManageDomains } from "@/lib/auth/admin";
 import { hasValidSessionMutationOrigin } from "@/lib/auth/origin";
 import { getDomainForUser } from "@/lib/domains/service";
-import { connectorQuery, mailConnector } from "@/lib/mail-connectors/registry";
+import { connectorQuery, findMailConnector, mailConnector } from "@/lib/mail-connectors/registry";
 import {
 	assertSafeSmtpRelayHost,
 	clearProviderCooldown,
 	decryptFallbackPassword,
 	readDomainFallbacks,
 } from "@/lib/email/outbound-failover";
+import { getDb } from "@/db";
+import { mailboxes } from "@/db/schema";
+import { and, eq } from "drizzle-orm";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -20,6 +23,7 @@ const testSchema = z.discriminatedUnion("kind", [
 		kind: z.literal("provider"),
 		id: z.string().max(64).optional(),
 		provider: z.enum(["cloudflare", "resend", "ses", "smtp"]),
+		sendTestEmail: z.boolean().optional(),
 	}),
 	z.object({
 		kind: z.literal("smtp_custom"),
@@ -29,6 +33,7 @@ const testSchema = z.discriminatedUnion("kind", [
 		security: z.enum(["starttls", "tls", "none"]),
 		username: z.string().max(256).optional(),
 		password: z.string().max(512).optional(),
+		sendTestEmail: z.boolean().optional(),
 	}),
 ]);
 
@@ -56,6 +61,32 @@ export async function POST(request: Request, { params }: Params) {
 					password = await decryptFallbackPassword(env, domain.id, existing.id, existing.passwordEncrypted);
 				}
 			}
+			if (payload.sendTestEmail) {
+				const smtpConnector = findMailConnector("smtp");
+				if (!smtpConnector) return NextResponse.json({ ok: false, error: "SMTP connector is not installed" }, { headers: { "Cache-Control": "no-store" } });
+				const { host } = mailConnector(env, "smtp");
+				const [mb] = await getDb(env).select({ localPart: mailboxes.localPart }).from(mailboxes).where(and(eq(mailboxes.userId, user.id), eq(mailboxes.domainId, domain.id))).limit(1);
+				const fromAddr = `${mb?.localPart || "postmaster"}@${domain.hostname}`;
+				await smtpConnector.send(
+					{
+						hostname,
+						port: payload.port,
+						security: payload.security,
+						username: payload.username?.trim() || undefined,
+						password,
+						clientName: domain.hostname,
+						connect: (options: { hostname: string; port: number; tls: "on" | "starttls" | "off" }) => host.connect(options),
+					},
+					{
+						from: fromAddr,
+						to: [user.email],
+						subject: `QuetzalMail failover test (${hostname})`,
+						text: `This test email was delivered through your backup SMTP relay ${hostname}:${payload.port} for ${domain.hostname}.`,
+					},
+				);
+				if (payload.id) clearProviderCooldown(`${domain.id}:${payload.id}`);
+				return NextResponse.json({ ok: true, sentTo: user.email }, { headers: { "Cache-Control": "no-store" } });
+			}
 			const result = await connectorQuery<{ ok: boolean; error?: string }>(
 				env,
 				"smtp",
@@ -75,7 +106,7 @@ export async function POST(request: Request, { params }: Params) {
 		}
 
 		// Native provider check
-		if (payload.provider === "smtp") {
+		if (payload.provider === "smtp" && !payload.sendTestEmail) {
 			const result = await connectorQuery<{ ok: boolean; error?: string }>(
 				env,
 				"smtp",
@@ -87,7 +118,19 @@ export async function POST(request: Request, { params }: Params) {
 		}
 
 		const { connector, host } = mailConnector(env, payload.provider);
-		await connector.configure(host);
+		const config = await connector.configure(host);
+		if (payload.sendTestEmail) {
+			const [mb] = await getDb(env).select({ localPart: mailboxes.localPart }).from(mailboxes).where(and(eq(mailboxes.userId, user.id), eq(mailboxes.domainId, domain.id))).limit(1);
+			const fromAddr = `${mb?.localPart || "postmaster"}@${domain.hostname}`;
+			await connector.send(config, {
+				from: fromAddr,
+				to: [user.email],
+				subject: `QuetzalMail failover test (${payload.provider})`,
+				text: `This test email was delivered through your backup provider ${payload.provider} for ${domain.hostname}.`,
+			});
+			if (payload.id) clearProviderCooldown(`${domain.id}:${payload.id}`);
+			return NextResponse.json({ ok: true, sentTo: user.email }, { headers: { "Cache-Control": "no-store" } });
+		}
 		if (payload.id) clearProviderCooldown(`${domain.id}:${payload.id}`);
 		return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
 	} catch (err) {

@@ -61,6 +61,17 @@ export function BulkCreateAccounts({ domains, defaultDomainId, canChooseRole, on
 		setRows((prev) => (prev.length > 1 ? prev.filter((row) => row.id !== id) : prev));
 	}
 
+	function downloadTemplate() {
+		const csv = "username,password,name,role\njuan,ClaveSegura2026!,Juan Perez,user\nsoporte,ClaveSegura2026!,Equipo Soporte,user\n";
+		const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+		const url = URL.createObjectURL(blob);
+		const a = document.createElement("a");
+		a.href = url;
+		a.download = "quetzalmail-users-template.csv";
+		a.click();
+		URL.revokeObjectURL(url);
+	}
+
 	async function handleCsvFile(event: React.ChangeEvent<HTMLInputElement>) {
 		const file = event.target.files?.[0];
 		if (!file) return;
@@ -134,7 +145,10 @@ export function BulkCreateAccounts({ domains, defaultDomainId, canChooseRole, on
 						{domains.map((d) => <option key={d.id} value={d.id}>{d.hostname}</option>)}
 					</Select>
 				</div>
-				<div>
+				<div className="flex flex-wrap items-center gap-2">
+					<Button type="button" size="sm" variant="outline" disabled={running} onClick={downloadTemplate} className="text-xs">
+						{t("accounts.bulk.downloadTemplate")}
+					</Button>
 					<label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-xs font-medium text-fg hover:bg-surface-muted">
 						<span>{t("accounts.bulk.importCsv")}</span>
 						<input type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => void handleCsvFile(e)} disabled={running} />

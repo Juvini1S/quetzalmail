@@ -22,6 +22,8 @@ export type RichTextEditorProps = {
 	bodyEndContent?: React.ReactNode;
 	/** Called when files or screenshots are pasted into the editor via clipboard. */
 	onPasteFiles?: (files: File[]) => void;
+	/** When set, typing `/query` inside the body opens a quick template picker. */
+	onApplyTemplate?: (template: { title: string; html: string }) => void;
 };
 
 export type ToolbarCommand = {

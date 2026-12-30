@@ -3661,5 +3661,13 @@
 	"accounts.bulk.removeRow": "Quitar fila",
 	"accounts.bulk.createdRow": "Cuenta creada",
 	"accounts.bulk.createAll": "Crear {count} cuentas",
-	"accounts.bulk.summary": "{created} creadas, {failed} con error. Revisa los detalles arriba."
+	"accounts.bulk.summary": "{created} creadas, {failed} con error. Revisa los detalles arriba.",
+	"domains.failover.sendTest": "Enviar correo de prueba",
+	"domains.failover.sendingTest": "Enviando…",
+	"domains.failover.testEmailSent": "Correo de prueba enviado a {email}",
+	"domains.failover.spfSuggested": "Registro SPF recomendado",
+	"domains.failover.copySpf": "Copiar SPF",
+	"domains.failover.copied": "¡Copiado!",
+	"accounts.bulk.downloadTemplate": "Descargar plantilla CSV",
+	"template.slashHint": "plantillas"
 }

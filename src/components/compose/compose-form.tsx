@@ -1145,6 +1145,9 @@ export function ComposeForm({
 						addAttachments(files);
 						setToast({ type: "success", message: t("compose.pastedAttachment", { count: files.length }) });
 					}}
+					onApplyTemplate={({ title }) => {
+						if (title) setSubject((current) => (current.trim() ? current : title));
+					}}
 					toolbarStart={
 						<div className="flex items-center max-md:contents">
 							<Button type="button" variant="secondary" size="sm" onClick={dismiss} className="md:hidden max-md:h-10 max-md:px-3.5 max-md:text-[15px]">

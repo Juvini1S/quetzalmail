@@ -3640,5 +3640,13 @@
 	"accounts.bulk.removeRow": "Remove row",
 	"accounts.bulk.createdRow": "Account created",
 	"accounts.bulk.createAll": "Create {count} accounts",
-	"accounts.bulk.summary": "{created} created, {failed} failed. Review errors above."
+	"accounts.bulk.summary": "{created} created, {failed} failed. Review errors above.",
+	"domains.failover.sendTest": "Send test email",
+	"domains.failover.sendingTest": "Sending…",
+	"domains.failover.testEmailSent": "Test email sent to {email}",
+	"domains.failover.spfSuggested": "Recommended SPF record",
+	"domains.failover.copySpf": "Copy SPF",
+	"domains.failover.copied": "Copied!",
+	"accounts.bulk.downloadTemplate": "Download CSV template",
+	"template.slashHint": "templates"
 }

@@ -93,7 +93,9 @@ export default function SendingFailoverSection({ domainId, primaryProvider }: Pr
 	const [password, setPassword] = useState("");
 	const [nativeProvider, setNativeProvider] = useState<ActiveSendingProvider>("ses");
 	const [testingId, setTestingId] = useState<string | null>(null);
-	const [testResult, setTestResult] = useState<Record<string, { ok: boolean; error?: string }>>({});
+	const [sendingTestId, setSendingTestId] = useState<string | null>(null);
+	const [testResult, setTestResult] = useState<Record<string, { ok: boolean; error?: string; sentTo?: string }>>({});
+	const [copiedSpf, setCopiedSpf] = useState(false);
 
 	useEffect(() => {
 		let active = true;
@@ -195,11 +197,12 @@ export default function SendingFailoverSection({ domainId, primaryProvider }: Pr
 		await persist(copy.map(toUpsert));
 	}
 
-	async function handleTest(entry: PublicFallbackEntry) {
-		setTestingId(entry.id);
+	async function handleTest(entry: PublicFallbackEntry, sendTestEmail = false) {
+		if (sendTestEmail) setSendingTestId(entry.id);
+		else setTestingId(entry.id);
 		try {
 			const body = entry.kind === "provider"
-				? { kind: "provider", id: entry.id, provider: entry.provider }
+				? { kind: "provider", id: entry.id, provider: entry.provider, sendTestEmail }
 				: {
 					kind: "smtp_custom",
 					id: entry.id,
@@ -207,8 +210,9 @@ export default function SendingFailoverSection({ domainId, primaryProvider }: Pr
 					port: entry.port,
 					security: entry.security,
 					username: entry.username,
+					sendTestEmail,
 				};
-			const res = await requestJson<{ ok: boolean; error?: string }>(`/api/domains/${domainId}/failover/test`, "POST", body);
+			const res = await requestJson<{ ok: boolean; error?: string; sentTo?: string }>(`/api/domains/${domainId}/failover/test`, "POST", body);
 			setTestResult((prev) => ({ ...prev, [entry.id]: res }));
 			if (res.ok) setReload((v) => v + 1);
 		} catch (err) {
@@ -217,8 +221,35 @@ export default function SendingFailoverSection({ domainId, primaryProvider }: Pr
 				[entry.id]: { ok: false, error: err instanceof Error ? err.message : t("domains.failover.testFailed") },
 			}));
 		} finally {
-			setTestingId(null);
+			if (sendTestEmail) setSendingTestId(null);
+			else setTestingId(null);
 		}
+	}
+
+	const spfIncludes = Array.from(new Set([
+		primaryProvider === "resend" ? "include:_spf.resend.com"
+			: primaryProvider === "ses" ? "include:amazonses.com"
+			: primaryProvider === "cloudflare" ? "include:_spf.mx.cloudflare.net"
+			: null,
+		...fallbacks.filter((f) => f.enabled).map((f) => {
+			if (f.kind === "provider") {
+				if (f.provider === "resend") return "include:_spf.resend.com";
+				if (f.provider === "ses") return "include:amazonses.com";
+				if (f.provider === "cloudflare") return "include:_spf.mx.cloudflare.net";
+				return null;
+			}
+			return RELAY_PRESETS.find((p) => p.id === f.preset)?.spfInclude ?? null;
+		}),
+	].filter((item): item is string => Boolean(item))));
+	const combinedSpf = spfIncludes.length > 0 ? `v=spf1 ${spfIncludes.join(" ")} ~all` : null;
+
+	async function copySpf() {
+		if (!combinedSpf) return;
+		try {
+			await navigator.clipboard.writeText(combinedSpf);
+			setCopiedSpf(true);
+			window.setTimeout(() => setCopiedSpf(false), 1800);
+		} catch { /* ignore */ }
 	}
 
 	const selectedPresetDef = RELAY_PRESETS.find((item) => item.id === preset);
@@ -297,10 +328,20 @@ export default function SendingFailoverSection({ domainId, primaryProvider }: Pr
 											size="sm"
 											variant="ghost"
 											className="px-2 text-xs"
-											disabled={busy || testingId === entry.id}
-											onClick={() => void handleTest(entry)}
+											disabled={busy || testingId === entry.id || sendingTestId === entry.id}
+											onClick={() => void handleTest(entry, false)}
 										>
 											{testingId === entry.id ? t("domains.failover.testing") : t("domains.failover.test")}
+										</Button>
+										<Button
+											type="button"
+											size="sm"
+											variant="ghost"
+											className="px-2 text-xs"
+											disabled={busy || testingId === entry.id || sendingTestId === entry.id}
+											onClick={() => void handleTest(entry, true)}
+										>
+											{sendingTestId === entry.id ? t("domains.failover.sendingTest") : t("domains.failover.sendTest")}
 										</Button>
 										<Button
 											type="button"
@@ -351,7 +392,7 @@ export default function SendingFailoverSection({ domainId, primaryProvider }: Pr
 								{tr && (
 									<p className={`mt-1.5 flex items-center gap-1 text-xs ${tr.ok ? "text-success" : "text-danger"}`}>
 										{tr.ok ? <Check className="h-3.5 w-3.5" /> : <AlertTriangle className="h-3.5 w-3.5" />}
-										<span>{tr.ok ? t("domains.failover.testOk") : tr.error}</span>
+										<span>{tr.ok ? (tr.sentTo ? t("domains.failover.testEmailSent", { email: tr.sentTo }) : t("domains.failover.testOk")) : tr.error}</span>
 									</p>
 								)}
 							</li>
@@ -505,6 +546,22 @@ export default function SendingFailoverSection({ domainId, primaryProvider }: Pr
 				<p className="mt-2 text-xs text-fg-muted">
 					{t("domains.failover.upgradeHint")}
 				</p>
+			)}
+
+			{fallbacks.length > 0 && combinedSpf && (
+				<div className="mt-2.5 rounded-lg border border-line bg-surface px-3 py-2 text-xs">
+					<div className="flex flex-wrap items-center justify-between gap-2">
+						<span className="font-medium text-fg">
+							{t("domains.failover.spfSuggested")} · <span className="font-mono text-fg-muted">{spfIncludes.length} / 10 DNS lookups</span>
+						</span>
+						<Button type="button" size="sm" variant="outline" className="px-2 text-xs" onClick={() => void copySpf()}>
+							{copiedSpf ? t("domains.failover.copied") : t("domains.failover.copySpf")}
+						</Button>
+					</div>
+					<code className="mt-1.5 block break-all rounded-md bg-surface-subtle px-2 py-1 font-mono text-xs text-fg">
+						{combinedSpf}
+					</code>
+				</div>
 			)}
 
 			{fallbacks.length > 0 && (

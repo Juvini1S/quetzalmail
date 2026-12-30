@@ -21,7 +21,10 @@ import { EmailHtmlRenderer } from "@/components/messages/email-html-renderer";
 import { sanitizeEmailHtml, sanitizeEditorHtml } from "@/lib/email/html";
 import { EmojiPickerPopover } from "./emoji-picker";
 import { extractPastedFiles } from "./forgotten-attachment";
+import { textToHtml } from "./rich-text-utils";
+import type { ComposeTemplate } from "./template-types";
 import type { RichTextEditorProps, ToolbarCommand } from "./rich-text-editor-types";
+import { authFetch } from "@/lib/auth/client";
 
 const COMMANDS: ToolbarCommand[] = [
 	{ command: "bold", labelKey: "editor.bold", icon: Bold },
@@ -54,6 +57,7 @@ export function RichTextEditor({
 	footerContent,
 	bodyEndContent,
 	onPasteFiles,
+	onApplyTemplate,
 }: RichTextEditorProps) {
 	const { t } = useLanguage();
 	const editorRef = useRef<HTMLDivElement | null>(null);
@@ -62,6 +66,9 @@ export function RichTextEditor({
 	const [linkUrl, setLinkUrl] = useState("");
 	const [emojiOpen, setEmojiOpen] = useState(false);
 	const [showQuoted, setShowQuoted] = useState(false);
+	const [slashQuery, setSlashQuery] = useState<string | null>(null);
+	const [slashIndex, setSlashIndex] = useState(0);
+	const [templates, setTemplates] = useState<ComposeTemplate[] | null>(null);
 	const savedRange = useRef<Range | null>(null);
 	const lastEmitted = useRef<string | null>(null);
 
@@ -179,7 +186,102 @@ export function RichTextEditor({
 		document.execCommand("insertText", false, text);
 	}
 
+	function detectSlashTrigger() {
+		if (!onApplyTemplate || disabled) {
+			if (slashQuery !== null) setSlashQuery(null);
+			return;
+		}
+		const sel = window.getSelection();
+		if (!sel || !sel.isCollapsed || sel.rangeCount === 0) {
+			if (slashQuery !== null) setSlashQuery(null);
+			return;
+		}
+		const node = sel.anchorNode;
+		if (!node || node.nodeType !== Node.TEXT_NODE) {
+			if (slashQuery !== null) setSlashQuery(null);
+			return;
+		}
+		const before = (node.textContent ?? "").slice(0, sel.anchorOffset);
+		const match = /(?:^|\s)\/([^\s/]{0,30})$/.exec(before);
+		if (!match) {
+			if (slashQuery !== null) setSlashQuery(null);
+			return;
+		}
+		const q = match[1].toLowerCase();
+		setSlashQuery(q);
+		setSlashIndex(0);
+		if (templates === null) {
+			setTemplates([]);
+			void authFetch("/api/templates", { cache: "no-store" })
+				.then(async (res) => {
+					if (res.ok) setTemplates(((await res.json()) as { templates: ComposeTemplate[] }).templates ?? []);
+				})
+				.catch(() => {});
+		}
+	}
+
+	function handleEditorInput() {
+		emit();
+		detectSlashTrigger();
+	}
+
+	const filteredTemplates = slashQuery === null || !templates
+		? []
+		: templates.filter((item) => {
+			if (!slashQuery) return true;
+			const hay = `${item.subject ?? ""} ${item.textBody ?? ""}`.toLowerCase();
+			return hay.includes(slashQuery);
+		}).slice(0, 6);
+
+	function insertSlashTemplate(template: ComposeTemplate) {
+		const sel = window.getSelection();
+		if (sel && sel.isCollapsed && sel.rangeCount > 0 && sel.anchorNode?.nodeType === Node.TEXT_NODE) {
+			const node = sel.anchorNode;
+			const offset = sel.anchorOffset;
+			const text = node.textContent ?? "";
+			const before = text.slice(0, offset);
+			const match = /\/[^\s/]{0,30}$/.exec(before);
+			if (match) {
+				const range = document.createRange();
+				range.setStart(node, offset - match[0].length);
+				range.setEnd(node, offset);
+				sel.removeAllRanges();
+				sel.addRange(range);
+				document.execCommand("delete", false);
+			}
+		}
+		const templateHtml = template.htmlBody ?? textToHtml(template.textBody ?? "");
+		const safe = sanitizeEditorHtml(templateHtml);
+		document.execCommand("insertHTML", false, safe);
+		emit();
+		onApplyTemplate?.({ title: template.subject ?? "", html: "" });
+		setSlashQuery(null);
+	}
+
 	function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+		if (slashQuery !== null && filteredTemplates.length > 0) {
+			if (event.key === "ArrowDown") {
+				event.preventDefault();
+				setSlashIndex((i) => (i + 1) % filteredTemplates.length);
+				return;
+			}
+			if (event.key === "ArrowUp") {
+				event.preventDefault();
+				setSlashIndex((i) => (i - 1 + filteredTemplates.length) % filteredTemplates.length);
+				return;
+			}
+			if (event.key === "Enter" || event.key === "Tab") {
+				event.preventDefault();
+				const chosen = filteredTemplates[slashIndex] ?? filteredTemplates[0];
+				if (chosen) insertSlashTemplate(chosen);
+				return;
+			}
+			if (event.key === "Escape") {
+				event.preventDefault();
+				setSlashQuery(null);
+				return;
+			}
+		}
 		if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
 			event.preventDefault();
 			openLink();
@@ -262,8 +364,8 @@ export function RichTextEditor({
 					contentEditable={!disabled}
 					suppressContentEditableWarning
 					data-placeholder={placeholder}
-					onInput={emit}
-					onBlur={emit}
+					onInput={handleEditorInput}
+					onBlur={() => { emit(); window.setTimeout(() => setSlashQuery(null), 150); }}
 					onPaste={onPaste}
 					onKeyDown={onKeyDown}
 					className={cn(
@@ -305,6 +407,33 @@ export function RichTextEditor({
 						{toolbarEnd}
 					</div>
 				</div>
+				{slashQuery !== null && filteredTemplates.length > 0 && (
+					<div
+						role="listbox"
+						aria-label={t("template.menu")}
+						className="absolute bottom-full left-4 z-20 mb-1 w-72 overflow-hidden rounded-xl border border-line bg-surface p-1 shadow-lg"
+					>
+						<div className="px-2.5 py-1 text-xs font-medium text-fg-muted">
+							/{slashQuery || t("template.slashHint")}
+						</div>
+						{filteredTemplates.map((item, idx) => (
+							<button
+								key={item.id}
+								type="button"
+								role="option"
+								aria-selected={idx === slashIndex}
+								onMouseDown={(e) => { e.preventDefault(); insertSlashTemplate(item); }}
+								className={cn(
+									"flex w-full flex-col rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors",
+									idx === slashIndex ? "bg-accent-surface text-accent-strong" : "text-fg hover:bg-surface-muted",
+								)}
+							>
+								<span className="truncate font-medium">{item.subject || t("template.untitled")}</span>
+								{item.textBody && <span className="truncate text-fg-muted">{item.textBody.slice(0, 70)}</span>}
+							</button>
+						))}
+					</div>
+				)}
 				{linkOpen && toolbarVisible && (
 					<div
 						className="absolute bottom-full left-2 z-10 mb-1 flex items-center gap-2 rounded-lg border border-line bg-surface p-2 shadow-lg"
